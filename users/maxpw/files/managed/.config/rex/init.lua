@@ -61,6 +61,11 @@ require("kim")
 require("vev")
 -- Palette action "Transfer pi Session to Host…" (also /transfer in pi).
 require("transfer_pi_session")
+-- pi 1.7.0+ reports `pi --session <uuid>` over OSC 7577 so a Rex restart can
+-- resume it; Rex preview.25 ships no pi rule. Without `flags` the rule trusts
+-- only that exact command, so a pi started with restriction flags (-t, -e,
+-- --no-skills, ...) or a custom --session-dir is not resumed.
+rex.set("resume.trust.pi", { command = { "pi", "--session", rex.match.uuid } })
 require("theme")
 
 -- cmd+g replaces the app's default Find Next shortcut.
