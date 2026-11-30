@@ -84,31 +84,20 @@ inputs: [
         urls = map (builtins.replaceStrings ["https://bin.equinox.io/"] ["https://bin.ngrok.com/"]) src.urls;
       });
     });
-    # Cloudflared requires Go 1.27.4; scope the toolchain pin to this package
-    # rather than moving unstable for every host or allowing Go to download it.
-    cloudflared = let
-      go = unstable.go_1_27.overrideAttrs (_: {
-        version = "1.27.4";
-        src = prev.fetchurl {
-          url = "https://go.dev/dl/go1.27.4.src.tar.gz";
-          hash = "sha256-c8+4VxrsDAEXdofbhxY9Rqog6XeWcncokaoXZU2aYJk=";
-        };
-      });
-    in
-      (unstable.cloudflared.override {
-        buildGo127Module = unstable.buildGo127Module.override {inherit go;};
-      }).overrideAttrs (_: let
-        version = "2026.11.2";
-      in {
-        inherit version;
-        src = prev.fetchFromGitHub {
-          owner = "cloudflare";
-          repo = "cloudflared";
-          tag = version;
-          hash = "sha256-j0WVmn7XMLla31yBn3K1rmeCexSQTWrgm4xtaEBiJAw=";
-        };
-        vendorHash = "sha256-l5dvI3C8eQKcF6zACHIOud5KWfIRkdZNoVEPRR9Oxt0=";
-      });
+    # cloudflared needs Go 1.27 from unstable; pin the requested release
+    # for both the tunnel service and the user CLI without moving inputs.
+    cloudflared = unstable.cloudflared.overrideAttrs (_: let
+      version = "2026.11.2";
+    in {
+      inherit version;
+      src = prev.fetchFromGitHub {
+        owner = "cloudflare";
+        repo = "cloudflared";
+        tag = version;
+        hash = "sha256-j0WVmn7XMLla31yBn3K1rmeCexSQTWrgm4xtaEBiJAw=";
+      };
+      vendorHash = "sha256-l5dvI3C8eQKcF6zACHIOud5KWfIRkdZNoVEPRR9Oxt0=";
+    });
     # direnv 2.37.1 fish tests get killed during build on macOS (sandbox/OOM)
     direnv = prev.direnv.overrideAttrs (_: {doCheck = false;});
     # Home Assistant integrations move on a monthly cadence, so keep Core
