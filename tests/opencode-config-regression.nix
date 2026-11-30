@@ -17,7 +17,9 @@
   python = pkgs.python3.withPackages (p: [p.pyyaml]);
 in
   assert !(home.home.file ? ".local/bin/opencode-direct");
+  assert home.home.file ? ".config/opencode/cli.json";
   assert home.home.file ? ".config/opencode/cliproxy-quota";
+  assert !(home.home.activation ? configureOpenCodeCli);
     pkgs.runCommand "opencode-config-regression" {nativeBuildInputs = [pkgs.jq python];} ''
       # Keep the native v2 shape, proxy transport, and runtime credential reference.
       jq -e '
@@ -140,7 +142,8 @@ in
       cli="$XDG_CONFIG_HOME/opencode/cli.json"
       bash ${configureCli} ${cliDefaults} "$cli"
       jq -e --slurpfile d ${cliDefaults} '
-        .attention == {notifications: true, sound: false} and .plugins == $d[0].plugins
+        .attention == {notifications: true, sound: false} and .plugins == $d[0].plugins and
+        (.plugins | index("-opencode-vim") != null)
       ' "$cli"
       cat > "$cli" <<'JSON'
       {

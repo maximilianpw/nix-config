@@ -29,13 +29,6 @@
   kimiModel = "kimi-k3";
   grokModel = "grok-4.6";
 
-  opencodeCliDefaults = agentConfigDirectory + "/opencode/cli.json";
-  configureOpenCodeCli = pkgs.writeShellApplication {
-    name = "opencode-configure-cli";
-    runtimeInputs = [pkgs.jq pkgs.coreutils];
-    text = builtins.readFile ./opencode-configure-cli.sh;
-  };
-
   # The newest ChatGPT model per tier the proxy serves, plus the default. The
   # 272k context matches the cap Codex and OpenCode apply to ChatGPT sign-ins.
   gptModels = {
@@ -229,6 +222,7 @@ in {
   config.agents.opencode.files = {
     "opencode.json" = jsonFormat.generate "opencode.json" opencodeConfig;
     "opencode-quota/quota-toast.json" = agentConfigDirectory + "/opencode/quota-toast.json";
+    "cli.json" = homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/opencode/cli.json";
     "cliproxy-quota" = homeFiles.mkRepoSource config.home.homeDirectory "modules/cliproxyapi/opencode-quota";
   };
 
@@ -240,12 +234,6 @@ in {
       # proxy-default `claude` wrapper would overwrite it.
       PI_CLAUDE_CODE_COMMAND = "${config.home.homeDirectory}/.local/bin/claude-direct";
     };
-
-    # cli.json is also written by OpenCode and other clients. Merge the declared keys
-    # during activation instead of replacing it with an immutable store symlink.
-    activation.configureOpenCodeCli = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      run ${lib.getExe configureOpenCodeCli} ${opencodeCliDefaults} ${lib.escapeShellArg "${config.home.homeDirectory}/.config/opencode/cli.json"}
-    '';
 
     file =
       {

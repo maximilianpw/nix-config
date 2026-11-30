@@ -1,8 +1,13 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "catppuccin",
+    "mode": "dark"
+  },
   "plugins": [
     "@slkiser/opencode-quota",
-    "./cliproxy-quota"
+    "./cliproxy-quota",
+    "-opencode-vim"
   ],
   "attention": {
     "notifications": true,
