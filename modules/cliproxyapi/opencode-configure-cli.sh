@@ -34,14 +34,22 @@ trap 'rm -f -- "$temp"' EXIT
 
 # Defaults own only their declared keys. Preserve all other preferences and
 # plugin directives, in order; later local disable directives still win.
+# A declared plugin replaces any other version of the same package, so bumping
+# a pin does not leave the old one loaded beside it.
 current=$target
 if [[ ! -e $target ]]; then
   current=/dev/null
 fi
 jq -s '
+  def package: (if type == "object" then .package else . end) | tostring
+    | capture("^(?<name>@?[^@]+)").name;
   .[0] as $defaults | (.[1] // {}) as $current
+  | ([($defaults.plugins // [])[] | package]) as $declared
   | ($current * $defaults)
-  | .plugins = reduce (($defaults.plugins // []) + ($current.plugins // []))[] as $plugin
+  | .plugins = reduce (
+        ($defaults.plugins // [])
+        + [($current.plugins // [])[] | select(package as $name | any($declared[]; . == $name) | not)]
+      )[] as $plugin
       ([]; if index($plugin) == null then . + [$plugin] else . end)
 ' "$defaults" "$current" > "$temp"
 

@@ -138,7 +138,9 @@ in
       # Fresh installation, then a writable config also owned by OpenCode and other clients.
       cli="$XDG_CONFIG_HOME/opencode/cli.json"
       bash ${configureCli} ${cliDefaults} "$cli"
-      jq -e '.attention == {notifications: true, sound: false} and .plugins == ["@slkiser/opencode-quota"]' "$cli"
+      jq -e --slurpfile d ${cliDefaults} '
+        .attention == {notifications: true, sound: false} and .plugins == $d[0].plugins
+      ' "$cli"
       cat > "$cli" <<'JSON'
       {
         "theme": {"name": "catppuccin"},
@@ -147,18 +149,19 @@ in
         "plugins": [
           "./other-client-plugin",
           {"package": "./custom", "options": {"enabled": true}},
-          "@slkiser/opencode-quota",
+          "@slkiser/opencode-quota@1.0.0",
           "-opencode.notifications"
         ]
       }
       JSON
       bash ${configureCli} ${cliDefaults} "$cli"
-      jq -e '
+      # Declared pins replace other versions of the same (scoped) package.
+      jq -e --slurpfile d ${cliDefaults} '
         ."$schema" == "https://opencode.ai/v2/cli.json" and
         .theme.name == "catppuccin" and .session.thinking == "show" and
         .attention == {notifications: true, sound: false, volume: 0.3} and
-        .plugins == [
-          "@slkiser/opencode-quota", "./other-client-plugin",
+        .plugins == $d[0].plugins + [
+          "./other-client-plugin",
           {package: "./custom", options: {enabled: true}}, "-opencode.notifications"
         ]
       ' "$cli"
