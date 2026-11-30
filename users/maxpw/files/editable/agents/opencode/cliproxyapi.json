@@ -2,104 +2,18 @@
   "$schema": "https://opencode.ai/config.json",
   "update": "disable",
   "policies": [
-    {
-      "action": "provider.use",
-      "resource": "*",
-      "effect": "deny"
-    },
-    {
-      "action": "provider.use",
-      "resource": "cliproxyapi",
-      "effect": "allow"
-    },
-    {
-      "action": "provider.use",
-      "resource": "opencode",
-      "effect": "allow"
-    }
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "cliproxyapi", "effect": "allow" },
+    { "action": "provider.use", "resource": "claude-agent", "effect": "allow" }
   ],
   "agents": {
-    "title": {
-      "model": "opencode/deepseek-v4.1-flash-free"
-    }
+    "title": { "model": "cliproxyapi/gpt-6-luna" }
   },
   "providers": {
     "cliproxyapi": {
       "package": "aisdk:@ai-sdk/openai-compatible",
       "name": "CLIProxyAPI",
-      "compatibility": {
-        "supportsPromptCacheKey": true
-      },
-      "models": {
-        "gpt-6-astra": {
-          "name": "GPT-6 Astra via CLIProxyAPI",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 272000,
-            "output": 128000
-          }
-        },
-        "gpt-5.6-sol": {
-          "name": "GPT-5.6 Sol via CLIProxyAPI",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 272000,
-            "output": 128000
-          }
-        },
-        "gpt-5.6-luna": {
-          "name": "GPT-5.6 Luna via CLIProxyAPI",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 272000,
-            "output": 128000
-          }
-        },
-        "gpt-5.6-terra": {
-          "name": "GPT-5.6 Terra via CLIProxyAPI",
-          "capabilities": {
-            "tools": true,
-            "input": [
-              "text",
-              "image"
-            ],
-            "output": [
-              "text"
-            ]
-          },
-          "limit": {
-            "context": 272000,
-            "output": 128000
-          }
-        }
-      }
+      "compatibility": { "supportsPromptCacheKey": true }
     }
   },
   "plugins": [
@@ -377,5 +291,6 @@
         "disabled": false
       }
     }
-  }
+  },
+  "websearch": { "provider": "claude-agent" }
 }

@@ -27,6 +27,7 @@
   jsonFormat = pkgs.formats.json {};
   kimiModel = "kimi-k3";
   grokModel = "grok-4.6";
+
   opencodeCliDefaults = agentConfigDirectory + "/opencode/cli.json";
   configureOpenCodeCli = pkgs.writeShellApplication {
     name = "opencode-configure-cli";
@@ -34,7 +35,49 @@
     text = builtins.readFile ./opencode-configure-cli.sh;
   };
 
-  opencodeConfig =
+  # The newest ChatGPT model per tier the proxy serves, plus the default. The
+  # 272k context matches the cap Codex and OpenCode apply to ChatGPT sign-ins.
+  gptModels = {
+    "gpt-6-astra" = "GPT-6 Astra";
+    "gpt-6.2-astra" = "GPT-6.2 Astra";
+    "gpt-6.2-sol" = "GPT-6.2 Sol";
+    "gpt-6.1-terra" = "GPT-6.1 Terra";
+    "gpt-6-luna" = "GPT-6 Luna";
+  };
+  openCodeModel = {
+    name,
+    inputModalities,
+    contextLength,
+    outputLength,
+  }: {
+    inherit name;
+    capabilities = {
+      tools = true;
+      input = inputModalities;
+      output = ["text"];
+    };
+    limit = {
+      context = contextLength;
+      output = outputLength;
+    };
+  };
+  openCodeModels =
+    lib.mapAttrs (_: displayName:
+      openCodeModel {
+        name = "${displayName} via CLIProxyAPI";
+        inputModalities = ["text" "image"];
+        contextLength = 272000;
+        outputLength = 128000;
+      })
+    gptModels
+    // builtins.listToAttrs (map (model:
+      lib.nameValuePair "${cliProxy.openCodeZen.prefix}/${model.id}" (openCodeModel {
+        name = "${model.displayName} via OpenCode Zen";
+        inherit (model) inputModalities contextLength outputLength;
+      }))
+    cliProxy.openCodeZen.chatModels);
+
+  opencodeConfig = assert lib.assertMsg (gptModels ? ${cliProxy.defaultModel}) "OpenCode must list the default model ${cliProxy.defaultModel}";
     lib.recursiveUpdate
     (builtins.fromJSON (builtins.readFile (agentConfigDirectory + "/opencode/cliproxyapi.json")))
     {
@@ -44,24 +87,7 @@
           baseURL = "${proxyBaseUrl}/v1";
           apiKey = proxyApiKey;
         };
-        models = builtins.listToAttrs (
-          map (model: {
-            name = "${cliProxy.openCodeZen.prefix}/${model.id}";
-            value = {
-              name = "${model.displayName} via OpenCode Zen";
-              capabilities = {
-                tools = true;
-                input = model.inputModalities;
-                output = ["text"];
-              };
-              limit = {
-                context = model.contextLength;
-                output = model.outputLength;
-              };
-            };
-          })
-          cliProxy.openCodeZen.chatModels
-        );
+        models = openCodeModels;
       };
     };
 
@@ -186,6 +212,10 @@
     opencode = {
       program = lib.getExe pkgs.opencode2;
       needsProxyKey = true;
+      # Claude Agent runs Claude Code; use the proxy `claude` wrapper so it
+      # draws on the proxy's subscription pool. The background server keeps
+      # the environment of the launch that started it.
+      env.OPENCODE_CLAUDE_PATH = "${config.home.homeDirectory}/.local/bin/claude";
     };
   };
 in {

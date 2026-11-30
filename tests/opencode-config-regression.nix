@@ -56,14 +56,15 @@ in
         [.[] | select(.type == "document") | .info] | first
         | .model.providerID == "cliproxyapi" and
           .update == "disable" and
-          (.providers.cliproxyapi.models | length == 9) and
+          (.providers.cliproxyapi.models | length == 10) and
           .policies == [
             {action: "provider.use", resource: "*", effect: "deny"},
             {action: "provider.use", resource: "cliproxyapi", effect: "allow"},
-            {action: "provider.use", resource: "opencode", effect: "allow"}
+            {action: "provider.use", resource: "claude-agent", effect: "allow"}
           ] and
-          .agents.title.model.providerID == "opencode" and
-          .agents.title.model.model == "deepseek-v4.1-flash-free" and
+          .websearch == {provider: "claude-agent"} and
+          .agents.title.model.providerID == "cliproxyapi" and
+          .agents.title.model.model == "gpt-6-luna" and
           (.providers.cliproxyapi.models | has("zen/deepseek-v4.1-flash-free") | not) and
           .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
           .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "cc-safety-net", "@slkiser/opencode-quota"] and
@@ -121,15 +122,15 @@ in
       JSON
       # A project cannot relax the global provider policy, even with credentials.
       ${package}/bin/opencode2 models --standalone > models.txt
-      test "$(grep -c '^cliproxyapi/' models.txt)" -eq 9
+      test "$(grep -c '^cliproxyapi/' models.txt)" -eq 10
       grep -Fx 'cliproxyapi/gpt-6-astra' models.txt
-      grep -Fx 'opencode/deepseek-v4.1-flash-free' models.txt
+      grep -Fx 'cliproxyapi/gpt-6.2-astra' models.txt
       if grep -Fx 'cliproxyapi/zen/deepseek-v4.1-flash-free' models.txt; then
         echo 'OpenCode exposed the rejected free-tier proxy route' >&2
         exit 1
       fi
-      if grep -vE '^(cliproxyapi|opencode)/' models.txt; then
-        echo 'OpenCode exposed a model outside CLIProxyAPI or native OpenCode' >&2
+      if grep -vE '^(cliproxyapi|claude-agent)/' models.txt; then
+        echo 'OpenCode exposed a model outside CLIProxyAPI or Claude Agent' >&2
         exit 1
       fi
       cd "$HOME"
