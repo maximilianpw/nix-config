@@ -1,0 +1,5 @@
+{
+  "name": "cliproxy-quota",
+  "type": "module",
+  "exports": { "./tui": "./tui.tsx" }
+}

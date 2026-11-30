@@ -1,7 +1,8 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
   "plugins": [
-    "@slkiser/opencode-quota"
+    "@slkiser/opencode-quota",
+    "./cliproxy-quota"
   ],
   "attention": {
     "notifications": true,

@@ -17,6 +17,7 @@
   python = pkgs.python3.withPackages (p: [p.pyyaml]);
 in
   assert !(home.home.file ? ".local/bin/opencode-direct");
+  assert home.home.file ? ".config/opencode/cliproxy-quota";
     pkgs.runCommand "opencode-config-regression" {nativeBuildInputs = [pkgs.jq python];} ''
       # Keep the native v2 shape, proxy transport, and runtime credential reference.
       jq -e '

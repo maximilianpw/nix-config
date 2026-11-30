@@ -1,5 +1,6 @@
 {
   config,
+  homeFiles,
   inputs,
   lib,
   pkgs,
@@ -228,6 +229,7 @@ in {
   config.agents.opencode.files = {
     "opencode.json" = jsonFormat.generate "opencode.json" opencodeConfig;
     "opencode-quota/quota-toast.json" = agentConfigDirectory + "/opencode/quota-toast.json";
+    "cliproxy-quota" = homeFiles.mkRepoSource config.home.homeDirectory "modules/cliproxyapi/opencode-quota";
   };
 
   config.home = {
