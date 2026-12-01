@@ -124,4 +124,9 @@ in {
       ".config/agent-policy/AGENTS.md".source = source "shared/AGENTS.md";
     };
   };
+
+  # terminal-browser relinks its skill into ~/.agents/skills and each agent's
+  # skills directory whenever its version changes, replacing the links above;
+  # Home Manager then refuses to clobber them. Declining keeps it out.
+  xdg.stateFile."terminal-browser/skills-choice".text = "no\n";
 }
