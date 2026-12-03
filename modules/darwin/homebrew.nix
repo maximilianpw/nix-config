@@ -48,6 +48,11 @@ _: {
       "termius"
       "linear"
       "anomaly-hex"
+      # No upstream cask yet; ours omits zap so cleanup keeps the local mail store.
+      {
+        name = "maximilianpw/tap/anomaly-crypt";
+        trusted = true;
+      }
       "granola"
       "freelens"
       "nextcloud"

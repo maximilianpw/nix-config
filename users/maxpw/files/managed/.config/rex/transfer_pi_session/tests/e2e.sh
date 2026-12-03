@@ -65,7 +65,8 @@ until [ -f "$sidecar" ] && [ -f "$(jq -r '.session_file // ""' "$sidecar")" ]; d
   sleep 1
 done
 
-rex do "$worker" block_id="$block" host="$host"
+# Quoted: unquoted, ShellCheck reads Rex's `do` subcommand as the keyword (SC1010).
+rex "do" "$worker" block_id="$block" host="$host"
 
 fail() { echo "FAIL: $1" >&2; exit 1; }
 

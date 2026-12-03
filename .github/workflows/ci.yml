@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       full_builds:
-        description: 'Also build Kim, Cuno WSL image and Joyce (up to 45 minutes each)'
+        description: 'Also build Kim and the Cuno WSL image, and build Joyce even if no change affects it'
         type: boolean
         required: false
         default: false
@@ -21,6 +21,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Decides whether this change can affect joyce, so the slow macOS build
+  # runs automatically only then.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      darwin: ${{ steps.darwin.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: darwin
+        env:
+          EVENT: ${{ github.event_name }}
+          FULL_BUILDS: ${{ inputs.full_builds }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          case $EVENT in
+            push) base=$PUSH_BEFORE ;;
+            pull_request) base=$PR_BASE ;;
+            # Update bots dispatch CI on their branch: compare with main.
+            *) base=$(git merge-base origin/main HEAD) ;;
+          esac
+          if [[ $FULL_BUILDS == true ]]; then
+            build=true
+          else
+            build=$(scripts/ci/darwin-build-needed.sh "$base")
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  # A flake.lock merge can take pi-config from one side and its dependency
+  # hashes from the other; Bun installs either platform's packages here.
+  pi-config-hashes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: 'true'
+      - name: Stub private flake inputs
+        run: scripts/ci/use-private-input-stubs.sh
+      - name: Check pi-config dependency hashes for Linux and macOS
+        run: |
+          bash packages/update-pi-config.sh
+          git diff --exit-code packages/pi-config.nix
+
   flake-health:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -129,16 +177,31 @@ jobs:
           sudo ./result-wsl-builder/bin/nixos-wsl-tarball-builder "$RUNNER_TEMP/nixos.wsl"
           test -s "$RUNNER_TEMP/nixos.wsl"
 
+  # Runs whenever a change may affect joyce. Only eval-profiles gates it, so
+  # it starts early. Its builds go to Cachix: without that, every run
+  # compiled joyce's uncached packages from scratch and took over 90 minutes.
   build-darwin:
-    if: github.event_name == 'workflow_dispatch' && inputs.full_builds == true
-    needs: [flake-health, lint, shell-safety, regression-checks, eval-profiles]
-    runs-on: macos-14
-    timeout-minutes: 45
+    if: needs.changes.outputs.darwin == 'true'
+    needs: [changes, eval-profiles]
+    # Apple silicon like joyce. A pinned image breaks when GitHub retires it,
+    # as macos-14 did.
+    runs-on: macos-latest
+    # The first run fills the cache; later runs build only what changed.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # No Magic Nix Cache: its macOS binary fails to load on macos-14
-      # (missing libc++ symbol) and the action then waits until the timeout.
+      # No Magic Nix Cache: its macOS binary failed to load on macos-14
+      # (missing libc++ symbol) and the action then waited until the timeout.
       - uses: ./.github/actions/nix-setup
       - name: Stub private flake inputs
         run: scripts/ci/use-private-input-stubs.sh
+      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: maximilianpw
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          # See build-kim.
+          skipAddingSubstituter: 'true'
+          # Fenix's toolchain is unpacked from rust-lang.org downloads and is
+          # quicker to fetch again than to store on every bump.
+          pushFilter: '-(rustc|cargo|clippy-preview|rustfmt-preview|rust-std|rust-src|rust-analyzer-preview|rust-docs)-stable-'
       - run: nix build .#darwinConfigurations.joyce.system --no-link
