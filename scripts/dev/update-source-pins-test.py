@@ -53,7 +53,7 @@ if isinstance(response, int):
 sys.stdout.write(response)
 ''')
         stub.chmod(0o755)
-        for name in ("nix", "gh", "curl", "skopeo"):
+        for name in ("nix", "gh", "skopeo"):
             (binary / name).symlink_to(stub)
         self.responses = {}
         self.env = {**os.environ, "PATH": str(binary) + os.pathsep + os.environ["PATH"], "PIN_TEST_RESPONSES": str(self.root / "responses.json"), "PIN_TEST_CALLS": str(self.root / "calls.jsonl")}
@@ -72,9 +72,6 @@ sys.stdout.write(response)
 
     def tags(self, repo, tags):
         self.respond(["gh", "api", f"repos/{repo}/tags?per_page=100&page=1"], [{"name": tag} for tag in tags])
-
-    def fetch(self, url, result):
-        self.respond(["curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60", url], result)
 
     def prefetch(self, url, result=None):
         self.respond(["nix", "store", "prefetch-file", "--json", url], {"hash": HASH} if result is None else result)
@@ -246,21 +243,6 @@ sys.stdout.write(response)
         self.assertIn("refusing downgrade", self.run_group("obsidian", success=False).stderr)
         self.assertEqual(original, self.read("packages/obsidian.nix"))
 
-    def test_plex_updates_amd64_without_touching_cloudflared(self):
-        version = "9.0.0.12345-abcdef"
-        artifacts = []
-        for arch in ("arm64", "amd64"):
-            url = f"https://downloads.plex.tv/plex-media-server-new/{version}/debian/plexmediaserver_{version}_{arch}.deb"
-            artifacts.append({"url": url})
-        self.prefetch(artifacts[1]["url"])
-        self.fetch("https://plex.tv/api/downloads/5.json", {"computer": {"Linux": {"version": version, "releases": artifacts}}})
-        original = self.read("overlays.nix")
-        self.run_group("plex")
-        updated = self.read("overlays.nix")
-        self.assertIn(version, updated)
-        self.assertEqual(updated.count(HASH), 1)
-        self.assertEqual(original.split("plexRaw =")[0], updated.split("plexRaw =")[0])
-
     def test_layout_drift_fails_without_partial_write(self):
         self.prepare_obsidian()
         path = self.root / "packages/obsidian.nix"
@@ -289,7 +271,7 @@ class UpdateInventoryTest(unittest.TestCase):
         for path in (REPO / "packages").glob("*.nix"):
             if re.search(r'\bversion = "', path.read_text()):
                 self.assertIn(path.stem, packages)
-        self.assertTrue({"cloudflared", "plex"}.issubset(packages))
+        self.assertTrue({"cloudflared", "tailscale"}.issubset(packages))
 
 
 if __name__ == "__main__":

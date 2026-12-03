@@ -44,7 +44,6 @@ obsidian
 cua-driver
 tunarr
 cloudflared
-plex
 tailscale
 EOF
 "$update_script" --print-defaults >"$tmp/defaults"

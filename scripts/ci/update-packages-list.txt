@@ -3,5 +3,4 @@ obsidian
 cua-driver
 tunarr
 cloudflared
-plex
 tailscale

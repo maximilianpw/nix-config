@@ -41,10 +41,6 @@ def github(endpoint):
     return json.loads(command("gh", "api", endpoint, timeout=60))
 
 
-def fetch_json(url):
-    return json.loads(command("curl", "--fail", "--silent", "--show-error", "--location", "--max-time", "60", url, timeout=70))
-
-
 def require_match(pattern, value, label):
     if not isinstance(value, str) or re.fullmatch(pattern, value) is None:
         raise ValueError(f"invalid {label}")
@@ -233,35 +229,9 @@ def update_obsidian():
     print(f"obsidian: {version} (Linux and macOS)")
 
 
-
-def update_plex():
-    path = ROOT / "overlays.nix"
-    original = path.read_text()
-    release = fetch_json("https://plex.tv/api/downloads/5.json")["computer"]["Linux"]
-    version = require_match(r"\d+\.\d+\.\d+\.\d+-[0-9a-f]+", release["version"], "Plex version")
-    pattern = r'(plexRaw = prev\.plexRaw\.overrideAttrs \(_: let\s*version = ")([^"]+)(";)'
-    current = re.search(pattern, original)
-    if current is None:
-        raise ValueError("cannot find Plex version")
-    if stable_version(version.split("-")[0]) < stable_version(current[2].split("-")[0]):
-        raise ValueError("Plex release is older than current pin; refusing downgrade")
-    artifacts = release["releases"]
-    if not isinstance(artifacts, list) or not all(isinstance(artifact, dict) for artifact in artifacts):
-        raise ValueError("expected a Plex artifact list")
-    url = f"https://downloads.plex.tv/plex-media-server-new/{version}/debian/plexmediaserver_{version}_amd64.deb"
-    if not any(artifact.get("url") == url for artifact in artifacts):
-        raise ValueError("Plex release has no Debian amd64 artifact")
-    hash_value = prefetch(url)
-    updated = replace_once(original, pattern, lambda m: m[1] + version + m[3])
-    pattern = r'(url = "https://downloads\.plex\.tv/[^"\n]+";\s*sha256 = ")[^"]+(";)'
-    updated = replace_once(updated, pattern, lambda m: m[1] + hash_value + m[2])
-    save(path, original, updated)
-    print(f"plex: {version}")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", "agent-plugins", "obsidian", "plex"])
+    parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", "agent-plugins", "obsidian"])
     args = parser.parse_args()
     if args.group == "flake-inputs":
         tasks = [(name, lambda name=name: update_flake_input(name)) for name in FLAKE_INPUTS]
@@ -270,7 +240,7 @@ def main():
     elif args.group == "fish-plugins":
         tasks = [(name, lambda name=name: update_fish_plugin(name)) for name in FISH_PLUGINS]
     else:
-        tasks = [(args.group, {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian, "plex": update_plex}[args.group])]
+        tasks = [(args.group, {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian}[args.group])]
     failed = []
     for name, update in tasks:
         try:

@@ -72,19 +72,20 @@ inputs: [
     hunkdiff = hunk;
   })
   (final: prev: let
-    unstable = inputs.nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system};
+    # Same unfree policy as the system package set (lib/mksystem.nix), so
+    # unfree packages such as Plex and ngrok can come from unstable.
+    unstable = import inputs.nixpkgs-unstable {
+      inherit (prev.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    };
   in {
     # Expose the full unstable channel for consumers that need a single
     # unstable package without shadowing the stable one globally (which
     # would force mass rebuilds of everything depending on it).
     inherit unstable;
-    # The legacy Equinox host returns 403; ngrok's host serves the same
-    # pinned artifacts. Keep the version and hash until nixpkgs migrates.
-    ngrok = prev.ngrok.overrideAttrs (old: {
-      src = old.src.overrideAttrs (src: {
-        urls = map (builtins.replaceStrings ["https://bin.equinox.io/"] ["https://bin.ngrok.com/"]) src.urls;
-      });
-    });
+    # Stable's ngrok still downloads from the retired Equinox host (403);
+    # unstable is newer and already fetches from bin.ngrok.com.
+    inherit (unstable) ngrok;
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
     cloudflared = unstable.cloudflared.overrideAttrs (_: let
@@ -131,17 +132,9 @@ inputs: [
     # Keep Jellyfin's server, web client, and patched FFmpeg together on the
     # locked unstable package set so upgrades move them as one unit.
     inherit (unstable) jellyfin jellyfin-web jellyfin-ffmpeg;
-    # Pin only Plex's upstream binary until nixpkgs catches up; keep the
-    # existing wrapper and dependencies without updating either input.
-    plexRaw = prev.plexRaw.overrideAttrs (_: let
-      version = "1.43.5.11079-b3b13e506";
-    in {
-      inherit version;
-      src = prev.fetchurl {
-        url = "https://downloads.plex.tv/plex-media-server-new/${version}/debian/plexmediaserver_${version}_amd64.deb";
-        sha256 = "sha256-dOmnHJfgbW6SXMQ5gnkUH9g47p30RvkOdpYU+iyHogY=";
-      };
-    });
+    # Plex's server binary follows unstable (stable lags by months); the
+    # stable FHS wrapper and NixOS module stay as they are.
+    inherit (unstable) plexRaw;
     t3code = final.callPackage ./packages/t3code.nix {};
     obsidian = final.callPackage ./packages/obsidian.nix {};
     cua-driver = final.callPackage ./packages/cua-driver.nix {};
