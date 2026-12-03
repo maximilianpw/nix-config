@@ -48,6 +48,11 @@ update_package() {
       # Go dependency hashing runs on the current host; never edit nixpkgs in the store.
       nix run .#nix-update -- --flake --override-filename overlays.nix cloudflared
       ;;
+    tailscale)
+      # Odd minors (1.107) and -pre tags are Tailscale's unstable track.
+      nix run .#nix-update -- --flake --override-filename overlays.nix \
+        --version-regex 'v(1\.[0-9]*[02468]\.[0-9]+)$' tailscale
+      ;;
     *)
       # Fetch-only Linux packages can be evaluated from Darwin without building
       # their executables. Select the output explicitly instead of skipping them.

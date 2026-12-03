@@ -45,6 +45,7 @@ cua-driver
 tunarr
 cloudflared
 plex
+tailscale
 EOF
 "$update_script" --print-defaults >"$tmp/defaults"
 diff -u "$tmp/expected-defaults" "$tmp/defaults"
@@ -56,6 +57,7 @@ for platform in Darwin Linux; do
   diff -u "$tmp/expected-defaults" "$TEST_ATTEMPTS"
   grep -Fxq 'run .#nix-update -- --flake --system x86_64-linux --use-update-script helium' "$TEST_COMMANDS"
   grep -Fxq 'run .#nix-update -- --flake --override-filename overlays.nix cloudflared' "$TEST_COMMANDS"
+  grep -Fxq "run .#nix-update -- --flake --override-filename overlays.nix --version-regex v(1\\.[0-9]*[02468]\\.[0-9]+)\$ tailscale" "$TEST_COMMANDS"
 
   : >"$TEST_ATTEMPTS"
   if TEST_UNAME=$platform TEST_FAIL_PACKAGE=obsidian "$update_script" --local >"$tmp/failure.out" 2>"$tmp/failure.err"; then
