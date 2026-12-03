@@ -27,7 +27,7 @@ in
         .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
         .providers.cliproxyapi.settings.apiKey == "{env:CLIPROXYAPI_API_KEY}" and
         .providers.cliproxyapi.compatibility.supportsPromptCacheKey == true and
-        .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota"] and
+        .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota", "opencode-mobile-notifications"] and
         .permissions[0] == {action: "shell", resource: "*", effect: "allow"}
       ' ${configFile}
       jq -e '
@@ -70,7 +70,7 @@ in
           .agents.title.model.model == "gpt-6-luna" and
           (.providers.cliproxyapi.models | has("zen/deepseek-v4.1-flash-free") | not) and
           .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
-          .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota"] and
+          .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota", "opencode-mobile-notifications"] and
           ([.permissions[] | select(.action == "shell")] == [{action: "shell", resource: "*", effect: "allow"}]) and
           (.permissions | any(.action == "edit" and .effect == "ask")) and
           (.mcp.servers.executor.disabled == false) and

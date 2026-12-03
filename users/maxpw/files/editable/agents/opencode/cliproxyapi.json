@@ -18,7 +18,8 @@
   },
   "plugins": [
     { "package": "@plannotator/opencode@0.29.8" },
-    "@slkiser/opencode-quota"
+    "@slkiser/opencode-quota",
+    "opencode-mobile-notifications"
   ],
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "allow" },
