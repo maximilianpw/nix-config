@@ -50,21 +50,5 @@ return {
   },
   after = function(plugin)
     require("bufferline").setup(plugin.opts)
-
-    -- Coalesce session-restoration events. defer_fn closes its timer for us.
-    local pending = false
-    vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, {
-      group = vim.api.nvim_create_augroup("bufferline-session-refresh", { clear = true }),
-      callback = function()
-        if pending then
-          return
-        end
-        pending = true
-        vim.defer_fn(function()
-          pending = false
-          vim.cmd.redrawtabline()
-        end, 100)
-      end,
-    })
   end,
 }

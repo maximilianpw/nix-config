@@ -14,14 +14,19 @@ local spec = {
       ["<C-n>"] = { "select_next", "fallback" },
     },
     completion = {
+      -- A second popup beside the menu while typing is noise; <C-space> toggles
+      -- it for the selected item (default preset).
       documentation = {
-        auto_show = true,
-        auto_show_delay_ms = 200,
-        window = { border = "rounded" },
+        auto_show = false,
+        window = { border = "none" },
       },
+      -- Compact menu: no border or icon column, label then kind text.
       menu = {
-        border = "rounded",
+        border = "none",
+        scrollbar = false,
         draw = {
+          padding = 1,
+          columns = { { "label", "label_description", gap = 1 }, { "kind" } },
           treesitter = { "lsp" },
         },
       },
@@ -31,14 +36,11 @@ local spec = {
     },
     sources = {
       default = function()
-        local sources = { "lsp", "path", "snippets" }
+        local sources = { "lsp", "path", "snippets", "buffer" }
         -- lz.n loads LazyDev on FileType lua, not automatically on require.
         -- Blink constructs each listed provider even for signature help.
         if vim.bo.filetype == "lua" then
           table.insert(sources, 1, "lazydev")
-        end
-        if not (_G.is_bigfile and _G.is_bigfile(0, "max_ts")) then
-          table.insert(sources, "buffer")
         end
         return sources
       end,

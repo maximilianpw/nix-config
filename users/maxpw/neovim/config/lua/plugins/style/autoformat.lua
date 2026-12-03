@@ -95,13 +95,7 @@ local spec = {
     return {
       notify_on_error = true,
 
-      format_on_save = function(bufnr)
-        if _G.is_bigfile and _G.is_bigfile(bufnr, "huge") then
-          return nil
-        end
-
-        return format_options(bufnr)
-      end,
+      format_on_save = format_options,
 
       formatters_by_ft = formatters_by_ft,
     }

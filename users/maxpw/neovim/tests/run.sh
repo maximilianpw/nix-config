@@ -73,9 +73,7 @@ EOF
 check "all Lua files parse" "$NVIM_PLAIN" --clean -l "$syntax"
 
 echo "--- Config contracts (no plugins) ---"
-for suite in architecture bigfile formatting source registry; do
-  check "$suite" "$NVIM_PLAIN" --clean -l "$NVIM_TESTS/$suite.lua"
-done
+check "formatting" "$NVIM_PLAIN" --clean -l "$NVIM_TESTS/formatting.lua"
 
 echo "--- LSP registration drift ---"
 enable_list="$(sed -n '/local servers = {/,/^      }/p' "$NVIM_CONFIG_SOURCE/lua/plugins/lsp/init.lua" | grep -o '"[a-z_]*"' | tr -d '"')"

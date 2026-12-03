@@ -10,6 +10,9 @@ local spec = {
   -- Listing a module enables it; git, gitbrowse, bufdelete, rename, scratch,
   -- toggle and debug need no setup and work without an entry.
   opts = {
+    -- Files over 1.5 MB or with very long (minified) lines get filetype
+    -- "bigfile", so Treesitter, LSP, linters, formatters and completion skip them.
+    bigfile = { enabled = true },
     indent = { enabled = true },
     input = { enabled = true },
     notifier = { enabled = true },

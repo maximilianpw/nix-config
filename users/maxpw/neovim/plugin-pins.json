@@ -167,12 +167,6 @@
     "rev": "a59d6092213447450191122c9346f309161504cb",
     "hash": "sha256-uqFE+EXQt6+UqwxVRdgk7oY05DPo5sV1q9KvvE1xVGk="
   },
-  "ts-error-translator.nvim": {
-    "owner": "dmmulroy",
-    "repo": "ts-error-translator.nvim",
-    "rev": "558abff11b9e8f4cefc0de09df780c56841c7a4b",
-    "hash": "sha256-kjZwfvb0B7GC4dBBSdgC/zRmCUCfCm4H5J+8SFzANJ4="
-  },
   "tsc.nvim": {
     "owner": "dmmulroy",
     "repo": "tsc.nvim",
@@ -184,12 +178,6 @@
     "repo": "twoslash-queries.nvim",
     "rev": "1262c20cad5abd6e89995dc4bc0eaab0e2e4e0b9",
     "hash": "sha256-btmSEZ1rTIcp3bOxoY8UakC5A9rHErnnQTiCKAaXiwE="
-  },
-  "typescript-tools.nvim": {
-    "owner": "pmizio",
-    "repo": "typescript-tools.nvim",
-    "rev": "c2f5910074103705661e9651aa841e0d7eea9932",
-    "hash": "sha256-CM5iwUUr7fZeGBL8A3L1NdaeWxV7Xai59ZE+l81Bm0A="
   },
   "vim-tmux-navigator": {
     "owner": "christoomey",

@@ -16,26 +16,12 @@ return {
         install_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "treesitter-manual-installs"),
       })
 
-      local function start(bufnr)
-        if _G.is_bigfile(bufnr, "max_ts") then
-          return
-        end
-        if pcall(vim.treesitter.start, bufnr) then
-          vim.bo[bufnr].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end
-      end
-      local group = vim.api.nvim_create_augroup("treesitter-setup", { clear = true })
       vim.api.nvim_create_autocmd("FileType", {
-        group = group,
+        group = vim.api.nvim_create_augroup("treesitter-setup", { clear = true }),
         callback = function(ev)
-          start(ev.buf)
-        end,
-      })
-      vim.api.nvim_create_autocmd("User", {
-        group = group,
-        pattern = "BigfileChanged",
-        callback = function(ev)
-          start(ev.data.buf)
+          if pcall(vim.treesitter.start, ev.buf) then
+            vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
 
@@ -53,9 +39,7 @@ return {
         ia = "@parameter.inner",
       }) do
         vim.keymap.set({ "x", "o" }, key, function()
-          if not _G.is_bigfile(0, "max_ts") then
-            require("nvim-treesitter-textobjects.select").select_textobject(query, "textobjects")
-          end
+          require("nvim-treesitter-textobjects.select").select_textobject(query, "textobjects")
         end, { desc = "Select " .. query })
       end
       for method, mappings in pairs({
@@ -69,7 +53,7 @@ return {
             -- ]c/[c are Neovim's diff-change motions; keep them in diff windows.
             if vim.wo.diff and (key == "]c" or key == "[c") and vim.fn.mode() == "n" then
               vim.cmd.normal({ vim.v.count1 .. key, bang = true })
-            elseif not _G.is_bigfile(0, "max_ts") then
+            else
               require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
             end
           end, { desc = method .. " " .. query })

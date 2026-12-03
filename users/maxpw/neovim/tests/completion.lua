@@ -28,7 +28,4 @@ assert(package.loaded.lazydev ~= nil, "Lua filetype did not load LazyDev")
 
 vim.bo.filetype = "text"
 check_providers(false)
-vim.b.bigfile = true
-vim.b.bigfile_level = "max_ts"
-assert(sources.get_enabled_providers("default").buffer == nil, "Large buffer completion guard was lost")
 print("completion provider contracts passed")

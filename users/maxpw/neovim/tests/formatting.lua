@@ -94,6 +94,18 @@ for _, name in ipairs({
   expect(names(bufnr, "typescript") == "prettierd,prettier", name .. " was not recognized")
 end
 
+-- A "prettier" key in package.json is a config only when it holds settings.
+for _, case in ipairs({
+  { name = "object", json = '{"prettier":{}}', want = "prettierd,prettier" },
+  { name = "shared", json = '{"prettier":"@example/prettier-config"}', want = "prettierd,prettier" },
+  { name = "script", json = '{"scripts":{"prettier":"prettier ."}}', want = "" },
+  { name = "null", json = '{"prettier":null}', want = "" },
+  { name = "invalid", json = '{"prettier":', want = "" },
+}) do
+  local bufnr = fixture("package-" .. case.name, { ["package.json"] = case.json }, "src/file.ts", "typescript")
+  expect(names(bufnr, "typescript") == case.want, case.name .. " package.json")
+end
+
 local c = fixture("c", {}, "main.c", "c")
 expect(opts.format_on_save(c).lsp_format == "never", "C enabled LSP fallback")
 
@@ -108,13 +120,6 @@ for _, key in ipairs(spec.keys) do
   key[2]()
   expect(manual.async and manual.lsp_format == "never", key[1] .. " bypassed formatter ownership")
 end
-
-local old_is_bigfile = _G.is_bigfile
-_G.is_bigfile = function()
-  return true
-end
-expect(opts.format_on_save(c) == nil, "huge file autoformat guard was lost")
-_G.is_bigfile = old_is_bigfile
 
 cleanup()
 print("formatting checks passed")

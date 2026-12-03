@@ -17,7 +17,8 @@ with pkgs;
     dockerfile-language-server
     lua-language-server
     nil # Nix LSP
-    typescript
+    # TypeScript 7 (native): `tsc`, and the TS/JS language server (`tsc --lsp`).
+    typescript-go
     tailwindcss-language-server
     rust-analyzer
     # taplo (TOML LSP + formatter) comes from dev-tools.nix.

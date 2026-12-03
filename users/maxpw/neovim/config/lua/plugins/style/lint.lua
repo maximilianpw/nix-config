@@ -55,9 +55,6 @@ return {
         if not vim.bo[bufnr].modifiable then
           return
         end
-        if _G.is_bigfile and _G.is_bigfile(bufnr, "large") then
-          return
-        end
         local linters = get_linters(bufnr)
         if #linters > 0 then
           lint.try_lint(linters)
