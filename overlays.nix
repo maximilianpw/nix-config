@@ -88,16 +88,16 @@ inputs: [
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
     cloudflared = unstable.cloudflared.overrideAttrs (_: let
-      version = "2026.11.2";
+      version = "2026.12.0";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "cloudflare";
         repo = "cloudflared";
         tag = version;
-        hash = "sha256-j0WVmn7XMLla31yBn3K1rmeCexSQTWrgm4xtaEBiJAw=";
+        hash = "sha256-06z8iVUYyfOAkdmeqoQ2ZAmG48mk9meQ6HcSM0BXtwQ=";
       };
-      vendorHash = "sha256-l5dvI3C8eQKcF6zACHIOud5KWfIRkdZNoVEPRR9Oxt0=";
+      vendorHash = "sha256-8iIdMCwcVZBdSEZOJDkFTZ5kDNS5ikzxinRZyIqRCkE=";
     });
     # direnv 2.37.1 fish tests get killed during build on macOS (sandbox/OOM)
     direnv = prev.direnv.overrideAttrs (_: {doCheck = false;});
