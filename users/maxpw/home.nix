@@ -17,6 +17,7 @@
     ../../modules/home/jujutsu.nix
     ../../modules/morning-report/home.nix
     ../../modules/home/neovim.nix
+    ../../modules/home/opencode-server.nix
     ../../modules/home/plannotator.nix
     ../../modules/shells/home.nix
     ../../modules/sops/home.nix

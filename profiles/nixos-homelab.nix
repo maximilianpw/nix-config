@@ -1,7 +1,11 @@
 # Headless NixOS server (kim): homelab services come from machines/kim.nix;
 # this adds the local CLIProxyAPI server, unattended agent work and host-key
 # sops decryption.
-{hostRecord, ...}: {
+{
+  homelab,
+  hostRecord,
+  ...
+}: {
   imports = [
     ./nixos-base.nix
     ../modules/agent-tools/nixos.nix
@@ -21,6 +25,10 @@
       custom = {
         cliproxyapi.endpoint = "local";
         morningReport.enable = hostRecord.longRunningAgents;
+        opencode.server = {
+          enable = true;
+          inherit (homelab.services.opencode.endpoint) port;
+        };
         t3code.server = {
           enable = hostRecord.t3codePort != null;
           port = hostRecord.t3codePort;

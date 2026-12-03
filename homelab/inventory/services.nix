@@ -723,6 +723,31 @@
     };
   };
 
+  opencode = {
+    endpoint = {
+      # The server requires its password or a one-time pairing link
+      # (`opencode pair --url https://opencode.liger-shilling.ts.net`).
+      authorizationOwner = "application";
+      exposure = "tailnet";
+      # OpenCode's own default service port; the CLI looks for it here.
+      port = 49374;
+      monitorPath = "/";
+    };
+    # Sessions in ~/.local/share/opencode are not backed up yet; they are
+    # treated as disposable working history rather than recovery data.
+    operations = {
+      units = [];
+      monitorException = "OpenCode is a user service; endpoint monitoring owns its availability.";
+    };
+    presentation = {
+      group = "operations";
+      title = "OpenCode";
+      icon = "mdi-console";
+      description = "Remote AI coding";
+      order = 41;
+    };
+  };
+
   paperless = {
     endpoint = {
       authorizationOwner = "tailscale";
