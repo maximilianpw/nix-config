@@ -48,9 +48,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "9193c447a4fdd3727cd00dc6d881f7430da56b17",
-      "url": "https://github.com/trycua/cua/archive/9193c447a4fdd3727cd00dc6d881f7430da56b17.tar.gz",
-      "hash": "sha256-pDNbIi+hgCJIWhDQuEgZUqekCt63Uvy6tH5yjcbfnv0="
+      "revision": "3ba6c9dff63e38084324306f23fd27513381f1be",
+      "url": "https://github.com/trycua/cua/archive/3ba6c9dff63e38084324306f23fd27513381f1be.tar.gz",
+      "hash": "sha256-BAdO01ep5kdlg7HXNx4X/zSyj4/rxaEDzck+CRIVEcQ="
     },
     "cursor-plugins": {
       "type": "Git",
@@ -61,9 +61,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
-      "url": "https://github.com/cursor/plugins/archive/b7b93c36be9bcc36a74db438e0fd385d660bc559.tar.gz",
-      "hash": "sha256-hWAEifOG9l+73lmokGB8ZPB45i9t7WR0jGMJSv6bkB4="
+      "revision": "ee0b0d82edfc0b352f78943a4703b7866d0f98e6",
+      "url": "https://github.com/cursor/plugins/archive/ee0b0d82edfc0b352f78943a4703b7866d0f98e6.tar.gz",
+      "hash": "sha256-mwxoAhSsoLHByIAa+f4Uh1Hb4LZkareE7grzr71HtDA="
     },
     "emilkowalski-skills": {
       "type": "Git",
@@ -74,9 +74,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
-      "url": "https://github.com/emilkowalski/skills/archive/64eb3deb9a5fbfa041faf783e0bc3fd635872e9c.tar.gz",
-      "hash": "sha256-zZnblPcn3vvekGH4YIHMOZ2XMA3sBngwhwLBnNFpD/E="
+      "revision": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "url": "https://github.com/emilkowalski/skills/archive/f2a50de0df80919bea4a498af1c7d2b38bce5ebf.tar.gz",
+      "hash": "sha256-TTYePZ5QaIpjDNs7B2TdaTwdpoE6H1SDhrMR/JSa+MM="
     },
     "humanlayer-skills": {
       "type": "Git",
@@ -113,9 +113,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
-      "url": "https://github.com/mattpocock/skills/archive/6f7f7831a625f040a8e06a0e7954826b87ce775a.tar.gz",
-      "hash": "sha256-kM/OK6+kbTHzlN5d6wjL9hM80lolcSCoO8A1oRvEJEU="
+      "revision": "1f8d61cb8488f474a657391d7d7bdb78a36642d7",
+      "url": "https://github.com/mattpocock/skills/archive/1f8d61cb8488f474a657391d7d7bdb78a36642d7.tar.gz",
+      "hash": "sha256-8d1HbbAKN5CIq2dzSpKOCoar/HFWhslqxN1TfFJx8TE="
     },
     "planetscale-skills": {
       "type": "Git",
@@ -139,9 +139,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "a29f0433d697b0a9daf120e6cb02ad444269c041",
-      "url": "https://github.com/backnotprop/plannotator/archive/a29f0433d697b0a9daf120e6cb02ad444269c041.tar.gz",
-      "hash": "sha256-75/ga4tmklmw6sWbwqgPVDzTQ3DucDpNlNB5CLAy0XQ="
+      "revision": "f825b4fb6518271265c1ba2e9d672d33e0fad48a",
+      "url": "https://github.com/backnotprop/plannotator/archive/f825b4fb6518271265c1ba2e9d672d33e0fad48a.tar.gz",
+      "hash": "sha256-IoXAb+F2Cpin9YqqeeTbEYK2xhfYOWRSSKyMR5Fe1V0="
     },
     "shadcn-improve": {
       "type": "Git",
