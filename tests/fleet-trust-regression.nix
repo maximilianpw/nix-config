@@ -13,6 +13,12 @@
     "${user}@100.64.0.0/10"
     "${user}@fd7a:115c:a1e0::/48"
   ];
+  postQuantumKex = [
+    "mlkem768x25519-sha256"
+    "sntrup761x25519-sha512"
+    "sntrup761x25519-sha512@openssh.com"
+  ];
+  hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
   hasBothAddressFamilies = host:
     lib.any (lib.hasPrefix "100.") host.client.tailscaleIps
     && lib.any (lib.hasPrefix "fd7a:115c:a1e0:") host.client.tailscaleIps;
@@ -25,6 +31,18 @@
     && !settings.PasswordAuthentication
     && !settings.KbdInteractiveAuthentication
     && settings.PermitRootLogin == "no";
+  linuxCryptoMatches = entry: let
+    openssh = entry.config.services.openssh;
+  in
+    openssh.settings.KexAlgorithms
+    == postQuantumKex
+    && map (key: {inherit (key) type path;}) openssh.hostKeys
+    == [
+      {
+        type = "ed25519";
+        path = hostKeyPath;
+      }
+    ];
   tailscalePolicyMatches = entry:
     builtins.elem "--ssh=false" entry.config.services.tailscale.extraSetFlags
     && !(builtins.elem "--ssh" entry.config.services.tailscale.extraSetFlags)
@@ -40,6 +58,8 @@
       "PermitRootLogin no"
       "AuthenticationMethods publickey"
       "AllowUsers ${lib.concatStringsSep " " (tailnetUsers entry.user)}"
+      "KexAlgorithms ${lib.concatStringsSep "," postQuantumKex}"
+      "HostKey ${hostKeyPath}"
     ];
 in
   assert lib.assertMsg (builtins.length configs == builtins.length (builtins.attrNames hosts))
@@ -54,6 +74,8 @@ in
     else linuxPolicyMatches entry)
   configs)
   "Every Fleet server must enforce key-only tailnet-source SSH policy";
+  assert lib.assertMsg (lib.all linuxCryptoMatches (builtins.filter (entry: !entry.isDarwin) configs))
+  "Every NixOS Fleet server must offer only hybrid post-quantum key exchange and only its pinned ED25519 host key";
   assert lib.assertMsg (lib.all tailscalePolicyMatches (builtins.filter (entry: !entry.isDarwin) configs))
   "Every NixOS Fleet server must disable embedded Tailscale SSH and its forwarding without restricting OpenSSH";
     pkgs.runCommand "fleet-trust-regression" {} ''
