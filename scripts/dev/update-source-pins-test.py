@@ -164,13 +164,13 @@ sys.stdout.write(response)
     def prepare_containers(self, bad_platform=None):
         images = {}
         repository = pins.CONTAINERS["executor"][2]
-        self.respond(["skopeo", "list-tags", f"docker://{repository}"], {"Tags": ["latest", "1.99.0", "2.0.0-beta.9", "2.0.0-beta.10", "2.0.0-beta.100-amd64", "2.1.0", "2.1.0-beta.9", "3.0.0"]})
+        self.respond(["skopeo", "list-tags", "--no-creds", f"docker://{repository}"], {"Tags": ["latest", "1.99.0", "2.0.0-beta.9", "2.0.0-beta.10", "2.0.0-beta.100-amd64", "2.1.0", "2.1.0-beta.9", "3.0.0"]})
         for name, (_, _, repository, tag) in pins.CONTAINERS.items():
             raw = json.dumps({"schemaVersion": 2, "manifests": [], "fixture": name})
             digest = "sha256:" + hashlib.sha256(raw.encode()).hexdigest()
             images[name] = repository + "@" + digest
-            self.respond(["skopeo", "inspect", "--raw", f"docker://{repository}:{tag or '2.1.0'}"], raw)
-            self.respond(["skopeo", "inspect", "--override-os", "linux", "--override-arch", "amd64", "docker://" + images[name]], {"Os": "linux", "Architecture": "arm64" if name == bad_platform else "amd64"})
+            self.respond(["skopeo", "inspect", "--no-creds", "--raw", f"docker://{repository}:{tag or '2.1.0'}"], raw)
+            self.respond(["skopeo", "inspect", "--no-creds", "--override-os", "linux", "--override-arch", "amd64", "docker://" + images[name]], {"Os": "linux", "Architecture": "arm64" if name == bad_platform else "amd64"})
         return images
 
     def test_containers_keep_immutable_index_digest_and_executor_channel(self):

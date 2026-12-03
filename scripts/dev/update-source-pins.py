@@ -138,11 +138,13 @@ def update_flake_input(name):
 
 
 def update_container(name):
+    # Every pinned image is public. Never send local registry logins: Docker
+    # Hub's CLI login tokens expire and skopeo cannot refresh them.
     filename, field, repository, tag = CONTAINERS[name]
     path = ROOT / filename
     original = path.read_text()
     if tag is None:
-        tags = json.loads(command("skopeo", "list-tags", f"docker://{repository}"))["Tags"]
+        tags = json.loads(command("skopeo", "list-tags", "--no-creds", f"docker://{repository}"))["Tags"]
         candidates = []
         for candidate in tags:
             match = re.fullmatch(r"2\.(\d+)\.(\d+)(?:-beta\.(\d+))?", candidate)
@@ -153,13 +155,13 @@ def update_container(name):
         tag = max(candidates)[1]
     # Hash the registry's exact manifest bytes, including multi-platform indexes.
     # Inspect by that digest afterwards so a moving tag cannot race the platform check.
-    raw = command("skopeo", "inspect", "--raw", f"docker://{repository}:{tag}")
+    raw = command("skopeo", "inspect", "--no-creds", "--raw", f"docker://{repository}:{tag}")
     manifest = json.loads(raw)
     if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 2:
         raise ValueError("expected a v2 OCI/Docker manifest")
     digest = "sha256:" + hashlib.sha256(raw).hexdigest()
     image = f"{repository}@{digest}"
-    metadata = json.loads(command("skopeo", "inspect", "--override-os", "linux", "--override-arch", "amd64", f"docker://{image}"))
+    metadata = json.loads(command("skopeo", "inspect", "--no-creds", "--override-os", "linux", "--override-arch", "amd64", f"docker://{image}"))
     if not isinstance(metadata, dict) or metadata.get("Os") != "linux" or metadata.get("Architecture") != "amd64":
         raise ValueError("container has no linux/amd64 image for Kim")
     pattern = rf'({re.escape(field)} = "){re.escape(repository)}@sha256:[0-9a-f]{{64}}(";)'
