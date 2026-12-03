@@ -113,7 +113,7 @@ if [[ "$PLATFORM" == "nixos" && "$HOSTNAME" != "cuno" && "${SKIP_SOPS_CHECK:-0}"
         error "Rebuilding now would"
         error "leave user '$auto_username' with NO password (lockout)."
         echo ""
-        echo "Retrieve the key from 1Password (item: 'sops nixos') and place it there;"
+        echo "Retrieve the key from 1Password (item: 'sops nixos pq') and place it there;"
         echo "see secrets/README.md ('Setting up a New NixOS Machine') for the commands."
         echo "Set SKIP_SOPS_CHECK=1 to bypass this check - NOT recommended."
         exit 1
@@ -124,8 +124,8 @@ if [[ "$PLATFORM" == "nixos" && "$HOSTNAME" != "cuno" && "${SKIP_SOPS_CHECK:-0}"
             error "/var/lib/sops-nix/key.txt cannot decrypt secrets/secrets.yaml."
             error "Rebuilding now would leave user '$auto_username' with NO password (lockout)."
             echo ""
-            echo "Add an identity for a current .sops.yaml recipient; see secrets/README.md."
-            echo "Set SKIP_SOPS_CHECK=1 to bypass this check - NOT recommended."
+            echo "Add an identity for a current .sops.yaml recipient (post-quantum since"
+            echo "2026-12); see secrets/README.md. Set SKIP_SOPS_CHECK=1 to bypass - NOT recommended."
             exit 1
         fi
     else

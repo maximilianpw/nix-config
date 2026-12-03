@@ -20,7 +20,7 @@ eval $(op signin)
 # Retrieve the age private key
 mkdir -p ~/.config/sops/age
 echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt
-op item get "sops nixos" --fields password --reveal >> ~/.config/sops/age/keys.txt
+op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt
 chmod 600 ~/.config/sops/age/keys.txt
 
 # Display your public key to verify
@@ -31,7 +31,8 @@ age-keygen -y ~/.config/sops/age/keys.txt
 
 Confirm the key printed in step 1 matches the `admin_max` recipient in
 `../.sops.yaml`. If intentionally rotating it, update the public recipient and
-run `sops updatekeys secrets/secrets.yaml` while the old key is still available.
+run `sops updatekeys -y` then `sops rotate -i` on every `secrets/*.yaml` while
+the old key is still available.
 
 ## Usage
 
@@ -56,18 +57,27 @@ before rebuilding another machine.
 - **NEVER** commit `~/.config/sops/age/keys.txt` (your private key) to git
 - Only commit encrypted `.yaml` files, never plaintext secrets
 - The `.sops.yaml` file contains public keys only - safe to commit
-- The age private key is backed up in **1Password** (vault: Personal, item: "sops nixos")
+- The age private key is backed up in **1Password** (vault: Personal, item: "sops nixos pq")
 - Keep the 1Password account secure with a strong master password and 2FA
 
 ## Recipient and disaster-recovery status
 
-The encrypted file currently has two recipients:
+Every file has two hybrid post-quantum recipients (`age1pq1…`, ML-KEM-768 +
+X25519, age 1.3; generated with `age-keygen -pq`):
 
 - `admin_max`, whose private age key is stored in 1Password and is used for
   editing and bootstrapping machines.
-- `kim`, derived from Kim's ED25519 SSH host key. sops-nix reads the
-  private half directly from `/etc/ssh/ssh_host_ed25519_key`, so the server can
-  keep decrypting secrets if the copied admin key is unavailable.
+- `kim`, Kim's own identity in `/var/lib/sops-nix/key.txt` beside the copied
+  admin key, so the server can keep decrypting secrets if the copied admin key
+  is unavailable. It never leaves Kim. SSH host keys cannot be post-quantum
+  recipients, so it is no longer derived from one.
+
+Until 2026-12 the files were encrypted only to X25519 recipients, and those
+ciphertexts remain in the public Git history. The old identity (1Password item
+"sops nixos") still opens them, and a future quantum attacker could too: a value
+that was committed before the migration is exposed until it is rotated. When
+replacing a recipient, run `sops updatekeys` **and** `sops rotate -i` so the
+data key itself changes; `updatekeys` alone rewraps the old data key.
 
 The host recipient is an operational fallback, not independent disaster
 recovery: the host key is on the same root disk as the system. Loss of both the
@@ -75,7 +85,7 @@ machine and 1Password would still make the secrets, including the Borg
 passphrase, unrecoverable.
 
 An offline recovery identity is still missing. Once its public recipient is in
-`.sops.yaml`, rewrap the data key with
+`.sops.yaml`, generate it with `age-keygen -pq` and rewrap the data key with
 `nix-shell -p sops --run 'sops updatekeys secrets/secrets.yaml'`.
 
 ## Rotating Secrets
@@ -95,7 +105,7 @@ When installing NixOS on a new system, you need to place the age key before rebu
 ```bash
 # 1. Retrieve the key from 1Password
 mkdir -p ~/.config/sops/age
-nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos" --fields password --reveal >> ~/.config/sops/age/keys.txt'
+nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt'
 chmod 600 ~/.config/sops/age/keys.txt
 
 # 2. Place it in the system location for sops-nix
@@ -120,7 +130,7 @@ CLIProxyAPI client token, and Home Manager uses it for user secrets:
 
 ```bash
 mkdir -p ~/.config/sops/age
-nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos" --fields password --reveal >> ~/.config/sops/age/keys.txt'
+nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt'
 chmod 600 ~/.config/sops/age/keys.txt
 ```
 

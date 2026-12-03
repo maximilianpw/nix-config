@@ -14,10 +14,11 @@
     age =
       if config.custom.sops.keySource == "host"
       then {
+        # Holds the host's own post-quantum identity (a second recipient in
+        # .sops.yaml that never leaves the host). SSH host keys cannot be
+        # post-quantum recipients, so do not derive an identity from them.
         keyFile = "/var/lib/sops-nix/key.txt";
-        # Also decrypt with the machine identity. Its public half is a second
-        # recipient in .sops.yaml; the private host key never leaves Kim.
-        sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+        sshKeyPaths = [];
       }
       else {
         keyFile = "/home/${currentSystemUser}/.config/sops/age/keys.txt";

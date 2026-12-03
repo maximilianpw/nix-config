@@ -14,7 +14,9 @@ failures, elapsed time, and operator.
 The kit must contain, outside Kim and outside the Borg repository:
 
 - the Borg passphrase and repository location;
-- an Age identity able to decrypt `secrets/secrets.yaml`;
+- an Age identity able to decrypt `secrets/secrets.yaml` (the post-quantum
+  `AGE-SECRET-KEY-PQ-1…` identity; the older X25519 one opens only revisions
+  from before 2026-12);
 - written provider/account recovery instructions;
 - the expected off-site repository fingerprint or pinned SSH host key.
 

@@ -79,13 +79,13 @@ machine can just pull a working config.
 
 ### 4. Place the sops age key (prevents lockout)
 
-The key lives in 1Password (vault: Personal, item: "sops nixos"). Full
+The key lives in 1Password (vault: Personal, item: "sops nixos pq"). Full
 details in `secrets/README.md`; the short version:
 
 ```bash
 mkdir -p ~/.config/sops/age
 nix-shell -p _1password-cli --run \
-  'eval $(op signin); op item get "sops nixos" --fields password --reveal' \
+  'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
   >> ~/.config/sops/age/keys.txt
 chmod 600 ~/.config/sops/age/keys.txt
 
@@ -150,7 +150,7 @@ successful rebuild:
    cd ~/nix-config
    mkdir -p ~/.config/sops/age
    nix-shell -p _1password-cli --run \
-     'eval $(op signin); op item get "sops nixos" --fields password --reveal' \
+     'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
      >> ~/.config/sops/age/keys.txt
    chmod 600 ~/.config/sops/age/keys.txt
    ./scripts/rebuild/bootstrap.sh
@@ -211,9 +211,10 @@ checks and will tell you if either key is missing.
    host's `client` record in `lib/hosts.nix`, then apply the normalized trust
    set to the peers.
 5. **Secrets** (NixOS only): place the admin Age identity from 1Password. To
-   add the new machine's SSH host identity as an additional recipient, derive
-   and verify its public Age recipient, add only that recipient to
-   `.sops.yaml`, then run `sops updatekeys secrets/secrets.yaml`.
+   give the new machine its own recipient, run `age-keygen -pq` on it, append
+   the identity to `/var/lib/sops-nix/key.txt`, add only the printed
+   `age1pq1…` recipient to `.sops.yaml`, then run `sops updatekeys -y` on
+   every `secrets/*.yaml`.
 6. Commit, push, and run the bootstrap on the new machine. Start Tailscale and
    verify the inventory key resolves through MagicDNS before testing Fleet.
 
