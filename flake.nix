@@ -220,7 +220,7 @@
       in
         editorPackages "x86_64-linux"
         // {
-          inherit (pkgs) cloudflared plannotator;
+          inherit (pkgs) cloudflared plannotator tailscale;
           inherit (pkgs) helium obsidian skills cliproxyapi cua-driver hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.x86_64-linux) jj-stack;
         };
@@ -229,7 +229,7 @@
       in
         editorPackages "aarch64-darwin"
         // {
-          inherit (pkgs) cloudflared plannotator;
+          inherit (pkgs) cloudflared plannotator tailscale;
           inherit (pkgs) cua-driver skills hunkdiff nix-update obsidian pi-config vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.aarch64-darwin) jj-stack;
         };

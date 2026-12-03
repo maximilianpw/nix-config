@@ -99,6 +99,23 @@ inputs: [
       };
       vendorHash = "sha256-8iIdMCwcVZBdSEZOJDkFTZ5kDNS5ikzxinRZyIqRCkE=";
     });
+    # 1.106.3 adds ML-KEM-768 to WireGuard handshakes between upgraded peers
+    # (store-now-decrypt-later protection). nixpkgs' two patches are already
+    # in this tag. Drop the pin once nixpkgs-unstable reaches 1.106.3; until
+    # then scripts/ci/update-packages.sh keeps it current.
+    tailscale = prev.tailscale.overrideAttrs (_: let
+      version = "1.106.3";
+    in {
+      inherit version;
+      src = prev.fetchFromGitHub {
+        owner = "tailscale";
+        repo = "tailscale";
+        tag = "v${version}";
+        hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
+      };
+      patches = [];
+      vendorHash = "sha256-OtxkMh/cpH2wN0+yThIRCVgtTwzK7rCqDl0LDgrVEYg=";
+    });
     # direnv 2.37.1 fish tests get killed during build on macOS (sandbox/OOM)
     direnv = prev.direnv.overrideAttrs (_: {doCheck = false;});
     # Home Assistant integrations move on a monthly cadence, so keep Core
