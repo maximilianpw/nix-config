@@ -21,6 +21,7 @@ in {
   emilkowalski = from pins.emilkowalski-skills "skills" ["emil-design-eng"];
   improve = "${pins.shadcn-improve}/skills/improve";
   jakubkrehel = from pins.jakubkrehel-skills "skills" ["better-ui"];
+  janestreet = "${pins.janestreet-skills}/socratic-tutor";
   mattpocock = from pins.mattpocock-skills "skills" [
     "code-review"
     "codebase-design"

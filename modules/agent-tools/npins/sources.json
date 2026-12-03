@@ -104,6 +104,19 @@
       "url": "https://github.com/jakubkrehel/skills/archive/672ae44ace6aaed65b86cbb1e2fd6fbea0e79578.tar.gz",
       "hash": "sha256-gKruv6vNgrpAaGCe9Vg2EWv4GfsQQi05Wp7zJ4MyRB8="
     },
+    "janestreet-skills": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "janestreet",
+        "repo": "agent_skills"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "45a7e47ad18b692e0df94df5619bc38b482f3d51",
+      "url": "https://github.com/janestreet/agent_skills/archive/45a7e47ad18b692e0df94df5619bc38b482f3d51.tar.gz",
+      "hash": "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw="
+    },
     "mattpocock-skills": {
       "type": "Git",
       "repository": {
