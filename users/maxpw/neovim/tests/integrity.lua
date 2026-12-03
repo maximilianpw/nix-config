@@ -47,13 +47,17 @@ local ok_fff, fff_rust = pcall(require, "fff.rust")
 assert(ok_fff and type(fff_rust) == "table", "fff.nvim native library failed to load: " .. tostring(fff_rust))
 -- Without the Nix-built library codediff would try to download one on first use.
 assert(require("codediff.core.installer.libvscode_diff").is_installed(), "codediff.nvim native library is missing")
+-- nixpkgs links its own codediff-watcher build into the plugin; anything else
+-- means codediff fell back to downloading one or to polling.
 local watcher_binary, watcher_error = false, nil
 require("codediff.core.installer.watcher").ensure(function(binary, err)
   watcher_binary, watcher_error = binary, err
 end)
 assert(
-  watcher_binary == nil and watcher_error:match("disabled"),
-  "codediff.nvim tried to install its watcher into the store: " .. tostring(watcher_error)
+  type(watcher_binary) == "string"
+    and vim.uv.fs_realpath(watcher_binary):match("^/nix/store/[^/]+%-codediff%-watcher%-")
+    and vim.fn.executable(watcher_binary) == 1,
+  "codediff.nvim is not using the Nix-built watcher: " .. tostring(watcher_binary) .. " " .. tostring(watcher_error)
 )
 
 -- The check sandbox has no display, like a Rex or SSH session.

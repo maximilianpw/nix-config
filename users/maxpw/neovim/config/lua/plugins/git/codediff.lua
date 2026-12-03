@@ -8,8 +8,8 @@ return {
     { "<leader>gD", "<cmd>CodeDiff history<cr>", desc = "Git History (CodeDiff)" },
   },
   after = function()
-    -- Its file watcher would otherwise be downloaded into the read-only plugin
-    -- directory; without it codediff refreshes by polling.
+    -- nixpkgs links a built file watcher into the plugin. If that link ever
+    -- disappears, poll instead of downloading into the read-only store.
     vim.env.CODEDIFF_WATCHER_NO_AUTO_INSTALL = "1"
     require("codediff").setup({})
   end,
