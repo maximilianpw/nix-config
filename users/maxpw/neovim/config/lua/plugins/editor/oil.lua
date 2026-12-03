@@ -1,5 +1,6 @@
 -- oil.nvim: edit a directory listing like a buffer. Neo-tree keeps ownership of
--- directory buffers (`nvim .`, `:e dir/`); oil opens only through `-`/`:Oil`.
+-- directory buffers (`nvim .`, `:e dir/`); oil opens only through `-`/`:Oil`,
+-- and `-` opens it in a float so the current window keeps its buffer.
 local opts = {
   default_file_explorer = false,
   delete_to_trash = true,
@@ -12,6 +13,7 @@ local opts = {
     ["<C-l>"] = false,
     ["<C-x>"] = { "actions.select", opts = { horizontal = true } },
     ["gR"] = "actions.refresh",
+    ["q"] = { "actions.close", mode = "n" },
   },
 }
 
@@ -19,7 +21,7 @@ return {
   "oil.nvim",
   cmd = "Oil",
   keys = {
-    { "-", "<cmd>Oil<cr>", desc = "Open Parent Directory (oil)" },
+    { "-", "<cmd>Oil --float<cr>", desc = "Open Parent Directory (oil)" },
   },
   after = function()
     require("oil").setup(opts)
