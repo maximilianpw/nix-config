@@ -32,3 +32,15 @@ validate_sops_key() {
     metadata=$(sops_key_metadata "$path") || return 1
     [[ "$metadata" == "$expected_uid:$expected_gid:600" ]]
 }
+
+# Prove the identity file opens the sops file, so a switch cannot proceed with
+# a key that no longer matches .sops.yaml after a recipient rotation. The empty
+# environment stops sops falling back to the caller's own age or SSH keys.
+sops_key_decrypts() {
+    local path="$1"
+    local sops_file="$2"
+    local sops_bin="$3"
+
+    run_sops_key_check env -i HOME=/var/empty XDG_CONFIG_HOME=/var/empty \
+        SOPS_AGE_KEY_FILE="$path" "$sops_bin" decrypt "$sops_file" >/dev/null 2>&1
+}

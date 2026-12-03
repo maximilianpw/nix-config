@@ -36,4 +36,24 @@ if validate_sops_key "$key" "$uid" "$gid"; then
     exit 1
 fi
 
+command -v sops >/dev/null && command -v age-keygen >/dev/null ||
+    { echo "sops and age-keygen are not on PATH; run inside 'nix develop'" >&2; exit 1; }
+rm -f "$key" "$tmpdir/target"
+age-keygen -pq -o "$tmpdir/pq.txt" 2>/dev/null
+age-keygen -o "$tmpdir/classical.txt" 2>/dev/null
+printf 'password: hunter2\n' >"$tmpdir/secrets.yaml"
+# Run from the scratch directory so the repository's .sops.yaml is not used.
+(cd "$tmpdir" && env -i HOME=/var/empty "$(command -v sops)" encrypt \
+    --age "$(age-keygen -y "$tmpdir/pq.txt")" -i secrets.yaml)
+sops_bin=$(command -v sops)
+sops_key_decrypts "$tmpdir/pq.txt" "$tmpdir/secrets.yaml" "$sops_bin"
+if sops_key_decrypts "$tmpdir/classical.txt" "$tmpdir/secrets.yaml" "$sops_bin"; then
+    echo "FAIL: a key that is not a recipient was accepted" >&2
+    exit 1
+fi
+if sops_key_decrypts "$tmpdir/missing.txt" "$tmpdir/secrets.yaml" "$sops_bin"; then
+    echo "FAIL: a missing key file was accepted" >&2
+    exit 1
+fi
+
 echo "sops key tests passed"

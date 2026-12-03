@@ -118,6 +118,19 @@ if [[ "$PLATFORM" == "nixos" && "$HOSTNAME" != "cuno" && "${SKIP_SOPS_CHECK:-0}"
         echo "Set SKIP_SOPS_CHECK=1 to bypass this check - NOT recommended."
         exit 1
     fi
+    # sops lives in the user profile, which sudo's PATH does not include.
+    if sops_bin=$(command -v sops); then
+        if ! sops_key_decrypts /var/lib/sops-nix/key.txt "$CONFIG_DIR/secrets/secrets.yaml" "$sops_bin"; then
+            error "/var/lib/sops-nix/key.txt cannot decrypt secrets/secrets.yaml."
+            error "Rebuilding now would leave user '$auto_username' with NO password (lockout)."
+            echo ""
+            echo "Add an identity for a current .sops.yaml recipient; see secrets/README.md."
+            echo "Set SKIP_SOPS_CHECK=1 to bypass this check - NOT recommended."
+            exit 1
+        fi
+    else
+        warn "sops is not on PATH; cannot prove the age key decrypts secrets/secrets.yaml."
+    fi
 fi
 
 pushd "$CONFIG_DIR" >/dev/null

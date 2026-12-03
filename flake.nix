@@ -246,6 +246,7 @@
         buildInputs = with pkgs;
           [
             actionlint
+            age
             alejandra
             bashInteractive
             curl
@@ -258,6 +259,7 @@
             python3
             rsync
             shellcheck
+            sops
             statix
           ]
           # On macOS, use the host's Determinate Nix instead of shadowing it.
