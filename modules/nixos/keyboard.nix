@@ -1,8 +1,10 @@
-# Colemak everywhere: the console and the XKB data Wayland compositors read.
+# Colemak-DH everywhere: the console (LUKS prompt, tuigreet) is generated from
+# the same XKB layout Hyprland uses (modules/hyprland/hypr/conf/configuration.lua),
+# so a password types the same at boot, login and the lock screen.
 _: {
-  console.keyMap = "colemak";
+  console.useXkbConfig = true;
   services.xserver.xkb = {
     layout = "us";
-    variant = "colemak";
+    variant = "colemak_dh";
   };
 }
