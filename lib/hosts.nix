@@ -31,6 +31,26 @@
     hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO9tCTFAEd4W4eywYE3GJuYSh4mVbtImMtXIjQ3IIuhO";
   };
 
+  # Framework Laptop 13 Pro (Intel Core Ultra Series 3, 32 GB).
+  harry = {
+    system = "x86_64-linux";
+    user = "maxpw";
+    os = "nixos";
+    linuxDesktop = true;
+    lockScreen = true;
+    hardwareModules = ["framework-intel-core-ultra-series3"];
+    role = "nixos-laptop";
+    longRunningAgents = false;
+    # Enrol after install: generate ~/.ssh/fleet_ed25519 on harry, then add
+    # its public key and Tailscale addresses here (BOOTSTRAP.md).
+    client = null;
+    aliases = [
+      "harrier"
+      "laptop"
+    ];
+    atuinSync = true;
+  };
+
   cuno = {
     system = "x86_64-linux";
     user = "maxpw";

@@ -128,10 +128,10 @@ jobs:
           cache: 'true'
       - name: Stub private flake inputs
         run: scripts/ci/use-private-input-stubs.sh
-      - name: Evaluate all hosts and the parked desktop profile
+      - name: Evaluate all hosts
         run: |
           nix eval --raw .#checks.x86_64-linux.eval-kim.drvPath
-          nix eval --raw .#checks.x86_64-linux.eval-kim-desktop.drvPath
+          nix eval --raw .#checks.x86_64-linux.eval-harry.drvPath
           nix eval --raw .#checks.x86_64-linux.eval-cuno.drvPath
           nix eval --raw .#checks.aarch64-darwin.eval-joyce.drvPath
 

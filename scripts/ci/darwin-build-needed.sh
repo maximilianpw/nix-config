@@ -12,7 +12,7 @@ fi
 
 # Paths joyce's evaluation never reads. Everything else, including new
 # top-level paths, counts: a wasted build is cheaper than a missed break.
-skip='^(docs/|scripts/|homelab/|machines/(kim|cuno)\.nix$|machines/hardware/|[^/]+\.md$|\.github/workflows/update-|\.github/dependabot)'
+skip='^(docs/|scripts/|homelab/|machines/(kim|harry|cuno)\.nix$|machines/hardware/|[^/]+\.md$|\.github/workflows/update-|\.github/dependabot)'
 # lib/mksystem.nix passes the homelab inventory to every host's modules.
 keep='^homelab/inventory/'
 

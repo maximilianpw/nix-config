@@ -32,6 +32,7 @@ expect() {
 
 expect false README.md
 expect false docs/homelab-recovery.md homelab/immich.nix machines/kim.nix
+expect false machines/harry.nix machines/hardware/harry-disko.nix
 expect false machines/hardware/kim.nix scripts/rebuild/nixos-build.sh
 expect false .github/workflows/update-packages.yml
 expect true flake.lock

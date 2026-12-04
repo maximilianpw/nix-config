@@ -163,11 +163,6 @@
         toolPkgs = mkPkgs system;
       };
 
-    desktopKim = mkSystem "kim" (hosts.kim
-      // {
-        linuxDesktop = true;
-      });
-
     mkPreCommitCheck = system:
       git-hooks.lib.${system}.run {
         src = ./.;
@@ -203,7 +198,7 @@
 
     # Eval-only checks catch typos, missing modules, and type errors without building.
     checks = import ./tests {
-      inherit desktopKim hosts inputs lib mkPreCommitCheck nixpkgs nvim self;
+      inherit hosts inputs lib mkPreCommitCheck nixpkgs nvim self;
     };
 
     # Custom packages exposed as flake outputs so `nix build .#<name>` and

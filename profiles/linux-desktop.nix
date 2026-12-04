@@ -1,6 +1,5 @@
 # Hyprland desktop on top of a NixOS role profile; selected by a host's
-# `linuxDesktop` capability (parked: kim is headless, flake.nix keeps
-# `desktopKim` evaluable).
+# `linuxDesktop` capability (harry).
 _: {
   imports = [
     ../modules/hyprland/nixos.nix

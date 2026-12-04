@@ -39,6 +39,9 @@ in
       ++ lib.optional darwin inputs.sops-nix.darwinModules.sops
       ++ lib.optional (!darwin) inputs.sops-nix.nixosModules.sops
       ++ lib.optional wsl inputs.nixos-wsl.nixosModules.wsl
+      # Inert until a machine file declares disko.devices (harry); kim's
+      # layout stays a reprovisioning reference outside the live config.
+      ++ lib.optional (!darwin && !wsl) inputs.disko.nixosModules.disko
       ++ lib.optional (!darwin) inputs.fleet.nixosModules.cliproxy-quota
       # Imported here because modules receive inputs through _module.args,
       # which cannot feed `imports`.

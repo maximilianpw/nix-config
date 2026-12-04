@@ -1,13 +1,11 @@
 # Nix configuration
 
-This flake manages three hosts:
+This flake manages four hosts:
 
 - `kim`, an x86_64 NixOS homelab;
+- `harry`, a Framework Laptop 13 Pro running NixOS and Hyprland;
 - `cuno`, an x86_64 NixOS-WSL environment;
 - `joyce`, an Apple Silicon nix-darwin workstation.
-
-A parked Hyprland profile for a future desktop host still evaluates as
-`desktopKim`.
 
 ## Layout
 

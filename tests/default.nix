@@ -1,5 +1,4 @@
 {
-  desktopKim,
   hosts,
   inputs,
   lib,
@@ -56,8 +55,7 @@
       cuno = self.nixosConfigurations.cuno.config;
     };
     eval-kim = self.nixosConfigurations.kim.config.system.build.toplevel;
-    # Keep the parked Hyprland profile evaluable while kim is headless.
-    eval-kim-desktop = desktopKim.config.system.build.toplevel;
+    eval-harry = self.nixosConfigurations.harry.config.system.build.toplevel;
     eval-cuno = self.nixosConfigurations.cuno.config.system.build.toplevel;
     nvim = (nvim "x86_64-linux").nvim-check;
     hjem-lifecycle-regression = import ./hjem-lifecycle-regression.nix {
