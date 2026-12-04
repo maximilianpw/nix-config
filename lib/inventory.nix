@@ -69,7 +69,7 @@
         type = types.listOf types.str;
         default = [];
       };
-      role = mkOption {type = types.enum ["nixos-homelab" "nixos-wsl" "darwin-workstation"];};
+      role = mkOption {type = types.enum ["nixos-homelab" "nixos-laptop" "nixos-wsl" "darwin-workstation"];};
       longRunningAgents = mkOption {type = types.bool;};
       client = mkOption {
         type = types.nullOr clientType;
