@@ -7,6 +7,10 @@
 }: {
   hardware.graphics.enable = true;
 
+  # Hyprland's autostart launches blueman-applet.
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+
   # RTK for real-time priority management (needed for PipeWire and audio)
   security.rtkit.enable = true;
   # Polkit for privilege prompts (desktop authentication agent)
