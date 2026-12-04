@@ -42,6 +42,7 @@
     "mpris",
     "custom/left_div#6",
     "group/pulseaudio",
+    "battery",
     "custom/left_inv#2",
     "custom/power"
   ],

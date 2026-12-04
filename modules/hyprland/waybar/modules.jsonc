@@ -258,6 +258,22 @@
     "tooltip-format": "{desc}"
   },
 
+  // Hidden on machines without a battery.
+  "battery": {
+    "interval": 30,
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+    "min-length": 7,
+    "max-length": 7,
+    "tooltip-format": "{timeTo} · {power:.1f} W"
+  },
+
   // Network
   "custom/network": {
     "exec": "$HOME/.config/waybar/scripts/network status",

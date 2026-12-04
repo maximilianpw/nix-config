@@ -65,6 +65,7 @@ tooltip label {
 #custom-notification,
 #mpris,
 #pulseaudio,
+#battery,
 #custom-power {
   min-height: 28px;
 }
@@ -247,7 +248,8 @@ window#waybar.empty #window {
   color: @volume;
 }
 
-#pulseaudio {
+#pulseaudio,
+#battery {
   padding: 0 7px;
   background-color: @volume;
 }
@@ -308,13 +310,20 @@ window#waybar.empty #window {
   color: @critical;
 }
 
+#battery.charging,
+#battery.plugged {
+  color: @accent;
+}
+
 #memory.warning,
-#cpu.warning {
+#cpu.warning,
+#battery.warning:not(.charging) {
   color: @warning;
 }
 
 #memory.critical,
 #cpu.critical,
+#battery.critical:not(.charging),
 #custom-network.disconnected,
 #custom-network.disabled,
 #custom-network.no-internet,
