@@ -4,6 +4,7 @@ How to get this config running on a machine, from "blank hardware" to "daily
 driver". There are three scenarios, from most to least work:
 
 1. [Brand-new NixOS machine from an ISO](#scenario-1-new-nixos-machine-from-an-iso)
+   (harry, whose config already exists: [Installing harry](#installing-harry-framework-laptop-13-pro))
 2. [New (or wiped) Mac](#scenario-2-new-or-wiped-mac)
 3. [Reinstalling an existing host / repo already cloned](#scenario-3-existing-host)
 
@@ -32,12 +33,13 @@ Boot the ISO, then partition and install. Two options:
   generated `hardware-configuration.nix` — you'll need it in step 3.
 - **Disko**: see "Storage identities" in
   [docs/homelab-recovery.md](docs/homelab-recovery.md). From a reviewed checkout,
-  adapt `machines/hardware/kim-disko.nix` for the new machine's stable disk
-  by-id. Evaluate the locked app first; run destructive mode only after
-  checking the plan and `lsblk` on that exact machine:
+  set the machine's stable disk by-id in `machines/hardware/<host>-disko.nix`
+  (adapt `kim-disko.nix` for a new host). Evaluate the locked app first; run
+  destructive mode only after checking the plan and `lsblk` on that exact
+  machine:
 
   ```bash
-  layout=./machines/hardware/kim-disko.nix
+  layout=./machines/hardware/<host>-disko.nix
   target=$(nix --experimental-features "nix-command flakes" eval \
     --impure --raw --expr \
     "(import (builtins.toPath \"$PWD/$layout\")).disko.devices.disk.main.device")
@@ -54,6 +56,9 @@ Boot the ISO, then partition and install. Two options:
 
 Create your user during install (or in the minimal config) so you can log in.
 
+harry is installed from the flake instead; see
+[Installing harry](#installing-harry-framework-laptop-13-pro).
+
 ### 2. First boot: clone the repo
 
 Clone over **HTTPS** — the machine has no GitHub SSH key yet:
@@ -66,7 +71,7 @@ cd ~/nix-config
 
 ### 3. Add the new host to the flake (skip if reinstalling a known host)
 
-The flake only knows `kim`, `cuno`, and `joyce`. A new machine
+The flake only knows `kim`, `harry`, `cuno`, and `joyce`. A new machine
 needs (see [Adding a new host](#adding-a-new-host)):
 
 1. `machines/<hostname>.nix` + hardware config under `machines/hardware/`
@@ -120,6 +125,133 @@ successful rebuild:
       [docs/homelab-recovery.md](docs/homelab-recovery.md); never extract over
       live service paths
 - [ ] Verify secrets decrypted: `ls -la /run/secrets/`
+
+## Installing harry (Framework Laptop 13 Pro)
+
+harry's config already exists, so the stock installer partitions the disk
+with Disko and `nixos-install --flake .#harry` installs the final system,
+Hyprland included. There is no custom image and no rebuild afterwards. Only
+the drive serial and the generated hardware file are filled in on the laptop.
+The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
+`machines/hardware/harry-disko.nix`).
+
+### On the Mac
+
+1. Push the current config; the laptop clones it over HTTPS.
+2. Download the **Minimal ISO, 64-bit Intel/AMD** from
+   <https://nixos.org/download/> and write it to a USB stick (8 GB+). With
+   `dd`, check the disk number twice, since it overwrites the whole device:
+
+   ```bash
+   diskutil list                    # find the stick, e.g. /dev/disk4
+   diskutil unmountDisk /dev/diskN
+   sudo dd if=nixos-minimal-*.iso of=/dev/rdiskN bs=4m status=progress
+   ```
+
+3. Have 1Password at hand: the installer needs the account's email, Secret
+   Key and password to fetch the age key, plus the Rex package token.
+
+### In the installer
+
+1. Power on tapping **F2**, set *Administer Secure Boot → Enforce Secure
+   Boot* to **Disabled**, save with F10. Then power on tapping **F12** and
+   pick the USB stick.
+2. In the boot menu choose the entry that is **not** marked LTS: Panther
+   Lake Wi-Fi and graphics need the newest kernel. You are logged in as
+   `nixos` with passwordless sudo.
+3. Join Wi-Fi with `nmtui`.
+4. Switch the console to Colemak-DH. The LUKS passphrase is typed with the
+   layout active here, and the boot prompt uses Colemak-DH. Type this line
+   on the default QWERTY layout:
+
+   ```bash
+   nix-shell -p ckbcomp --run 'ckbcomp -layout us -variant colemak_dh' | sudo loadkeys
+   ```
+
+5. Clone the repository and stay in the `git` shell for the remaining steps:
+
+   ```bash
+   nix-shell -p git
+   git clone https://github.com/maximilianpw/nix-config.git ~/nix-config
+   cd ~/nix-config
+   ```
+
+6. Place the Rex token in `/etc/nix/netrc` with the NixOS command from
+   [Rex package token](#rex-package-token); without it the flake fails to
+   evaluate with HTTP 401.
+7. Fill in the drive serial. Use the `nvme-Samsung_SSD_990_EVO_Plus_2TB_…`
+   entry without `_1` or `-part`:
+
+   ```bash
+   ls -l /dev/disk/by-id/nvme-Samsung*
+   sed -i 's/REPLACE-WITH-SERIAL/<serial>/' machines/hardware/harry-disko.nix
+   ```
+
+8. Partition, encrypt and mount: run the Disko block from
+   [Scenario 1, step 1](#1-install-nixos) with
+   `layout=./machines/hardware/harry-disko.nix`, **without** its final
+   `sudo nixos-install`. It erases the drive, asks twice for the new LUKS
+   passphrase, and mounts everything under `/mnt`.
+9. Replace the placeholder hardware file. Filesystems come from Disko, so
+   they are left out:
+
+   ```bash
+   sudo nixos-generate-config --no-filesystems --root /mnt \
+     --show-hardware-config > machines/hardware/harry.nix
+   ```
+
+10. Fetch the age key (1Password offers to add the account on first
+    sign-in) and place it before installing. Without it the user is created
+    with no password:
+
+    ```bash
+    NIXPKGS_ALLOW_UNFREE=1 nix-shell -p _1password-cli --run \
+      'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
+      > /tmp/key.txt
+    sudo install -d -m 0700 /mnt/var/lib/sops-nix
+    sudo install -m 0600 -o root -g root /tmp/key.txt /mnt/var/lib/sops-nix/key.txt
+    ```
+
+11. Install. Most of the system comes from the binary caches:
+
+    ```bash
+    sudo nixos-install --flake .#harry --no-root-passwd
+    ```
+
+12. Carry the edited checkout, the Rex token and the user age key into the
+    new system, then reboot:
+
+    ```bash
+    sudo cp -a ~/nix-config /mnt/home/maxpw/nix-config
+    sudo install -D -m 0600 /tmp/key.txt /mnt/home/maxpw/.config/sops/age/keys.txt
+    sudo install -m 0640 -o root -g wheel /etc/nix/netrc /mnt/etc/nix/netrc
+    sudo nixos-enter --root /mnt -c \
+      'chown -R maxpw:users /home/maxpw/nix-config /home/maxpw/.config'
+    rm /tmp/key.txt
+    reboot
+    ```
+
+### After the first boot
+
+1. Type the LUKS passphrase, then log in as `maxpw` at tuigreet; Hyprland
+   starts.
+2. Format and commit the two machine-local edits:
+
+   ```bash
+   cd ~/nix-config
+   nix fmt machines/hardware/harry.nix
+   git add machines/hardware/harry.nix machines/hardware/harry-disko.nix
+   git commit -m "feat(harry): record disk serial and generated hardware config"
+   ```
+
+3. Run `./scripts/rebuild/bootstrap.sh` once; it links `/etc/nixos` and
+   checks the keys.
+4. Work through the [post-install checklist](#6-post-install-checklist)
+   (1Password SSH agent, SSH remote, push, `sudo tailscale up`).
+5. Laptop extras: `fprintd-enroll` for the fingerprint reader, and
+   `fwupdmgr refresh && fwupdmgr update` for firmware.
+6. Enrol harry in Fleet and, optionally, give it its own sops recipient:
+   [Adding a new host](#adding-a-new-host), steps 4 and 5.
 
 ## Scenario 2: New (or wiped) Mac
 
@@ -190,13 +322,10 @@ checks and will tell you if either key is missing.
    <hostname> = {
      system = "x86_64-linux";
      user = "maxpw";
-     userDir = "maxpw";
-     darwin = false;
-     wsl = false;
+     os = "nixos";
      linuxDesktop = false;
      hardwareModules = [];
-     profiles = ["base" "dev"];
-     role = "nixos-server";
+     role = "nixos-homelab"; # or nixos-laptop, nixos-wsl, darwin-workstation
      longRunningAgents = false;
      # Replace null after generating the machine-local client key.
      client = null;
