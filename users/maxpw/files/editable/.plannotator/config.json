@@ -11,7 +11,8 @@
     "overflow": "scroll",
     "lineBgIntensity": "subtle",
     "lineDiffType": "word-alt",
-    "powerUp": true
+    "powerUp": true,
+    "powerUpMotion": "still"
   },
   "prompts": {
     "review": {

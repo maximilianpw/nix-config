@@ -216,7 +216,7 @@
         editorPackages "x86_64-linux"
         // {
           inherit (pkgs) cloudflared plannotator tailscale;
-          inherit (pkgs) helium obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
+          inherit (pkgs) openmono openmono-nerd helium obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.x86_64-linux) jj-stack;
         };
       aarch64-darwin = let
@@ -225,7 +225,7 @@
         editorPackages "aarch64-darwin"
         // {
           inherit (pkgs) cloudflared plannotator tailscale;
-          inherit (pkgs) cua-driver deadbolt skills hunkdiff nix-update obsidian pi-config vite-plus t3code workspaces;
+          inherit (pkgs) openmono openmono-nerd cua-driver deadbolt skills hunkdiff nix-update obsidian pi-config vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.aarch64-darwin) jj-stack;
         };
     };

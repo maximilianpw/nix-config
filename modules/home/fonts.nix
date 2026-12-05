@@ -6,6 +6,10 @@
     maple-mono.NF
     nerd-fonts.symbols-only
 
+    # OpenMono, Kinky and Nerd desktop families
+    openmono
+    openmono-nerd
+
     # Non-nerd system stacks & coverage
     noto-fonts
     noto-fonts-cjk-sans
