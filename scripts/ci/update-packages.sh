@@ -44,6 +44,9 @@ update_package() {
     cua-driver)
       bash packages/update-cua-driver.sh
       ;;
+    deadbolt)
+      bash packages/update-deadbolt.sh
+      ;;
     cloudflared)
       # Go dependency hashing runs on the current host; never edit nixpkgs in the store.
       nix run .#nix-update -- --flake --override-filename overlays.nix cloudflared

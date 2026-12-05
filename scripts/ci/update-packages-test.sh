@@ -26,6 +26,9 @@ cat >"$tmp/bash" <<'EOF'
 if [ "$1" = packages/update-cua-driver.sh ]; then
   printf '%s\n' cua-driver >>"$TEST_ATTEMPTS"
   [ cua-driver != "${TEST_FAIL_PACKAGE:-}" ]
+elif [ "$1" = packages/update-deadbolt.sh ]; then
+  printf '%s\n' deadbolt >>"$TEST_ATTEMPTS"
+  [ deadbolt != "${TEST_FAIL_PACKAGE:-}" ]
 else
   exec "$REAL_BASH" "$@"
 fi
@@ -42,6 +45,7 @@ cat >"$tmp/expected-defaults" <<'EOF'
 helium
 obsidian
 cua-driver
+deadbolt
 tunarr
 cloudflared
 tailscale

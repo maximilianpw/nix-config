@@ -1,6 +1,7 @@
 helium
 obsidian
 cua-driver
+deadbolt
 tunarr
 cloudflared
 tailscale
