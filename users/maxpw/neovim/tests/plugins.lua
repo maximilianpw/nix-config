@@ -34,6 +34,12 @@ local blink = dofile(root .. "/lua/plugins/editor/blink.lua").opts
 assert(blink.completion.list.selection.preselect == false, "Enter would accept an item the user did not select")
 assert(vim.deep_equal(blink.keymap["<CR>"], { "accept", "fallback" }), "Enter is not explicit-selection accept")
 
+-- nvim-lint maps over `args` as a list; any other shape fails every run silently.
+registry.trigger("nvim-lint")
+local oxlint = require("lint").linters.oxlint
+oxlint = type(oxlint) == "function" and oxlint() or oxlint
+assert(vim.islist(oxlint.args) and oxlint.args[1] == "--format", "oxlint args are not a list nvim-lint can run")
+
 registry.trigger("neo-tree.nvim")
 local ok_picker, picker = pcall(require, "window-picker")
 assert(ok_picker and type(picker.pick_window) == "function", "neo-tree's open_with_window_picker has no picker")

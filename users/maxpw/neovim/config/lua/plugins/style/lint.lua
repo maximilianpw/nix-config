@@ -8,21 +8,24 @@ return {
       local fs = require("util.fs")
       local tooling = require("util.tooling")
 
-      -- Override oxlint args to pass the config file it finds
+      -- Resolve oxlint from the buffer, not Neovim's cwd: the nearest config
+      -- (unbounded, so ~/.oxlintrc.json applies to the zero-config fallback),
+      -- run from its directory so relative plugins and ignores resolve, by the
+      -- project's pinned binary when it has one. nvim-lint's `args` must be a
+      -- list, so a whole-list choice needs the linter itself to be a function.
       local oxlint = lint.linters.oxlint
-      oxlint.args = function()
-        local cfg = vim.fs.find(tooling.oxlint, {
-          upward = true,
-          path = vim.fn.expand("%:p:h"),
+      lint.linters.oxlint = function()
+        local dir = vim.fn.expand("%:p:h")
+        local cfg = vim.fs.find(tooling.oxlint, { upward = true, path = dir })[1]
+        return vim.tbl_extend("force", oxlint, {
+          cmd = fs.find_upward_until({ "node_modules/.bin/oxlint" }, dir) or "oxlint",
+          cwd = cfg and vim.fs.dirname(cfg) or dir,
+          args = cfg and { "--format", "github", "-c", cfg } or oxlint.args,
         })
-        if cfg[1] then
-          return { "--format", "github", "-c", cfg[1] }
-        end
-        return { "--format", "github" }
       end
 
-      -- JS/TS lint ownership: ESLint diagnostics/code actions come from the ESLint LSP;
-      -- nvim-lint only adds non-LSP tools such as oxlint.
+      -- JS/TS lint ownership: ESLint and Biome diagnostics come from their LSPs;
+      -- nvim-lint adds oxlint where tooling.runs_oxlint says so.
       local js_ts_fts = { "javascript", "javascriptreact", "typescript", "typescriptreact" }
 
       lint.linters_by_ft = {
@@ -32,20 +35,13 @@ return {
         nix = { "nix" },
       }
 
-      --- Check if a project has an oxlint config, repository-scoped.
-      local function has_oxlint_config(bufnr)
-        return fs.has_config(bufnr, tooling.oxlint)
-      end
-
       --- Get the effective linter list for a buffer, including dynamic JS/TS linters
       local function get_linters(bufnr)
         local ft = vim.bo[bufnr].filetype
         local configured = lint.linters_by_ft[ft]
         local linters = configured and vim.list_slice(configured) or {}
-        if vim.tbl_contains(js_ts_fts, ft) then
-          if has_oxlint_config(bufnr) then
-            table.insert(linters, "oxlint")
-          end
+        if vim.tbl_contains(js_ts_fts, ft) and tooling.runs_oxlint(bufnr) then
+          table.insert(linters, "oxlint")
         end
         return linters
       end
