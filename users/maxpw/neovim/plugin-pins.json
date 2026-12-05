@@ -32,8 +32,8 @@
   "gitsigns.nvim": {
     "owner": "lewis6991",
     "repo": "gitsigns.nvim",
-    "rev": "68ba77c0a12f4b9527fa74fb6be9a34358a88bf3",
-    "hash": "sha256-s824aUdhNxNNBwBByAfZruVHNSn82OBguseK3KE5728="
+    "rev": "3a807e2df9b8cf65997d49d41842d6229b484eed",
+    "hash": "sha256-rhip0EIhNV4dsq24hEkEV7K45Qorcx6fGjtv1J3SnUg="
   },
   "lazydev.nvim": {
     "owner": "folke",
@@ -50,8 +50,8 @@
   "mini.nvim": {
     "owner": "nvim-mini",
     "repo": "mini.nvim",
-    "rev": "e20f228837f8c18e5df54305f801d85f18142b73",
-    "hash": "sha256-yKNILuNHztOEDVGUbHqnBuyWfX5UgrYJcSJS23Q3dIs="
+    "rev": "0c217d265e70fa769ddd4f86d2d147134ed315a4",
+    "hash": "sha256-q22tUaHHTRuEqJEUllSTt0hetRE1G6V7xZRUBvcQMGA="
   },
   "neo-tree.nvim": {
     "owner": "nvim-neo-tree",
@@ -98,8 +98,8 @@
   "nvim-web-devicons": {
     "owner": "nvim-tree",
     "repo": "nvim-web-devicons",
-    "rev": "0dc0cfb0c6858041174a53c7aa4adaf65e994b3c",
-    "hash": "sha256-7tYeIZnT+ZkU/rIPIqkcMIn61tEqH4afCY+7EsnbzR4="
+    "rev": "55ded669f2adc8bbf486a2f1a4c27e25d67f0e5e",
+    "hash": "sha256-Pc6jvaRPp5D3f9ZoY4u/O917wyShmzVsL+dyUmGGs9A="
   },
   "nvim-window-picker": {
     "owner": "s1n7ax",
@@ -146,8 +146,8 @@
   "schemastore.nvim": {
     "owner": "b0o",
     "repo": "SchemaStore.nvim",
-    "rev": "2f2e148685edd0ad9045b652ae0ce6a94bc94a4a",
-    "hash": "sha256-e12U6OjiuJknkIIhRDDmCK8ImkAiuvdo7/pJH7jZd9U="
+    "rev": "49f52cae39778aac063ed42de79e0bf19666efef",
+    "hash": "sha256-CVV889avZH2HsPbXjOifh7Pd6gOW5YBR9SMCeigjLp8="
   },
   "snacks.nvim": {
     "owner": "folke",
