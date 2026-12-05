@@ -59,10 +59,8 @@ local spec = {
       implementation = "rust",
       prebuilt_binaries = { download = false },
     },
-    signature = {
-      enabled = true,
-      window = { border = "rounded" },
-    },
+    -- The signature window follows 'winborder'.
+    signature = { enabled = true },
   },
 }
 

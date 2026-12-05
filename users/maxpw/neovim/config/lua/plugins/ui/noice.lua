@@ -21,6 +21,13 @@ return {
         view = "mini",
       },
     },
+    -- Noice hard-codes rounded borders instead of reading 'winborder'.
+    views = {
+      cmdline_popup = { border = { style = "solid" } },
+      cmdline_input = { border = { style = "solid" } },
+      confirm = { border = { style = "solid" } },
+      popup = { border = { style = "solid" } },
+    },
     presets = {
       bottom_search = true,
       command_palette = true,

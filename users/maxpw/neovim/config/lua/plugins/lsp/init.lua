@@ -28,7 +28,6 @@ return {
         },
         float = {
           source = true,
-          border = "rounded",
           header = "",
           prefix = "",
           focusable = true, -- Allow interacting with diagnostic floats

@@ -20,7 +20,7 @@ local spec = {
   },
   opts = {
     auto_clean_after_session_restore = true,
-    popup_border_style = "rounded",
+    popup_border_style = "", -- follow 'winborder'
     open_files_do_not_replace_types = { "terminal", "qf" },
     default_component_configs = {
       indent = {

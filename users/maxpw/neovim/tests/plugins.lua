@@ -34,6 +34,35 @@ local blink = dofile(root .. "/lua/plugins/editor/blink.lua").opts
 assert(blink.completion.list.selection.preselect == false, "Enter would accept an item the user did not select")
 assert(vim.deep_equal(blink.keymap["<CR>"], { "accept", "fallback" }), "Enter is not explicit-selection accept")
 
+-- Floats are framed by background colour: a space border painted in the
+-- float's colour, never drawn lines.
+local function border_of(win)
+  local border = vim.api.nvim_win_get_config(win).border
+  return type(border) == "table" and table.concat(border) or tostring(border)
+end
+assert(vim.o.winborder == "solid", "'winborder' is " .. vim.o.winborder)
+local float_bg = vim.api.nvim_get_hl(0, { name = "NormalFloat", link = false }).bg
+local border_hl = vim.api.nvim_get_hl(0, { name = "FloatBorder", link = false })
+assert(float_bg and border_hl.bg == float_bg, "FloatBorder is not painted in the float colour")
+local ns = vim.api.nvim_create_namespace("borderless-test")
+vim.diagnostic.set(ns, 0, { { lnum = 0, col = 0, message = "probe", severity = vim.diagnostic.severity.ERROR } })
+local _, diagnostic_win = vim.diagnostic.open_float({ bufnr = 0, pos = 0 })
+assert(diagnostic_win and not border_of(diagnostic_win):find("[^ ]"), "diagnostic float has a drawn border")
+vim.api.nvim_win_close(diagnostic_win, true)
+vim.diagnostic.reset(ns, 0)
+local snacks_win = require("snacks").win({ border = true, text = "probe", show = true, enter = false })
+assert(not border_of(snacks_win.win):find("[^ ]"), "Snacks float has a drawn border")
+snacks_win:close()
+for _, group in ipairs({ "NoiceCmdlinePopup", "NoiceConfirm" }) do
+  assert(vim.api.nvim_get_hl(0, { name = group, link = false }).bg == float_bg, group .. " is not on the float surface")
+end
+-- Noice skips setup headless, so check the options it would receive.
+local noice_views = dofile(root .. "/lua/plugins/ui/noice.lua").opts.views
+for _, view in ipairs({ "cmdline_popup", "cmdline_input", "confirm", "popup" }) do
+  local style = noice_views[view].border.style
+  assert(style == "solid", "noice " .. view .. " border is " .. tostring(style))
+end
+
 -- nvim-lint maps over `args` as a list; any other shape fails every run silently.
 registry.trigger("nvim-lint")
 local oxlint = require("lint").linters.oxlint

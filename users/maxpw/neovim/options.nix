@@ -43,6 +43,11 @@
 
     termguicolors = true;
 
+    # Floats are framed by background colour, not lines: catppuccin's
+    # float.solid paints this space border in the float's own colour. Not
+    # "none": Snacks and neo-tree treat it as unset and draw lines instead.
+    winborder = "solid";
+
     completeopt = "menu,menuone,noselect";
     pumheight = 15;
 
