@@ -65,13 +65,53 @@ local mixed_md = fixture("mixed-md", { ["biome.json"] = "{}", [".prettierrc"] = 
 expect(names(mixed_md, "markdown") == "prettierd,prettier", "Prettier did not own mixed Markdown")
 
 for _, case in ipairs({
+  { name = "oxfmt-ts", configs = { [".oxfmtrc.json"] = "{}" }, file = "src/file.ts", ft = "typescript", want = "oxfmt" },
+  { name = "oxfmt-ts-config", configs = { ["oxfmt.config.ts"] = "" }, file = "src/file.ts", ft = "typescript", want = "oxfmt" },
+  {
+    name = "oxfmt-over-prettier",
+    configs = { [".oxfmtrc.jsonc"] = "{}", [".prettierrc"] = "{}" },
+    file = "src/file.ts",
+    ft = "typescript",
+    want = "oxfmt",
+  },
+  {
+    name = "biome-over-oxfmt",
+    configs = { ["biome.json"] = "{}", [".oxfmtrc.json"] = "{}" },
+    file = "src/file.ts",
+    ft = "typescript",
+    want = "biome",
+  },
+  {
+    name = "oxfmt-biome-markdown",
+    configs = { ["biome.json"] = "{}", [".oxfmtrc.json"] = "{}" },
+    file = "README.md",
+    ft = "markdown",
+    want = "oxfmt",
+  },
+  { name = "vite-is-not-oxfmt", configs = { ["vite.config.ts"] = "", [".prettierrc"] = "{}" }, file = "src/file.ts", ft = "typescript", want = "prettierd,prettier" },
+}) do
+  local bufnr = fixture(case.name, case.configs, case.file, case.ft)
+  expect(names(bufnr, case.ft) == case.want, case.name .. " selected " .. names(bufnr, case.ft))
+end
+
+-- oxfmt is the zero-config fallback wherever no formatter is configured; ESLint
+-- is a linter, not a formatter.
+for _, case in ipairs({
   { name = "eslint-only", configs = { ["eslint.config.js"] = "export default []" } },
   { name = "no-config", configs = {} },
 }) do
   local bufnr = fixture(case.name, case.configs, "src/file.ts", "typescript")
-  expect(names(bufnr, "typescript") == "", "unconfigured fallback formatter was selected")
+  expect(names(bufnr, "typescript") == "oxfmt_fallback", case.name .. " did not fall back to oxfmt")
   expect(opts.format_on_save(bufnr).lsp_format == "never", "ESLint/no-config allowed LSP formatting")
 end
+
+local fallback = opts.formatters.oxfmt_fallback
+expect(fallback.inherit == "oxfmt", "oxfmt_fallback does not inherit conform's oxfmt")
+expect(
+  fallback.prepend_args[1] == "--config"
+    and fallback.prepend_args[2] == vim.fs.joinpath(vim.env.HOME, ".oxfmtrc.json"),
+  "oxfmt_fallback does not pin ~/.oxfmtrc.json"
+)
 
 local outer = vim.fs.joinpath(temp, "boundary")
 vim.fn.mkdir(vim.fs.joinpath(outer, ".git"), "p")
@@ -80,7 +120,7 @@ local inner = vim.fs.joinpath(outer, "inner")
 vim.fn.mkdir(vim.fs.joinpath(inner, ".git"), "p")
 local bounded = fixture("placeholder", {}, "file.ts", "typescript")
 vim.api.nvim_buf_set_name(bounded, vim.fs.joinpath(inner, "file.ts"))
-expect(names(bounded, "typescript") == "", "formatter lookup crossed a VCS boundary")
+expect(names(bounded, "typescript") == "oxfmt_fallback", "formatter lookup crossed a VCS boundary")
 
 for _, name in ipairs({
   "prettier.config.ts",
@@ -98,9 +138,9 @@ end
 for _, case in ipairs({
   { name = "object", json = '{"prettier":{}}', want = "prettierd,prettier" },
   { name = "shared", json = '{"prettier":"@example/prettier-config"}', want = "prettierd,prettier" },
-  { name = "script", json = '{"scripts":{"prettier":"prettier ."}}', want = "" },
-  { name = "null", json = '{"prettier":null}', want = "" },
-  { name = "invalid", json = '{"prettier":', want = "" },
+  { name = "script", json = '{"scripts":{"prettier":"prettier ."}}', want = "oxfmt_fallback" },
+  { name = "null", json = '{"prettier":null}', want = "oxfmt_fallback" },
+  { name = "invalid", json = '{"prettier":', want = "oxfmt_fallback" },
 }) do
   local bufnr = fixture("package-" .. case.name, { ["package.json"] = case.json }, "src/file.ts", "typescript")
   expect(names(bufnr, "typescript") == case.want, case.name .. " package.json")

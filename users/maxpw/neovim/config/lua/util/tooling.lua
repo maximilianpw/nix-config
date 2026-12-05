@@ -1,6 +1,6 @@
 -- Canonical config-file name lists for JS/TS tooling.
 -- Shared by conform (formatting) and nvim-lint (linting) so the "what files mark
--- a prettier/biome/oxlint/eslint project" answer lives in one place.
+-- a prettier/biome/oxfmt/oxlint/eslint project" answer lives in one place.
 
 local M = {}
 
@@ -47,6 +47,15 @@ M.eslint = {
   "eslint.config.ts",
   "eslint.config.mts",
   "eslint.config.cts",
+}
+
+-- Mirrors conform's oxfmt root markers, minus Vite configs, which mark a Vite
+-- project rather than an oxfmt one.
+M.oxfmt = {
+  ".oxfmtrc.json",
+  ".oxfmtrc.jsonc",
+  "oxfmt.config.ts",
+  "oxfmt.config.mts",
 }
 
 M.oxlint = {

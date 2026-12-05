@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxfmt/configuration_schema.json",
+  // Fallback for code with no formatter config of its own (scratch code, small
+  // repos); `oxfmt --migrate=prettier` of ~/.prettierrc, so both agree. oxfmt
+  // finds this by walking up from the working directory, and Neovim passes it
+  // explicitly when a project configures no Prettier, Biome or oxfmt.
+  "semi": true,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "bracketSpacing": true,
+  "printWidth": 120,
+  "tabWidth": 2,
+  "singleAttributePerLine": true,
+  "bracketSameLine": false,
+  "htmlWhitespaceSensitivity": "ignore",
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "proseWrap": "preserve",
+  "sortPackageJson": false
+}

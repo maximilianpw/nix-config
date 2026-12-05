@@ -31,17 +31,29 @@ local biome_ft = {
   graphql = true,
 }
 
+-- Like oxlint, oxfmt is the zero-config fallback: it formats only when the
+-- project configures no formatter at all. A Biome project's unsupported
+-- filetypes stay unformatted rather than gaining a second style.
+local oxfmt_fallback_config = vim.fs.joinpath(vim.env.HOME or "~", ".oxfmtrc.json")
+
 local function web_formatters(bufnr, ft)
   local fs = require("util.fs")
   local tooling = require("util.tooling")
 
-  if biome_ft[ft] and fs.has_config(bufnr, tooling.biome) then
+  local has_biome = fs.has_config(bufnr, tooling.biome)
+  if biome_ft[ft] and has_biome then
     return { "biome", stop_after_first = true }
+  end
+  if fs.has_config(bufnr, tooling.oxfmt) then
+    return { "oxfmt" }
   end
   if tooling.has_prettier_config(bufnr) then
     return { "prettierd", "prettier", stop_after_first = true }
   end
-  return {}
+  if has_biome then
+    return {}
+  end
+  return { "oxfmt_fallback" }
 end
 
 local function format_options(bufnr)
@@ -98,6 +110,17 @@ local spec = {
       format_on_save = format_options,
 
       formatters_by_ft = formatters_by_ft,
+
+      formatters = {
+        -- Explicit -c so the result does not depend on Neovim's cwd.
+        oxfmt_fallback = {
+          inherit = "oxfmt",
+          prepend_args = { "--config", oxfmt_fallback_config },
+          condition = function()
+            return vim.uv.fs_stat(oxfmt_fallback_config) ~= nil
+          end,
+        },
+      },
     }
   end,
 }

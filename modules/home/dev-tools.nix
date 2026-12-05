@@ -47,6 +47,8 @@
     # Projects pin current oxlint; stable's lags far enough to reject their
     # configs, and Neovim falls back to this binary outside a project.
     pkgs.unstable.oxlint
+    # Neovim's zero-config formatter for web filetypes (~/.oxfmtrc.json).
+    pkgs.unstable.oxfmt
     pkgs.prettier
     pkgs.prettierd
     pkgs.ruff
