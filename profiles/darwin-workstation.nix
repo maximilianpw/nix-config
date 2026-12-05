@@ -24,5 +24,6 @@ _: {
     ../modules/home/vicinae.nix
     ../modules/rex/home.nix
     ../modules/home/spaceman.nix
+    {custom.deadbolt.desktop.enable = true;}
   ];
 }

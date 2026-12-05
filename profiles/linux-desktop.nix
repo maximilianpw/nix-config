@@ -17,5 +17,6 @@ _: {
     ../modules/hyprland/home.nix
     ../modules/linux-desktop/home.nix
     ../modules/onepassword/home.nix
+    {custom.deadbolt.desktop.enable = true;}
   ];
 }

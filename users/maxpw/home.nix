@@ -10,6 +10,7 @@
     ../../modules/agent-tools/home.nix
     ../../modules/cliproxyapi/home.nix
     ../../modules/custom-scripts/home.nix
+    ../../modules/deadbolt/home.nix
     ../../modules/home/dev-tools.nix
     ../../modules/fleet/home.nix
     ../../modules/home/git.nix
