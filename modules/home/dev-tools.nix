@@ -44,7 +44,9 @@
     pkgs.biome
     pkgs.clang-tools
     pkgs.eslint
-    pkgs.oxlint
+    # Projects pin current oxlint; stable's lags far enough to reject their
+    # configs, and Neovim falls back to this binary outside a project.
+    pkgs.unstable.oxlint
     pkgs.prettier
     pkgs.prettierd
     pkgs.ruff
