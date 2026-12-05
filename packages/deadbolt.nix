@@ -67,10 +67,12 @@ in
         ln -s ../Applications/Deadbolt.app/Contents/Helpers/deadbolt "$out/bin/deadbolt"
         runHook postInstall
       '';
+      # Only verify the signature: executing anything in the bundle makes macOS
+      # tag it com.apple.macl (App Management protection), after which the
+      # daemon cannot clear the output's flags and the build fails.
       doInstallCheck = true;
       installCheckPhase = ''
         /usr/bin/codesign --verify --deep --strict "$out/Applications/Deadbolt.app"
-        "$out/bin/deadbolt" --version
       '';
     }
   else
