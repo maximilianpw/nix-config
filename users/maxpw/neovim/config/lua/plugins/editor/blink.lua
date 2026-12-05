@@ -7,9 +7,10 @@ local spec = {
   opts = {
     -- On top of the "default" preset.
     keymap = {
-      ["<C-e>"] = { "hide" },
-      -- With preselect off, accept only acts on an item chosen with <C-n>/<C-p>/arrows.
+      -- With preselect off, accept only acts on an item chosen with <C-n>/<C-e>/arrows.
       ["<CR>"] = { "accept", "fallback" },
+      -- <C-n>/<C-e> pair down/up; this replaces the preset's <C-e> hide.
+      ["<C-e>"] = { "select_prev", "fallback" },
       ["<C-p>"] = { "select_prev", "fallback" },
       ["<C-n>"] = { "select_next", "fallback" },
     },
