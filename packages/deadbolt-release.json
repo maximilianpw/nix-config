@@ -1,0 +1,21 @@
+{
+  "version": "0.0.0-dev-277",
+  "sources": {
+    "x86_64-linux": {
+      "url": "https://anoma.ly/release/deadbolt/files/a982b4a76bfeb1f8cb440c393cdc8da482d60a5781db6dc75d199721e646a716/deadbolt-0.0.0-dev-277-linux-x64.tar.gz",
+      "hash": "sha256-qYK0p2v+sfjLRAw5PNyNpILWCleB223HXRmXIeZGpxY="
+    },
+    "aarch64-linux": {
+      "url": "https://anoma.ly/release/deadbolt/files/e8bc70163b8e088feda90b581fb868a712c74c2c39128f10b3eb7ad9b4a8f32b/deadbolt-0.0.0-dev-277-linux-arm64.tar.gz",
+      "hash": "sha256-6LxwFjuOCI/tqQtYH7hopxLHTCw5Eo8Qs+t62bSo8ys="
+    },
+    "aarch64-darwin": {
+      "url": "https://anoma.ly/release/deadbolt/files/aa78951540fdcd6b835773e122df135ac6dcc71bc89199ddd64cf92ab0ee82a9/Deadbolt-0.0.0-dev-277-macos-universal.zip",
+      "hash": "sha256-qniVFUD9zWuDV3PhIt8TWsbcxxvIkZnd1kz5KrDugqk="
+    }
+  },
+  "extension": {
+    "url": "https://anoma.ly/release/deadbolt/files/63368a9431d20eddd04decb2cabb0d759d7e1a0877ab9c248af564f551292222/deadbolt-extension-0.0.0-dev-277.zip",
+    "hash": "sha256-YzaKlDHSDt3QTeyyyrsNdZ1+Ggh3q5wkivVk9VEpIiI="
+  }
+}
