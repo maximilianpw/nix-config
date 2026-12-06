@@ -149,7 +149,7 @@ The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
    ```
 
 3. Have 1Password at hand: the installer needs the account's email, Secret
-   Key and password to fetch the age key, plus the Rex package token.
+   Key and password to fetch the age key.
 
 ### In the installer
 
@@ -176,10 +176,7 @@ The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
    cd ~/nix-config
    ```
 
-6. Place the Rex token in `/etc/nix/netrc` with the NixOS command from
-   [Rex package token](#rex-package-token); without it the flake fails to
-   evaluate with HTTP 401.
-7. Fill in the drive serial. Use the `nvme-Samsung_SSD_990_EVO_Plus_2TB_…`
+6. Fill in the drive serial. Use the `nvme-Samsung_SSD_990_EVO_Plus_2TB_…`
    entry without `_1` or `-part`:
 
    ```bash
@@ -187,12 +184,12 @@ The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
    sed -i 's/REPLACE-WITH-SERIAL/<serial>/' machines/hardware/harry-disko.nix
    ```
 
-8. Partition, encrypt and mount: run the Disko block from
+7. Partition, encrypt and mount: run the Disko block from
    [Scenario 1, step 1](#1-install-nixos) with
    `layout=./machines/hardware/harry-disko.nix`, **without** its final
    `sudo nixos-install`. It erases the drive, asks twice for the new LUKS
    passphrase, and mounts everything under `/mnt`.
-9. Replace the placeholder hardware file. Filesystems come from Disko, so
+8. Replace the placeholder hardware file. Filesystems come from Disko, so
    they are left out:
 
    ```bash
@@ -200,31 +197,30 @@ The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
      --show-hardware-config > machines/hardware/harry.nix
    ```
 
-10. Fetch the age key (1Password offers to add the account on first
-    sign-in) and place it before installing. Without it the user is created
-    with no password:
+9. Fetch the age key (1Password offers to add the account on first
+   sign-in) and place it before installing. Without it the user is created
+   with no password:
 
-    ```bash
-    NIXPKGS_ALLOW_UNFREE=1 nix-shell -p _1password-cli --run \
-      'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
-      > /tmp/key.txt
-    sudo install -d -m 0700 /mnt/var/lib/sops-nix
-    sudo install -m 0600 -o root -g root /tmp/key.txt /mnt/var/lib/sops-nix/key.txt
-    ```
+   ```bash
+   NIXPKGS_ALLOW_UNFREE=1 nix-shell -p _1password-cli --run \
+     'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
+     > /tmp/key.txt
+   sudo install -d -m 0700 /mnt/var/lib/sops-nix
+   sudo install -m 0600 -o root -g root /tmp/key.txt /mnt/var/lib/sops-nix/key.txt
+   ```
 
-11. Install. Most of the system comes from the binary caches:
+10. Install. Most of the system comes from the binary caches:
 
     ```bash
     sudo nixos-install --flake .#harry --no-root-passwd
     ```
 
-12. Carry the edited checkout, the Rex token and the user age key into the
+11. Carry the edited checkout and the user age key into the
     new system, then reboot:
 
     ```bash
     sudo cp -a ~/nix-config /mnt/home/maxpw/nix-config
     sudo install -D -m 0600 /tmp/key.txt /mnt/home/maxpw/.config/sops/age/keys.txt
-    sudo install -m 0640 -o root -g wheel /etc/nix/netrc /mnt/etc/nix/netrc
     sudo nixos-enter --root /mnt -c \
       'chown -R maxpw:users /home/maxpw/nix-config /home/maxpw/.config'
     rm /tmp/key.txt
@@ -358,24 +354,6 @@ wsl -d Cuno
 
 Then clone the repository inside Cuno, place the sops age key, and run
 `sudo nixos-rebuild switch --flake .#cuno`.
-
-### Rex package token
-
-Until Rex's first release, every machine that evaluates this flake needs a
-`pkgs.superlogical.com` token in a netrc file kept out of Git, sops and the
-store; without it evaluation fails with HTTP 401. CI uses `tests/stubs/rex`.
-
-- NixOS: `/etc/nix/netrc`, `root:wheel`, mode `0640`:
-
-  ```sh
-  read -rs token
-  printf 'machine pkgs.superlogical.com\nlogin rex\npassword %s\n' "$token" \
-    | sudo install -m 0640 -o root -g wheel /dev/stdin /etc/nix/netrc
-  unset token
-  ```
-
-- Joyce (Determinate): `/etc/determinate/rex.netrc`, mode `0600` root;
-  `machines/joyce.nix` lists it under `additionalNetrcSources`.
 
 ## Day-to-day commands
 

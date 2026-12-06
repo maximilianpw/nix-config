@@ -52,10 +52,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Prebuilt Rex. Until its first release the package host needs a netrc
-    # token on every evaluating machine (BOOTSTRAP.md); CI uses tests/stubs/rex.
+    # Prebuilt, proprietary Rex on its stable channel; the lock pins the
+    # release's immutable URL. CI uses tests/stubs/rex so it is never built there.
     rex = {
-      url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
