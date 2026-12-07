@@ -22,7 +22,8 @@ in
     pkgs.runCommand "opencode-config-regression" {nativeBuildInputs = [pkgs.jq python];} ''
       # Keep the native v2 shape, proxy transport, and runtime credential reference.
       jq -e '
-        (has("provider") or has("permission") or has("plugin") or has("experimental") | not) and
+        (has("provider") or has("permission") or has("plugin") | not) and
+        .experimental == {codemode_agents: true} and
         .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
         .providers.cliproxyapi.settings.apiKey == "{env:CLIPROXYAPI_API_KEY}" and
         .providers.cliproxyapi.compatibility.supportsPromptCacheKey == true and

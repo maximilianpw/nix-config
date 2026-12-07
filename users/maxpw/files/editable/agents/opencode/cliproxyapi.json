@@ -33,5 +33,6 @@
       }
     }
   },
-  "websearch": { "provider": "claude-agent" }
+  "websearch": { "provider": "claude-agent" },
+  "experimental": { "codemode_agents": true }
 }
