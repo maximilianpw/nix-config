@@ -221,7 +221,6 @@ in {
 
   config.agents.opencode.files = {
     "opencode.json" = jsonFormat.generate "opencode.json" opencodeConfig;
-    "opencode-quota/quota-toast.json" = agentConfigDirectory + "/opencode/quota-toast.json";
     "cli.json" = homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/opencode/cli.json";
     "cliproxy-quota" = homeFiles.mkRepoSource config.home.homeDirectory "modules/cliproxyapi/opencode-quota";
   };

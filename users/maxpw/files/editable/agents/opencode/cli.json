@@ -5,7 +5,6 @@
     "mode": "dark"
   },
   "plugins": [
-    "@slkiser/opencode-quota",
     "./cliproxy-quota",
     "-opencode-vim"
   ],

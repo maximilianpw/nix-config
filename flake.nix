@@ -17,7 +17,8 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     fleet = {
-      url = "github:maximilianpw/fleet/v0.3.0";
+      # After v0.3.0: cliproxyapi-util --json reports every quota window.
+      url = "github:maximilianpw/fleet/4a315c1ce9f688b3a2f8acb4ec3ce419bc4167c1";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };

@@ -5,7 +5,6 @@
   home,
 }: let
   configFile = home.home.file.".config/opencode/opencode.json".source;
-  quotaFile = home.home.file.".config/opencode/opencode-quota/quota-toast.json".source;
   cliDefaults = ../users/maxpw/files/editable/agents/opencode/cli.json;
   configureCli = ../modules/cliproxyapi/opencode-configure-cli.sh;
   cliProxy = import ../modules/cliproxyapi/config.nix;
@@ -27,7 +26,7 @@ in
         .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
         .providers.cliproxyapi.settings.apiKey == "{env:CLIPROXYAPI_API_KEY}" and
         .providers.cliproxyapi.compatibility.supportsPromptCacheKey == true and
-        .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota", "opencode-mobile-notifications"] and
+        .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "opencode-mobile-notifications"] and
         .permissions[0] == {action: "shell", resource: "*", effect: "allow"}
       ' ${configFile}
       jq -e '
@@ -70,7 +69,7 @@ in
           .agents.title.model.model == "gpt-6-luna" and
           (.providers.cliproxyapi.models | has("zen/deepseek-v4.1-flash-free") | not) and
           .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
-          .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "@slkiser/opencode-quota", "opencode-mobile-notifications"] and
+          .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "opencode-mobile-notifications"] and
           ([.permissions[] | select(.action == "shell")] == [{action: "shell", resource: "*", effect: "allow"}]) and
           (.permissions | any(.action == "edit" and .effect == "ask")) and
           (.mcp.servers.executor.disabled == false) and
@@ -131,13 +130,6 @@ in
         exit 1
       fi
       cd "$HOME"
-      # Quota's separate settings retain the existing preferences.
-      jq -e '
-        .enableToast == false and .showSessionTokens == true and
-        .enabledProviders == "auto" and .formatStyle == "grouped" and
-        .percentDisplayMode == "remaining"
-      ' ${quotaFile}
-
       # Fresh installation, then a writable config also owned by OpenCode and other clients.
       cli="$XDG_CONFIG_HOME/opencode/cli.json"
       bash ${configureCli} ${cliDefaults} "$cli"
@@ -153,13 +145,11 @@ in
         "plugins": [
           "./other-client-plugin",
           {"package": "./custom", "options": {"enabled": true}},
-          "@slkiser/opencode-quota@1.0.0",
           "-opencode.notifications"
         ]
       }
       JSON
       bash ${configureCli} ${cliDefaults} "$cli"
-      # Declared pins replace other versions of the same (scoped) package.
       jq -e --slurpfile d ${cliDefaults} '
         ."$schema" == "https://opencode.ai/v2/cli.json" and
         .theme.name == "catppuccin" and .session.thinking == "show" and
@@ -169,6 +159,16 @@ in
           {package: "./custom", options: {enabled: true}}, "-opencode.notifications"
         ]
       ' "$cli"
+      # Declared pins replace other versions of the same (scoped) package.
+      cat > pin-defaults.json <<'JSON'
+      {"plugins": ["@scope/pkg@2.0.0"]}
+      JSON
+      cat > pinned.json <<'JSON'
+      {"plugins": ["@scope/pkg@1.0.0", "./other"]}
+      JSON
+      bash ${configureCli} pin-defaults.json pinned.json
+      jq -e '.plugins == ["@scope/pkg@2.0.0", "./other"]' pinned.json
+
       cp "$cli" cli-before.json
       inode=$(ls -i "$cli")
       bash ${configureCli} ${cliDefaults} "$cli"
