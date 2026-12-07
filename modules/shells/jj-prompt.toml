@@ -1,0 +1,41 @@
+# Jujutsu prompt templates, merged into the jj config by ./home.nix.
+# Starship (users/maxpw/files/managed/.config/starship.toml) renders
+# prompt_identity and prompt_status; the Nushell right prompt renders
+# prompt_right. Both log `prompt_revisions` in one jj call.
+
+[revset-aliases]
+# The working copy and its closest bookmarked ancestors on each side of a
+# merge. If @ itself is bookmarked, subtracting @ leaves only @.
+prompt_revisions = "@ | heads(::@ & bookmarks()) ~ @"
+
+[template-aliases]
+prompt_identity = 'if(current_working_copy, prompt_change, prompt_ancestor)'
+prompt_right = '''
+if(current_working_copy,
+  separate(" ", prompt_status, prompt_change),
+  prompt_ancestor,
+)
+'''
+prompt_change = 'separate(" ", change_id.shortest(8), bookmarks)'
+prompt_ancestor = '" ↑" ++ bookmarks'
+
+# Templates cannot bind a value, so every .stat() call recomputes the line
+# diff; count files from the cheaper tree diff instead.
+prompt_status = '''
+separate(" ",
+  if(conflict, label("conflict", "conflict:" ++ self.conflicted_files().len())),
+  if(divergent, label("divergent", "divergent")),
+  if(empty,
+    label("empty", "empty"),
+    separate(" ",
+      label("diff modified", "Δ" ++ self.diff().files().len()),
+      label("diff added", "+" ++ self.diff().stat().total_added()),
+      label("diff removed", "-" ++ self.diff().stat().total_removed()),
+    ),
+  ),
+  coalesce(
+    surround("\"", "\"", truncate_end(24, description.first_line(), "…")),
+    if(!empty, label("description placeholder", "undescribed")),
+  ),
+)
+'''

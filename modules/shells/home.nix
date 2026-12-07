@@ -1,4 +1,4 @@
-# Shell configurations - Fish (login and interactive), Bash and Zsh (compatibility)
+# Shell configurations - Fish (login and interactive), Bash and Zsh (compatibility), Nushell
 {
   config,
   pkgs,
@@ -62,8 +62,8 @@
     fnix = "nix-shell --run fish";
   };
 in {
-  # Nushell stays available as a tool (`nu`, `nu -c`), not as a configured shell.
-  home.packages = [pkgs.nushell];
+  # Prompt templates shared by Starship and the Nushell right prompt.
+  programs.jujutsu.settings = lib.importTOML ./jj-prompt.toml;
 
   home.sessionVariables.RIPGREP_CONFIG_PATH = "${config.xdg.configHome}/ripgrep/config";
 
@@ -129,6 +129,20 @@ in {
 
     starship = {
       enable = true;
+    };
+
+    # Interactive Nushell, not a login shell. Starship draws the left prompt
+    # without its jj modules; jj renders the right prompt in its own colours.
+    # mkAfter overrides the PROMPT_COMMAND_RIGHT that Starship's init sets.
+    nushell = {
+      enable = true;
+      extraConfig = lib.mkAfter ''
+        $env.PROMPT_COMMAND_RIGHT = {||
+          let jj = (^jj --ignore-working-copy --no-integrate-operation --color always
+            log --no-graph -r prompt_revisions -T prompt_right | complete)
+          if $jj.exit_code == 0 { $jj.stdout } else { "" }
+        }
+      '';
     };
 
     nix-your-shell = {

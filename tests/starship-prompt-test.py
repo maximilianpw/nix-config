@@ -8,7 +8,9 @@ import tempfile
 import unittest
 
 
-CONFIG = Path(__file__).resolve().parents[1] / "users/maxpw/files/managed/.config/starship.toml"
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "users/maxpw/files/managed/.config/starship.toml"
+JJ_PROMPT = ROOT / "modules/shells/jj-prompt.toml"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
@@ -28,7 +30,7 @@ class StarshipPromptTests(unittest.TestCase):
             if not key.startswith(("JJ_", "GIT_", "SSH_", "STARSHIP_"))
         }
         self.env.update(
-            JJ_CONFIG=str(config),
+            JJ_CONFIG=os.pathsep.join([str(config), str(JJ_PROMPT)]),
             STARSHIP_CONFIG=str(CONFIG),
             STARSHIP_SHELL="sh",
             GIT_CONFIG_GLOBAL=os.devnull,
@@ -91,8 +93,33 @@ class StarshipPromptTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.run_command("jj", "status")
         self.assertIn("undescribed", self.module("custom.jj_status"))
-        self.run_command("jj", "describe", "-m", "Named change")
+        self.assertIn("Δ1 +1 -0", self.module("custom.jj_status"))
+        self.run_command("jj", "describe", "-m", "A change description longer than the limit")
+        self.assertEqual(
+            self.module("custom.jj_status"), ' · Δ1 +1 -0 "A change description lo…"'
+        )
+
+    def test_described_empty_and_divergent(self):
+        self.run_command("jj", "describe", "-m", "Empty but named")
+        self.assertEqual(self.module("custom.jj_status"), ' · empty "Empty but named"')
+        self.run_command("jj", "--at-op", "@-", "describe", "-m", "other")
+        self.run_command("jj", "status")
+        self.assertIn("divergent", self.module("custom.jj_status"))
+
+    def test_conflict_count(self):
+        (self.repo / "file").write_text("base\n")
+        self.run_command("jj", "new", "-m", "left")
+        (self.repo / "file").write_text("left\n")
+        self.run_command("jj", "new", "@-", "-m", "right")
+        (self.repo / "file").write_text("right\n")
+        self.run_command("jj", "new", "subject(left) | subject(right)")
+        self.assertIn("conflict:1", self.module("custom.jj_status"))
+
+    def test_nushell_hides_jj_modules(self):
+        self.env["STARSHIP_SHELL"] = "nu"
+        self.assertEqual(self.module("custom.jj"), "")
         self.assertEqual(self.module("custom.jj_status"), "")
+        self.assertEqual(self.module("custom.git"), "")
 
     def test_git_fallback_and_full_prompt(self):
         self.assertEqual(self.module("custom.git"), "")

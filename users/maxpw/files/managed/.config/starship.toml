@@ -37,37 +37,29 @@ read_only = " 󰌾"
 read_only_style = "red"
 
 # Use jj's working-copy change rather than the colocated Git repo's detached HEAD.
-# `jj root` also detects nested directories and secondary workspaces.
-# Avoid snapshotting on each prompt; indicators reflect the last jj snapshot.
+# The prompt_* templates and revset come from modules/shells/jj-prompt.toml.
+# Each module is one jj call that fails silently outside a workspace, so no
+# separate `when` probe; jj also finds nested directories and secondary
+# workspaces. --ignore-working-copy avoids snapshotting on each prompt, so the
+# indicators reflect the last jj snapshot. Nushell shows jj on its right prompt.
 [custom.jj]
-when = "jj root --ignore-working-copy >/dev/null 2>&1"
+when = true
 shell = ["sh"]
 command = '''
-jj log --ignore-working-copy --no-graph --color never -r @ -T '
-  separate(" ",
-    change_id.shortest(8),
-    bookmarks
-  )
-' || exit
-# Heads keeps the closest bookmarked ancestors on each side of a merge.
-# If @ itself is bookmarked, subtracting @ leaves nothing to display.
-jj log --ignore-working-copy --no-graph --color never \
-  -r 'heads(::@ & bookmarks()) ~ @' -T '" ↑" ++ bookmarks'
+[ "$STARSHIP_SHELL" = nu ] ||
+  jj log --ignore-working-copy --no-integrate-operation --no-graph --color never \
+    -r prompt_revisions -T prompt_identity 2>/dev/null
 '''
 style = "blue"
-format = "[](bold mauve) [$output]($style)"
+format = "([](bold mauve) [$output]($style))"
 
 [custom.jj_status]
-when = "jj root --ignore-working-copy >/dev/null 2>&1"
+when = true
 shell = ["sh"]
 command = '''
-jj log --ignore-working-copy --no-graph --color never -r @ -T '
-  separate(" ",
-    if(conflict, "conflict"),
-    if(empty, "empty"),
-    if(!empty && !description, "undescribed")
-  )
-'
+[ "$STARSHIP_SHELL" = nu ] ||
+  jj log --ignore-working-copy --no-integrate-operation --no-graph --color never \
+    -r @ -T prompt_status 2>/dev/null
 '''
 style = "peach"
 format = "([ · ](overlay1)[$output]($style))"
@@ -75,9 +67,12 @@ format = "([ · ](overlay1)[$output]($style))"
 # Keep the existing Git rendering, but only outside jj workspaces.
 # Leave the native modules enabled for these explicit `starship module` calls.
 [custom.git]
-when = "! jj root --ignore-working-copy >/dev/null 2>&1"
+when = true
 shell = ["sh"]
-command = "starship module git_branch; starship module git_status"
+command = '''
+jj root --ignore-working-copy >/dev/null 2>&1 ||
+  { starship module git_branch; starship module git_status; }
+'''
 format = "$output"
 
 [git_branch]
