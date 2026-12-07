@@ -23,7 +23,7 @@ in
       # Keep the native v2 shape, proxy transport, and runtime credential reference.
       jq -e '
         (has("provider") or has("permission") or has("plugin") | not) and
-        .experimental == {codemode_agents: true} and
+        .experimental == {codemode_agents: true, todo: true} and
         .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
         .providers.cliproxyapi.settings.apiKey == "{env:CLIPROXYAPI_API_KEY}" and
         .providers.cliproxyapi.compatibility.supportsPromptCacheKey == true and
@@ -71,7 +71,18 @@ in
           (.providers.cliproxyapi.models | has("zen/deepseek-v4.1-flash-free") | not) and
           .providers.cliproxyapi.package == "aisdk:@ai-sdk/openai-compatible" and
           .plugins == [{package: "@plannotator/opencode@${plannotatorVersion}"}, "opencode-mobile-notifications"] and
-          ([.permissions[] | select(.action == "shell")] == [{action: "shell", resource: "*", effect: "allow"}]) and
+          # Shell is open except publishing, which needs approval; the last
+          # matching rule wins, so the exceptions follow the broad rule.
+          ([.permissions[] | select(.action == "shell")] == [
+            {action: "shell", resource: "*", effect: "allow"},
+            {action: "shell", resource: "git push", effect: "ask"},
+            {action: "shell", resource: "git push *", effect: "ask"},
+            {action: "shell", resource: "jj git push", effect: "ask"},
+            {action: "shell", resource: "jj git push *", effect: "ask"},
+            {action: "shell", resource: "gh pr merge *", effect: "ask"}
+          ]) and
+          ([.formatter | to_entries[] | select(.value.disabled == true) | .key] | sort == ["nixfmt", "shfmt", "uv"]) and
+          (.references | keys == ["effect", "nix-config", "opencode-data"]) and
           (.permissions | any(.action == "edit" and .effect == "ask")) and
           (.mcp.servers.executor.disabled == false) and
           (.mcp.servers.executor.url == "https://executor.maximilian.pw/mcp")

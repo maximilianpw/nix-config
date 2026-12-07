@@ -8,12 +8,9 @@ let
     inherit include;
   };
 in {
-  mine = {
-    path = pins.agent-skills;
-    # Maintains that repository; of no use anywhere else. Its opencode-skills/
-    # directory goes to OpenCode alone (modules/cliproxyapi/home.nix).
-    exclude = ["update-upstream-skills"];
-  };
+  # Only the published skills/: .agents/ maintains that repository, and
+  # opencode-skills/ goes to OpenCode alone (modules/cliproxyapi/home.nix).
+  mine = "${pins.agent-skills}/skills";
 
   bro = from pins.bro "skills" ["bro"];
   emilkowalski = from pins.emilkowalski-skills "skills" ["emil-design-eng"];

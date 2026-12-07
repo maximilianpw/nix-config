@@ -22,8 +22,32 @@
   ],
   "permissions": [
     { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "git push", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "jj git push", "effect": "ask" },
+    { "action": "shell", "resource": "jj git push *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
     { "action": "edit", "resource": "*", "effect": "ask" }
   ],
+  "formatter": {
+    "nixfmt": { "disabled": true },
+    "shfmt": { "disabled": true },
+    "uv": { "disabled": true }
+  },
+  "references": {
+    "effect": {
+      "repository": "Effect-TS/effect-smol",
+      "description": "Use for Effect v4 implementation details and APIs"
+    },
+    "nix-config": {
+      "path": "~/nix-config",
+      "description": "Owns this machine's packages, agent skills and OpenCode configuration"
+    },
+    "opencode-data": {
+      "path": "~/.local/share/opencode",
+      "description": "OpenCode logs and data, for diagnosing OpenCode itself"
+    }
+  },
   "mcp": {
     "servers": {
       "executor": {
@@ -34,5 +58,5 @@
     }
   },
   "websearch": { "provider": "claude-agent" },
-  "experimental": { "codemode_agents": true }
+  "experimental": { "codemode_agents": true, "todo": true }
 }
