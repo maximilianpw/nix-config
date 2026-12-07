@@ -56,6 +56,7 @@ inputs: [
         '';
     });
   in {
+    inherit (llm) antigravity-cli;
     inherit (llm) claude-code;
     inherit (llm) codex;
     # llm-agents keeps v1 as opencode; v2 installs the command `opencode2`.

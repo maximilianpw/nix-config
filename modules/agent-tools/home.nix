@@ -107,6 +107,7 @@ in {
 
   home = {
     packages = [
+      pkgs.antigravity-cli
       pkgs.cloudflared
       pkgs.executor
       pkgs.skills
