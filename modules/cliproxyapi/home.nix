@@ -29,11 +29,13 @@
   kimiModel = "kimi-k3";
   grokModel = "grok-4.6";
 
-  # The newest ChatGPT model per tier the proxy serves, plus the default. The
+  # The newest ChatGPT model per tier the proxy serves, plus the default and
+  # GPT-6.1 Sol, which model-routing uses for cheap high-volume work. The
   # 272k context matches the cap Codex and OpenCode apply to ChatGPT sign-ins.
   gptModels = {
     "gpt-6.2-astra" = "GPT-6.2 Astra";
     "gpt-6.2-sol" = "GPT-6.2 Sol";
+    "gpt-6.1-sol" = "GPT-6.1 Sol";
     "gpt-6.1-terra" = "GPT-6.1 Terra";
     "gpt-6-luna" = "GPT-6 Luna";
   };

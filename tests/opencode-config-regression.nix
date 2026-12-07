@@ -60,7 +60,7 @@ in
         | .model.providerID == "claude-agent" and
           .model.model == "opus" and
           .update == "disable" and
-          (.providers.cliproxyapi.models | length == 9) and
+          (.providers.cliproxyapi.models | length == 10) and
           .policies == [
             {action: "provider.use", resource: "*", effect: "deny"},
             {action: "provider.use", resource: "cliproxyapi", effect: "allow"},
@@ -131,7 +131,8 @@ in
       JSON
       # A project cannot relax the global provider policy, even with credentials.
       ${package}/bin/opencode2 models --standalone > models.txt
-      test "$(grep -c '^cliproxyapi/' models.txt)" -eq 9
+      test "$(grep -c '^cliproxyapi/' models.txt)" -eq 10
+      grep -Fx 'cliproxyapi/gpt-6.1-sol' models.txt
       if grep -Fx 'cliproxyapi/gpt-6-astra' models.txt; then
         echo 'GPT-6.2 Astra replaces GPT-6 Astra' >&2
         exit 1
