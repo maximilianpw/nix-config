@@ -60,7 +60,7 @@ inputs: [
     inherit (llm) codex;
     # llm-agents keeps v1 as opencode; v2 installs the command `opencode2`.
     # modules/cliproxyapi/home.nix provides the `opencode` command.
-    inherit (llm) opencode2;
+    inherit (llm) opencode2 opencode2-desktop;
     cliproxyapi = llm.cli-proxy-api;
     inherit (llm) grok;
     inherit (llm) executor;

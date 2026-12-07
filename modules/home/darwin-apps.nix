@@ -11,6 +11,7 @@
 {pkgs, ...}: {
   home.packages = [
     pkgs.obsidian
+    pkgs.opencode2-desktop
     pkgs.t3code
   ];
 }

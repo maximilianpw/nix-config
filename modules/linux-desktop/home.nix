@@ -24,6 +24,7 @@
     pkgs.protonmail-desktop
     pkgs.mullvad-vpn
     pkgs.obsidian
+    pkgs.opencode2-desktop
 
     # System utilities
     pkgs.pavucontrol
