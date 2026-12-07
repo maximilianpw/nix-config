@@ -1,8 +1,10 @@
-# Hjem's nix-darwin module always runs a `link-nix-apps` launch agent that links
-# every app in the per-user profile into ~/Applications/Nix User Apps. That is
-# the only linker for those apps: Home Manager's linkApps/copyApps would add a
-# second copy of the same apps under ~/Applications/Home Manager Apps. Another
-# module setting either to true fails evaluation as a conflicting definition.
+# Hjem's nix-darwin module always runs a `link-nix-apps` launch agent that
+# symlinks every app in the per-user profile into ~/Applications/Nix User Apps.
+# Spotlight and Launchpad skip symlinked bundles, so Home Manager's copyApps
+# also copies them into ~/Applications/Home Manager Apps, which they index.
+# linkApps stays off: it would only add more symlinks, and copyApps asserts
+# against it. Another module overriding either fails evaluation as a
+# conflicting definition.
 #
 # users/maxpw/files/managed-darwin holds macOS-only managed files, laid out like
 # files/managed. Rectangle reads its JSON only through the app's manual import.
@@ -15,7 +17,7 @@
 in {
   home-manager.users.${currentSystemUser}.targets.darwin = {
     linkApps.enable = false;
-    copyApps.enable = false;
+    copyApps.enable = true;
   };
 
   hjem.users.${currentSystemUser}.files = lib.genAttrs (
