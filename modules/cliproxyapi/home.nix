@@ -208,9 +208,25 @@
       needsProxyKey = true;
       # Claude Agent runs Claude Code; use the proxy `claude` wrapper so it
       # draws on the proxy's subscription pool. The background server keeps
-      # the environment of the launch that started it.
+      # the environment of the launch that started it. Its models (Opus, Fable,
+      # ...) appear only after a one-time `opencode auth login claude-agent`,
+      # which OpenCode keeps in its state, not in this config.
       env.OPENCODE_CLAUDE_PATH = "${config.home.homeDirectory}/.local/bin/claude";
     };
+  };
+
+  # The desktop app starts the shared background server with a copy of its
+  # bundled CLI that it stages here, and reuses a staged copy that exists.
+  # Staging the wrapper instead gives a server the app starts the same proxy
+  # key and Claude path as one the terminal starts, so both share it. The
+  # app replaces a running server of another version, hence the assertion.
+  opencodeDesktop = pkgs.opencode2-desktop;
+  opencodeDesktopCli = assert lib.assertMsg (opencodeDesktop.version == pkgs.opencode2.version)
+  "opencode2-desktop ${opencodeDesktop.version} and opencode2 ${pkgs.opencode2.version} would replace each other's background server"; {
+    "Library/Application Support/ai.opencode.desktop/cli/${opencodeDesktop.version}-arm64/opencode-cli" =
+      mkWrapper (wrappers.opencode
+        // {program = "${opencodeDesktop}/Applications/OpenCode 2.app/Contents/Resources/opencode-cli";})
+      // {force = true;};
   };
 in {
   options.custom.cliproxyapi.endpoint = lib.mkOption {
@@ -246,6 +262,7 @@ in {
         };
         ".grok-cliproxyapi/config.toml".text = grokProxyConfig;
       }
-      // lib.mapAttrs' (name: wrapper: lib.nameValuePair ".local/bin/${name}" (mkWrapper wrapper)) wrappers;
+      // lib.mapAttrs' (name: wrapper: lib.nameValuePair ".local/bin/${name}" (mkWrapper wrapper)) wrappers
+      // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64) opencodeDesktopCli;
   };
 }
