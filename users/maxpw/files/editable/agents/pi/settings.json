@@ -18,7 +18,7 @@
   "collapseChangelog": true,
   "enabledModels": [
     "cliproxyapi/gpt-6.1-sol",
-    "cliproxyapi/gpt-6-astra",
+    "cliproxyapi/gpt-6.2-astra",
     "pi-claude-cli/claude-opus-5-5",
     "pi-claude-cli/claude-fable-5-2"
   ],

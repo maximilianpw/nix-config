@@ -32,7 +32,6 @@
   # The newest ChatGPT model per tier the proxy serves, plus the default. The
   # 272k context matches the cap Codex and OpenCode apply to ChatGPT sign-ins.
   gptModels = {
-    "gpt-6-astra" = "GPT-6 Astra";
     "gpt-6.2-astra" = "GPT-6.2 Astra";
     "gpt-6.2-sol" = "GPT-6.2 Sol";
     "gpt-6.1-terra" = "GPT-6.1 Terra";
@@ -71,11 +70,13 @@
       }))
     cliProxy.openCodeZen.chatModels);
 
-  opencodeConfig = assert lib.assertMsg (gptModels ? ${cliProxy.defaultModel}) "OpenCode must list the default model ${cliProxy.defaultModel}";
+  opencodeConfig = assert lib.assertMsg (gptModels ? ${cliProxy.defaultModel}) "OpenCode must list the default ChatGPT model ${cliProxy.defaultModel}";
     lib.recursiveUpdate
     (builtins.fromJSON (builtins.readFile (agentConfigDirectory + "/opencode/cliproxyapi.json")))
     {
-      model = "cliproxyapi/${cliProxy.defaultModel}";
+      # Claude leads in OpenCode, matching the model-routing skill; the
+      # ChatGPT default stays for Codex and Pi.
+      model = "claude-agent/opus";
       # Skills that need OpenCode's Code Mode agents (cliproxyapi.json enables
       # them); modules/agent-tools/skills.nix keeps them from other harnesses.
       skills = ["${(import ../agent-tools/npins).agent-skills}/opencode-skills"];

@@ -56,7 +56,7 @@ let
     publicApiKeyPath = "/run/secrets/cliproxyapi-public-api-key";
     localApiKeyPath = "/run/secrets/cliproxyapi-local-api-key";
     managementKeyHash = "$2b$12$NjrcwG.5nSCnzZRK0lAwAOTw0eDr.5PP1rVfd3q.YEdss3IHwP8CC";
-    defaultModel = "gpt-6-astra";
+    defaultModel = "gpt-6.2-astra";
     inherit openCodeZen;
   };
 
