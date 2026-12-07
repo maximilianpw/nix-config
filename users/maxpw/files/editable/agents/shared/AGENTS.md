@@ -22,7 +22,6 @@
 - Run proportionate existing checks while working and every gate the repository requires before completion. Exercise changed UI, API, or CLI behavior through its real surface as well as tests. Add verification tooling only when needed; report failures with output and unverified behavior with its blocker or reason.
 - Ask when missing information prevents a correct result or a decision would be costly to reverse; make routine, reversible decisions directly. Plan-only requests stop at the plan.
 - Require explicit authorization before publishing or pushing, deploying, changing shared infrastructure or live data, or performing destructive operations. Authorization for local verification does not authorize those actions.
-- Use `grill-me` for explicitly requested planning interviews or unresolved product/design decisions that need user input. Load `domain-modeling` when that interview should update `CONTEXT.md` or record an ADR. Neither is mandatory for implementation.
 
 ## Unattended execution
 

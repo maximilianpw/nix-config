@@ -26,32 +26,6 @@
       "url": "https://github.com/backnotprop/bro/archive/08f40b4ba959d11ce7dcddd13aa2a6ab720be3a5.tar.gz",
       "hash": "sha256-NYmtz7nCL9qnaluuOwC3tXWfKoT95zHWkXexkFkt5fQ="
     },
-    "clerk-skills": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "clerk",
-        "repo": "skills"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "9ba9d98bccce7ad4729e144dd6ca79274eb7db13",
-      "url": "https://github.com/clerk/skills/archive/9ba9d98bccce7ad4729e144dd6ca79274eb7db13.tar.gz",
-      "hash": "sha256-95drDTeHYyb/gTpg7oCLaDsjonzuq5eRS7bDuzPOS48="
-    },
-    "cua": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "trycua",
-        "repo": "cua"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "0b7a14ae514900f65eae7da871795c2e09a86823",
-      "url": "https://github.com/trycua/cua/archive/0b7a14ae514900f65eae7da871795c2e09a86823.tar.gz",
-      "hash": "sha256-59HxslEe7VRAnBHbQqMYz76Kd5dgFYmPdMbfTpashoQ="
-    },
     "cursor-plugins": {
       "type": "Git",
       "repository": {
@@ -117,19 +91,6 @@
       "url": "https://github.com/janestreet/agent_skills/archive/45a7e47ad18b692e0df94df5619bc38b482f3d51.tar.gz",
       "hash": "sha256-Pqx/s/QdyNF63jaYKomoSoYDZM/Sdl5+7g05GesJRSw="
     },
-    "mattpocock-skills": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "mattpocock",
-        "repo": "skills"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
-      "url": "https://github.com/mattpocock/skills/archive/c31e1691f9d22911b0819d8bf8e4624fdf190a9f.tar.gz",
-      "hash": "sha256-nfoE6Ln3GUQe/+L4xl2GcPo+1ARXD05MtlVMKDvfRm8="
-    },
     "planetscale-skills": {
       "type": "Git",
       "repository": {
@@ -181,19 +142,6 @@
       "revision": "302eea662c54bca6730873fe245bec1d69ebc23d",
       "url": "https://github.com/typesafe-ai/skills/archive/302eea662c54bca6730873fe245bec1d69ebc23d.tar.gz",
       "hash": "sha256-aQ7HheEFLarcil4jYIKn/FUIVOnw1JCoh0dYXZHTJ0E="
-    },
-    "visual-explainer": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "nicobailon",
-        "repo": "visual-explainer"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "916b21212eac7ed002d00ef5dd12695099775521",
-      "url": "https://github.com/nicobailon/visual-explainer/archive/916b21212eac7ed002d00ef5dd12695099775521.tar.gz",
-      "hash": "sha256-spqliedOCmKq/RWPUN0AYKO+fATjmLcbOtd5bzBjNuM="
     }
   },
   "version": 7
