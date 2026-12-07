@@ -1,6 +1,6 @@
 -- Rex port: every call this extension makes to a Rex server, local or remote.
 -- Rex is in beta and its API moves; when a call breaks, the fix belongs here.
--- Checked against control API revision 19 (`rex api describe <method>`).
+-- Checked against control API revision 31 (`rex api describe <method>`).
 
 local M = {}
 

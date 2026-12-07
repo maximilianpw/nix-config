@@ -25,6 +25,22 @@ local function foreground_handles_navigation(ctx)
   return false
 end
 
+-- Rex 1.0 dropped the app's pane.focus_recent.in_tab; the server's focus
+-- history does the same, and called again it steps back to where it came
+-- from, so the key toggles between the tab's two most recent panes.
+rex.action({
+  name = "focus_recent_pane",
+  title = "Switch to Last Pane",
+  keywords = "previous recent toggle focus",
+  run = function(ctx)
+    local described = ctx.block_id and rex.session.describe_block({ block_id = ctx.block_id })
+    local window_id = described and described.block.window_id
+    if window_id ~= nil then
+      rex.call("focus_history.reverse", { window_id = window_id })
+    end
+  end,
+})
+
 local directions = { h = "left", j = "down", k = "up", l = "right" }
 
 for key, direction in pairs(directions) do
@@ -62,7 +78,7 @@ require("vev")
 -- Palette action "Transfer pi Session to Host…" (also /transfer in pi).
 require("transfer_pi_session")
 -- pi 1.7.0+ reports `pi --session <uuid>` over OSC 7577 so a Rex restart can
--- resume it; Rex preview.25 ships no pi rule. Without `flags` the rule trusts
+-- resume it; Rex 1.0 ships no pi rule. Without `flags` the rule trusts
 -- only that exact command, so a pi started with restriction flags (-t, -e,
 -- --no-skills, ...) or a custom --session-dir is not resumed.
 rex.set("resume.trust.pi", { command = { "pi", "--session", rex.match.uuid } })
@@ -77,25 +93,4 @@ rex.bind("cmd+j", "workspace_open")
 rex.bind("cmd+u", "agents_fanout")
 rex.bind("cmd+b", "pane.move_to_new_tab")
 rex.bind("cmd+i", "kim_session")
-
--- Everything else sits behind one prefix, on the keys the Herdr prefix used
--- where the command existed there. Twice sends the prefix to the terminal.
-local prefixed = {
-  ["ctrl+space"] = { "pane.send_key", { key = "ctrl+space" } },
-  [";"] = { "pane.focus_recent.in_tab" },
-  ["shift+b"] = { "pane.move_to_new_tab" },
-  ["shift+p"] = { "pane.rename" },
-  o = { "project_open" },
-  t = { "workspace_open" },
-  ["shift+t"] = { "workspace_new" },
-  ["alt+t"] = { "workspace_archive" },
-  a = { "agents_fanout" },
-  r = { "run_split" },
-  ["alt+k"] = { "kim_session" },
-  k = { "kim_top" },
-  d = { "kim_dev" },
-  v = { "vev_up" },
-}
-for key, binding in pairs(prefixed) do
-  rex.bind("ctrl+space>" .. key, binding[1], binding[2])
-end
+rex.bind("ctrl+space", "focus_recent_pane")

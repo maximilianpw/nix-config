@@ -7,7 +7,7 @@
 }: {
   imports = [inputs.rex.homeManagerModules.default];
 
-  # Rex Beta.app runs Joyce's server; this adds its CLI, terminfo and ssh guard.
+  # Rex.app runs Joyce's server; this adds its CLI, terminfo and ssh guard.
   programs.rex.enable = true;
 
   # The JJ/Git workspace picker behind the workspace_* and agents_fanout

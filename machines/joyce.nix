@@ -38,18 +38,6 @@
       impure-env = NIX_SSL_CERT_FILE=/etc/nix/macos-keychain.crt
     '';
 
-    # Determinate reads netrc tokens only from these sources; rex.netrc holds the
-    # Rex package token and stays unmanaged (BOOTSTRAP.md). The known hash adopts
-    # the file written by Rex's bootstrap instructions.
-    etc."determinate/config.json" = {
-      text =
-        builtins.toJSON {
-          authentication.additionalNetrcSources = ["/etc/determinate/rex.netrc"];
-        }
-        + "\n";
-      knownSha256Hashes = ["9c11a70095bfd0948dee8594b9f50f8289ac582e3149ae1297b280cbe38e718d"];
-    };
-
     systemPackages = [
       pkgs.cachix
     ];

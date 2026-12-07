@@ -1,6 +1,6 @@
 # Rex's init.lua covers only keys, actions and hosts; the app reads these at
-# launch. Key names are preview internals (list them with
-# `strings "/Applications/Rex Beta.app/Contents/MacOS/Rex" | grep '^Workspace\.'`)
+# launch. Key names are app internals (list them with
+# `strings /Applications/Rex.app/Contents/MacOS/Rex | grep '^Workspace\.'`)
 # and a renamed key is silently ignored. darkThemeID is left to the app: it
 # names an entry in the app-written Workspace.customThemes blob, which the
 # import_catppuccin_mocha action in theme.lua fills.
