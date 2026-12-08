@@ -95,7 +95,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     agent-tools = {
-      url = "github:maximilianpw/agent-tools";
+      url = "github:maximilianpw/agent-tools/feat/locked-skills";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
     };

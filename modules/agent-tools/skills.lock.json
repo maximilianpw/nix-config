@@ -1,0 +1,32 @@
+{
+  "skills": {
+    "bro": {
+      "hash": "sha256-9rFA8U0t1PyteDNU5Z/Fkxf8W6yrztTZVFF5Hqjmvec=",
+      "path": "skills/bro",
+      "repo": "backnotprop/bro",
+      "rev": "08f40b4ba959d11ce7dcddd13aa2a6ab720be3a5"
+    },
+    "explainer-motion": {
+      "hash": "sha256-6pPdNU8W+G4sPksBtqqnq8M/H0shCXSBnt83RwmsjdY=",
+      "path": ".agents/skills/explainer-motion",
+      "repo": "kitlangton/psychopomp",
+      "rev": "a32d347d5bf5d901cc66c738ed126b62411072bb"
+    },
+    "psychopomp": {
+      "hash": "sha256-pr3vEOUMsWbd9eJ4IhuZainiboIKg59dAA53Vg/fBSk=",
+      "path": ".agents/skills/psychopomp",
+      "repo": "kitlangton/psychopomp",
+      "rev": "a32d347d5bf5d901cc66c738ed126b62411072bb"
+    },
+    "swarm": {
+      "harnesses": [
+        "opencode"
+      ],
+      "hash": "sha256-2YYzC2MN47DL0sF3e4XWrBmv14TWuLSapdLotHIT83c=",
+      "path": "opencode-skills/swarm",
+      "repo": "maximilianpw/agent-skills",
+      "rev": "829f3457db2710b4220d9e96ae445ab5eb9cee9a"
+    }
+  },
+  "version": 1
+}

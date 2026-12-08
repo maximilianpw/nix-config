@@ -79,9 +79,6 @@
       # Claude leads in OpenCode, matching the model-routing skill; the
       # ChatGPT default stays for Codex and Pi.
       model = "claude-agent/opus";
-      # Skills that need OpenCode's Code Mode agents (cliproxyapi.json enables
-      # them); modules/agent-tools/skills.nix keeps them from other harnesses.
-      skills = ["${(import ../agent-tools/npins).agent-skills}/opencode-skills"];
       providers.cliproxyapi = {
         settings = {
           baseURL = "${proxyBaseUrl}/v1";

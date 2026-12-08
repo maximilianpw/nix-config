@@ -13,19 +13,6 @@
       "url": "https://github.com/maximilianpw/agent-skills/archive/829f3457db2710b4220d9e96ae445ab5eb9cee9a.tar.gz",
       "hash": "sha256-3vzI+qNWf/2AF721EtUNUnaPkamzATu/enFueQObhzE="
     },
-    "bro": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "backnotprop",
-        "repo": "bro"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "08f40b4ba959d11ce7dcddd13aa2a6ab720be3a5",
-      "url": "https://github.com/backnotprop/bro/archive/08f40b4ba959d11ce7dcddd13aa2a6ab720be3a5.tar.gz",
-      "hash": "sha256-NYmtz7nCL9qnaluuOwC3tXWfKoT95zHWkXexkFkt5fQ="
-    },
     "cursor-plugins": {
       "type": "Git",
       "repository": {

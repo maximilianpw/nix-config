@@ -8,11 +8,11 @@ let
     inherit include;
   };
 in {
-  # Only the published skills/: .agents/ maintains that repository, and
-  # opencode-skills/ goes to OpenCode alone (modules/cliproxyapi/home.nix).
-  mine = "${pins.agent-skills}/skills";
+  mine = {
+    path = "${pins.agent-skills}/skills";
+    exclude = ["psychopomp" "explainer-motion"];
+  };
 
-  bro = from pins.bro "skills" ["bro"];
   emilkowalski = from pins.emilkowalski-skills "skills" ["emil-design-eng"];
   improve = "${pins.shadcn-improve}/skills/improve";
   jakubkrehel = from pins.jakubkrehel-skills "skills" ["better-ui"];

@@ -1,0 +1,13 @@
+--- upstream/SKILL.md
++++ adapted/SKILL.md
+@@ -2,9 +2,3 @@
+ name: psychopomp
+-description: >
+-  Make videos, explainer reels, architecture breakdowns, PR walkthroughs, product demos,
+-  product launches, editorial pieces, portrait type posters, and deterministic motion graphics in Rust with Psychopomp: wgpu linear-HDR Stage, 24x
+-  shutter motion blur, keyed code diffs with IDE diagnostics, native chat/terminal
+-  surfaces, ElevenLabs v4 narration, and headless layout, pop, strip, and LUFS checks.
+-  Use whenever asked to generate, edit, check, or render a programmatic video or extend
+-  Psychopomp's recipes.
++description: Make programmatic videos with Psychopomp, Kit Langton's Rust motion-graphics engine, such as explainer reels, architecture breakdowns, PR walkthroughs, product demos, and editorial pieces with code diffs, chat and terminal surfaces, narration, and headless checks. Use inside a Psychopomp checkout or when asked to make, check, or render a video with Psychopomp.
+ ---

@@ -10,6 +10,21 @@
 }: let
   source = path: homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/${path}";
 
+  locked = inputs.agent-tools.lib.readSkillLock {
+    inherit pkgs;
+    lockFile = ./skills.lock.json;
+  };
+  adapt = id: let
+    original = locked.${id}.source;
+    notices = "${(import ./npins).agent-skills}/skills/${id}";
+  in
+    pkgs.runCommand "${id}-skill" {} ''
+      cp -R ${original} "$out"
+      chmod -R u+w "$out"
+      ${lib.optionalString (id == "psychopomp") "${pkgs.patch}/bin/patch --fuzz=0 $out/SKILL.md < ${./psychopomp-description.patch}"}
+      cp ${notices}/{ATTRIBUTION.md,LICENSE} "$out/"
+    '';
+
   mcpServers = {
     # Joyce's real desktop: Cua Driver there, reached over SSH from other hosts.
     computer = {
@@ -26,6 +41,7 @@ in {
     packageSet = pkgs;
     defaults = {
       instructions = source "shared/AGENTS.md";
+      skills.entries = locked // lib.genAttrs ["psychopomp" "explainer-motion"] (id: locked.${id} // {source = adapt id;});
       skills.sources =
         import ./skills.nix
         // {
@@ -111,6 +127,7 @@ in {
       pkgs.cloudflared
       pkgs.executor
       pkgs.skills
+      inputs.agent-tools.packages.${pkgs.stdenv.hostPlatform.system}.agent-skills
       # Pi's `browser` tool (pi-config) runs it from PATH.
       pkgs.terminal-browser
     ];

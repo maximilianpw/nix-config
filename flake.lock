@@ -10,15 +10,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795366600,
-        "narHash": "sha256-JsGhDPo73Ktn0y8+T6HYj+1yxb2duvQHZjBGePYwA5o=",
+        "lastModified": 1796732184,
+        "narHash": "sha256-MY5BOOVwBeXsJHxOgTKEicb5TI2ODgMPVzrD8OGDq8Y=",
         "owner": "maximilianpw",
         "repo": "agent-tools",
-        "rev": "14f41438a4fda56bc7523a3ec7e7f7ef74e4eddb",
+        "rev": "6c8016154edf102b1109c0031230273695507c39",
         "type": "github"
       },
       "original": {
         "owner": "maximilianpw",
+        "ref": "feat/locked-skills",
         "repo": "agent-tools",
         "type": "github"
       }
