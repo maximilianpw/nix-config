@@ -112,11 +112,23 @@ def latest_flake_tag(repo, prefix, current):
     raise ValueError(f"no flake-compatible stable tag at or above {current} for {repo}; keeping the current pin")
 
 
+def release_containing(repo, prefix, commit):
+    # Newest first: once a tag lacks the commit, older tags lack it too.
+    for tag in stable_tags(repo):
+        status = github(f"repos/{repo}/compare/{tag}...{commit}").get("status")
+        if status not in ("behind", "identical"):
+            return None
+        if has_flake_file(prefix + tag):
+            return tag
+        print(f"Skipping flake release: {repo} {tag} has no flake.nix in its fetched source")
+    return None
+
+
 def update_flake_input(name):
     repo, policy = FLAKE_INPUTS[name]
     path = ROOT / "flake.nix"
     original = path.read_text()
-    pattern = rf'((?:\b{re.escape(name)}\.url\s*=|\b{re.escape(name)}\s*=\s*\{{\s*url\s*=)\s*")([^"]+)(";)'
+    pattern = rf'((?:\b{re.escape(name)}\.url\s*=|\b{re.escape(name)}\s*=\s*\{{(?:\s*#[^\n]*)*\s*url\s*=)\s*")([^"]+)(";)'
     match = re.search(pattern, original)
     if match is None:
         raise ValueError(f"cannot find flake input {name}")
@@ -131,7 +143,16 @@ def update_flake_input(name):
         prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/" if url.startswith("git+ssh:") else f"github:{repo}/"
         if not url.startswith(prefix):
             raise ValueError("release input URL does not match its configured repository")
-        revision = latest_flake_tag(repo, prefix, url[len(prefix):])
+        current = url[len(prefix):]
+        if re.fullmatch(r"[0-9a-f]{40}", current):
+            # A release-tracked input may wait on an unreleased fix; return to
+            # releases once one contains that commit.
+            revision = release_containing(repo, prefix, current)
+            if revision is None:
+                print(f"{name}: keeping unreleased commit {current} until a release contains it")
+                return
+        else:
+            revision = latest_flake_tag(repo, prefix, current)
     updated = replace_once(original, pattern, lambda m: m[1] + prefix + revision + m[3])
     save(path, original, updated)
     print(f"{name}: {prefix}{revision}")
@@ -234,9 +255,12 @@ def update_obsidian():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", "agent-plugins", "obsidian"])
+    parser.add_argument("--skip", action="append", default=[], metavar="INPUT", help="flake input to leave pinned (repeatable)")
     args = parser.parse_args()
+    if args.skip and args.group != "flake-inputs":
+        parser.error("--skip applies only to flake-inputs")
     if args.group == "flake-inputs":
-        tasks = [(name, lambda name=name: update_flake_input(name)) for name in FLAKE_INPUTS]
+        tasks = [(name, lambda name=name: update_flake_input(name)) for name in FLAKE_INPUTS if name not in args.skip]
     elif args.group == "containers":
         tasks = [(name, lambda name=name: update_container(name)) for name in CONTAINERS]
     elif args.group == "fish-plugins":

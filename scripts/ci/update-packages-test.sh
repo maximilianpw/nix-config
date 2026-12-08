@@ -49,6 +49,7 @@ deadbolt
 tunarr
 cloudflared
 tailscale
+openmono
 EOF
 "$update_script" --print-defaults >"$tmp/defaults"
 diff -u "$tmp/expected-defaults" "$tmp/defaults"

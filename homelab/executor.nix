@@ -11,7 +11,7 @@ in {
   virtualisation.oci-containers = {
     backend = "docker";
     containers.executor = {
-      # Updated within the v2 release/beta line by make update-container-images.
+      # Updated within the v2 release/beta line by make update-all.
       inherit image;
       # The homelab MCP and portfolio API listen only on host loopback.
       extraOptions = ["--network=host" "--init"];

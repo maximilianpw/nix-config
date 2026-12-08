@@ -1,5 +1,5 @@
-# Skills every agent gets. Repositories are pinned in ./npins; `make
-# update-skills` moves them.
+# Skills every agent gets. Repositories are pinned in ./npins; `make update`
+# moves them.
 let
   pins = import ./npins;
 

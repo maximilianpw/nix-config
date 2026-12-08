@@ -5,3 +5,4 @@ deadbolt
 tunarr
 cloudflared
 tailscale
+openmono

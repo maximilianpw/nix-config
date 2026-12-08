@@ -61,9 +61,9 @@ sys.stdout.write(response)
     def respond(self, args, result):
         self.responses[json.dumps(args)] = result if isinstance(result, (str, int)) else json.dumps(result)
 
-    def run_group(self, group, success=True):
+    def run_group(self, group, success=True, *args):
         (self.root / "responses.json").write_text(json.dumps(self.responses))
-        result = subprocess.run([sys.executable, str(self.root / SCRIPT), group], env=self.env, text=True, capture_output=True, timeout=30)
+        result = subprocess.run([sys.executable, str(self.root / SCRIPT), group, *args], env=self.env, text=True, capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 0 if success else 1, result.stdout + result.stderr)
         return result
 
@@ -85,6 +85,15 @@ sys.stdout.write(response)
                 self.tags(repo, ["v9.1.1", "v9.10.0", "v10.0.0-beta.1", "not-a-version"])
                 prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/" if repo.endswith("homelab-mcp") else f"github:{repo}/"
                 self.flake_source(prefix + "v9.10.0")
+                # Commit-pinned release inputs: the fixture release contains the commit.
+                for commit in re.findall(rf'"{re.escape(prefix)}([0-9a-f]{{40}})"', self.read("flake.nix")):
+                    self.respond(["gh", "api", f"repos/{repo}/compare/v9.10.0...{commit}"], {"status": "behind"})
+
+    def pin_fleet_to_commit(self):
+        path = self.root / "flake.nix"
+        text, count = re.subn(r'(\bfleet = \{\n)(?:\s*#[^\n]*\n)*(\s*url = ")[^"]+', rf'\1      # Waiting on an unreleased fix.\n\2github:maximilianpw/fleet/{REVISION}', path.read_text())
+        self.assertEqual(count, 1)
+        path.write_text(text)
 
     def flake_source(self, url, available=True):
         source = self.root / "sources" / hashlib.sha256(url.encode()).hexdigest()
@@ -151,6 +160,31 @@ sys.stdout.write(response)
                 self.assertIn(line, updated)
         self.run_group("flake-inputs")
         self.assertEqual(updated, self.read("flake.nix"))
+
+    def test_unreleased_commit_pin_waits_for_a_release_containing_it(self):
+        self.pin_fleet_to_commit()
+        self.prepare_inputs()
+        compare = ["gh", "api", f"repos/maximilianpw/fleet/compare/v9.10.0...{REVISION}"]
+        self.respond(compare, {"status": "ahead"})
+        result = self.run_group("flake-inputs")
+        self.assertIn(f"github:maximilianpw/fleet/{REVISION}", self.read("flake.nix"))
+        self.assertIn("keeping unreleased commit", result.stdout)
+        self.respond(compare, {"status": "behind"})
+        self.run_group("flake-inputs")
+        self.assertIn("# Waiting on an unreleased fix.\n      url = \"github:maximilianpw/fleet/v9.10.0\"", self.read("flake.nix"))
+
+    def test_skipped_inputs_keep_their_pins_without_lookups(self):
+        self.prepare_inputs()
+        original = self.read("flake.nix")
+        self.run_group("flake-inputs", True, "--skip=portfolio-tracker", "--skip=homelab-mcp")
+        updated = self.read("flake.nix")
+        for line in original.splitlines():
+            if "portfolio-tracker" in line or "homelab-mcp" in line:
+                self.assertIn(line, updated)
+        self.assertIn("maximilianpw/fleet/v9.10.0", updated)
+        calls = (self.root / "calls.jsonl").read_text()
+        self.assertNotIn("portfolio-tracker", calls)
+        self.assertNotIn("homelab-mcp", calls)
 
     def test_input_failure_keeps_other_updates_and_exits_nonzero(self):
         self.prepare_inputs()
