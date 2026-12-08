@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "da4b810fff3cee45869c337162ae24b1b948401d",
-      "url": "https://github.com/maximilianpw/agent-skills/archive/da4b810fff3cee45869c337162ae24b1b948401d.tar.gz",
-      "hash": "sha256-P4nk0Drbb3foHXkUySL4stEn5A/Z4TEjlVSktmtfITc="
+      "revision": "829f3457db2710b4220d9e96ae445ab5eb9cee9a",
+      "url": "https://github.com/maximilianpw/agent-skills/archive/829f3457db2710b4220d9e96ae445ab5eb9cee9a.tar.gz",
+      "hash": "sha256-3vzI+qNWf/2AF721EtUNUnaPkamzATu/enFueQObhzE="
     },
     "bro": {
       "type": "Git",
