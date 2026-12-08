@@ -6,7 +6,7 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     # Nix packaging was added after v0.1.7; keep its Python 3.14 package set.
-    jj-stack.url = "github:bos/jj-stack/e8b51f07aab049d7d12882d8198e5531c27dfae3";
+    jj-stack.url = "github:bos/jj-stack/b254bbfcec4e73cbec031db3a6793c8f439442c5";
 
     vite-plus = {
       url = "github:ryoppippi/nix-vite-plus";
