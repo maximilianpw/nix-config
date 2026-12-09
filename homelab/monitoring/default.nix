@@ -475,6 +475,9 @@ in {
           usage_report.reporting_enabled = false;
           distributor.receivers.otlp.protocols.http.endpoint = "127.0.0.1:${toString tempoEndpoint.port}";
           compactor.compaction.block_retention = "720h";
+          # The dashboard opens on 24h; Tempo's default 3h cap fails every
+          # metrics panel. Allow queries across the whole retention window.
+          query_frontend.metrics.max_duration = "720h";
           metrics_generator = {
             storage.path = "${tempoStateDirectory}/generator/wal";
             traces_storage.path = "${tempoStateDirectory}/generator/traces";
