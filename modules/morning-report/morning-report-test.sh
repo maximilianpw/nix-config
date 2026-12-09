@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# tests/morning-report-regression.nix covers the Nix wiring only; this file is
-# the sole executor of the script's behaviour.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)

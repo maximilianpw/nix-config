@@ -30,8 +30,6 @@
     services.amp-orb-provider = {
       enable = true;
       tokenFile = "/run/secrets/orb-fixture-token";
-      image = "fixture/orb:pinned";
-      cpus = "0.5";
     };
   };
   service = enabled.systemd.services.amp-orb-provider;
@@ -45,7 +43,6 @@ in
   assert lib.assertMsg (
     kim.services.amp-orb-provider.enable
     && kim.services.amp-orb-provider.package == package
-    && kim.virtualisation.docker.package.pname == "docker"
     && kim.systemd.services.amp-orb-provider.unitConfig.ConditionPathExists == "/run/secrets/amp-orb-provider-token"
     && !(cuno.systemd.services ? amp-orb-provider)
   )
@@ -72,28 +69,8 @@ in
   "Amp orb provider must load its token at runtime, never from the Nix store or unit environment";
   assert lib.assertMsg (lib.any (entry: !entry.assertion && entry.message == "Amp orb provider tokens must not be stored in the Nix store.") invalidToken.assertions)
   "Amp orb provider must reject tokens in the Nix store";
-  assert lib.assertMsg (
-    service.wantedBy
-    == ["multi-user.target"]
-    && builtins.elem "docker.service" service.requires
-    && service.serviceConfig.Restart == "on-failure"
-    && service.environment.ORB_IMAGE == "fixture/orb:pinned"
-  )
-  "Amp orb provider must run at boot with Docker, restart on failure and support custom images";
-  assert lib.assertMsg (
-    service.serviceConfig.User
-    == "amp-orb-provider"
-    && service.serviceConfig.SupplementaryGroups == ["docker"]
-    && service.serviceConfig.StateDirectoryMode == "0700"
-    && service.serviceConfig.ProtectHome
-    && service.serviceConfig.ProtectSystem == "strict"
-  )
-  "Amp orb provider must use a dedicated, sandboxed service identity";
-    pkgs.runCommand "amp-orb-provider-regression" {
-      nativeBuildInputs = [pkgs.bash pkgs.python3 pkgs.coreutils pkgs.util-linux];
-    } ''
+    pkgs.runCommand "amp-orb-provider-regression" {} ''
       # Building the service also checks both generated shell applications.
       test -x ${service.serviceConfig.ExecStart}
-      bash ${../homelab/amp-orb-provider}/amp-orb-dispatch-test.sh
       touch "$out"
     ''

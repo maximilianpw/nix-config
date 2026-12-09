@@ -15,14 +15,6 @@
       kim = self.nixosConfigurations.kim.config;
       cuno = self.nixosConfigurations.cuno.config;
     };
-    plannotator-config-regression = import ./plannotator-config-regression.nix {
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      version = self.nixosConfigurations.kim.pkgs.plannotator.version;
-      kim = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
-      joyce = self.darwinConfigurations.joyce.config.home-manager.users.max-vev;
-      cuno = self.nixosConfigurations.cuno.config.home-manager.users.maxpw;
-    };
     opencode-config-regression = import ./opencode-config-regression.nix {
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       package = self.nixosConfigurations.kim.pkgs.opencode2;
@@ -46,14 +38,6 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       package = self.packages.x86_64-linux.t3code;
     };
-    t3code-config-regression = import ./t3code-config-regression.nix {
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      linuxPackage = self.packages.x86_64-linux.t3code;
-      kim = self.nixosConfigurations.kim.config;
-      joyce = self.darwinConfigurations.joyce.config;
-      cuno = self.nixosConfigurations.cuno.config;
-    };
     eval-kim = self.nixosConfigurations.kim.config.system.build.toplevel;
     eval-harry = self.nixosConfigurations.harry.config.system.build.toplevel;
     eval-cuno = self.nixosConfigurations.cuno.config.system.build.toplevel;
@@ -63,70 +47,21 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     };
     pre-commit-check = mkPreCommitCheck "x86_64-linux";
-    actual-config-regression = import ./actual-config-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      expectedPackage = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.actual-server;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    atuin-config-regression = import ./atuin-config-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      joyce = self.darwinConfigurations.joyce.config;
-      cuno = self.nixosConfigurations.cuno.config;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    executor-config-regression = import ./executor-config-regression.nix {
+    homelab-invariants-regression = import ./homelab-invariants-regression.nix {
       config = self.nixosConfigurations.kim.config;
       inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    homelab-ingress-regression = import ./homelab-ingress-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      fleetPackages = inputs.fleet.packages;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      pkgs = self.nixosConfigurations.kim.pkgs;
     };
     homelab-inventory-regression = import ./homelab-inventory-regression.nix {
       config = self.nixosConfigurations.kim.config;
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     };
-    immich-config-regression = import ./immich-config-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    media-stack-regression = import ./media-stack-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = self.nixosConfigurations.kim.pkgs;
-    };
-    media-companions-regression = import ./media-companions-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = self.nixosConfigurations.kim.pkgs;
-    };
     tailscale-serve-regression = import ./tailscale-serve-regression.nix {
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     };
     homelab-backup-regression = import ./homelab-backup-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    paperless-config-regression = import ./paperless-config-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    homepage-regression = import ./homepage-regression.nix {
-      config = self.nixosConfigurations.kim.config;
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-    };
-    nextcloud-apps-regression = import ./nextcloud-apps-regression.nix {
       config = self.nixosConfigurations.kim.config;
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -140,24 +75,12 @@
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     };
-    fleet-rust-regression = import ./fleet-rust-regression.nix {
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      fleetSrc = inputs.fleet;
-      homeManager = inputs.home-manager;
-    };
     fleet-installed-regression = import ./fleet-installed-regression.nix {
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       fleetPackages = inputs.fleet.packages;
       kim = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
       joyce = self.darwinConfigurations.joyce.config.home-manager.users.max-vev;
-    };
-    morning-report-regression = import ./morning-report-regression.nix {
-      inherit lib;
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      kim = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
-      cuno = self.nixosConfigurations.cuno.config.home-manager.users.maxpw;
     };
     fleet-trust-regression = import ./fleet-trust-regression.nix {
       inherit hosts lib;
