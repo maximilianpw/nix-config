@@ -38,6 +38,12 @@ in
   "the canonical homelab service inventory must validate";
   assert lib.assertMsg (rejects (withService "vaultwarden" {endpoint.port = raw.kuma.endpoint.port;}))
   "endpoint port collisions must fail evaluation";
+  assert lib.assertMsg (rejects (withService "vaultwarden" {endpoint.port = raw.tempo.endpoint.monitorPort;}))
+  "a port claimed only as another endpoint's probe port must still be unique";
+  assert expect.all "an endpoint probes its monitor port, which defaults to its own port" [
+    (homelab.monitoredOrigins.tempo.monitorUrl == "http://127.0.0.1:${toString raw.tempo.endpoint.monitorPort}/ready")
+    (homelab.monitoredOrigins.grafana.monitorUrl == "http://127.0.0.1:${toString raw.grafana.endpoint.port}/api/health")
+  ];
   assert lib.assertMsg (rejects (withService "forgejo" {endpoint.tailnetName = "kuma";}))
   "tailnet service name collisions must fail evaluation";
   assert lib.assertMsg (rejects (withService "nextcloud" {endpoint.tailnetName = "git";}))

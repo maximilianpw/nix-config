@@ -31,6 +31,9 @@
   escapeRegex = lib.replaceStrings ["."] ["[.]"];
   systemdUnitExpression = "^(${lib.concatMapStringsSep "|" escapeRegex importantSystemdUnits})$";
   grafanaHomeDashboard = pkgs.writeText "kim-overview.json" (builtins.readFile ./grafana/kim-overview.json);
+  tempoEndpoint = homelab.services.tempo.endpoint;
+  # The module's StateDirectory; DynamicUser keeps it in /var/lib/private.
+  tempoStateDirectory = "/var/lib/tempo";
   nodeExporterTextfileDirectory = "/var/lib/prometheus-node-exporter-text-files";
   systemdResourceMetrics = pkgs.writeShellApplication {
     name = "homelab-systemd-metrics";
@@ -320,6 +323,7 @@ in {
     custom.backup.applicationVersions = {
       grafana = config.services.grafana.package.version;
       prometheus = config.services.prometheus.package.version;
+      tempo = pkgs.tempo.version;
     };
 
     environment.systemPackages = [homelabCheck publicIngressCheck mediaSmartCheck];
@@ -453,6 +457,41 @@ in {
 
       postgresql.ensureUsers = [{name = "postgres-exporter";}];
 
+      # Determinate Nix traces, queried by the Determinate Nix dashboard. Its
+      # TraceQL metrics queries need Tempo 2.x's local-blocks processor; Nix
+      # spans are internal rather than server spans, so keep every span.
+      tempo = {
+        enable = true;
+        settings = {
+          stream_over_http_enabled = true;
+          server = {
+            http_listen_address = "127.0.0.1";
+            http_listen_port = tempoEndpoint.monitorPort;
+            grpc_listen_address = "127.0.0.1";
+            grpc_listen_port = 9095;
+            log_level = "warn";
+          };
+          memberlist.bind_addr = ["127.0.0.1"];
+          usage_report.reporting_enabled = false;
+          distributor.receivers.otlp.protocols.http.endpoint = "127.0.0.1:${toString tempoEndpoint.port}";
+          compactor.compaction.block_retention = "720h";
+          metrics_generator = {
+            storage.path = "${tempoStateDirectory}/generator/wal";
+            traces_storage.path = "${tempoStateDirectory}/generator/traces";
+            processor.local_blocks = {
+              filter_server_spans = false;
+              flush_to_storage = true;
+            };
+          };
+          overrides.defaults.metrics_generator.processors = ["local-blocks"];
+          storage.trace = {
+            backend = "local";
+            wal.path = "${tempoStateDirectory}/wal";
+            local.path = "${tempoStateDirectory}/blocks";
+          };
+        };
+      };
+
       grafana = {
         enable = true;
         openFirewall = false;
@@ -519,6 +558,14 @@ in {
                   timeInterval = "20s";
                   manageAlerts = false;
                 };
+              }
+              {
+                name = "Tempo";
+                uid = "tempo";
+                type = "tempo";
+                access = "proxy";
+                url = homelab.loopbackUrl tempoEndpoint.monitorPort;
+                editable = false;
               }
             ];
           };
@@ -679,6 +726,11 @@ in {
           ];
         };
         grafana.serviceConfig.ExecStartPre = [grafanaSecretKeySetup];
+        # Tailscale Serve and Grafana both reach Tempo over loopback.
+        tempo.serviceConfig = {
+          IPAddressAllow = ["localhost"];
+          IPAddressDeny = ["any"];
+        };
       };
     };
   };

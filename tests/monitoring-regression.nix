@@ -13,6 +13,9 @@
   inherit (prometheus) alertmanager exporters;
   grafana = config.services.grafana;
   datasource = builtins.head grafana.provision.datasources.settings.datasources;
+  tempo = config.services.tempo.settings;
+  tempoEndpoint = homelab.services.tempo.endpoint;
+  tempoDatasource = lib.findFirst (source: source.uid == "tempo") null grafana.provision.datasources.settings.datasources;
   homeDashboardPath = grafana.settings.dashboards.default_home_dashboard_path;
   dashboardPanels = file: (builtins.fromJSON (builtins.readFile file)).panels;
   scrapeTargets = name:
@@ -157,6 +160,17 @@ in
     (!alertmanager.openFirewall)
     (grafana.settings.server.http_addr == "127.0.0.1")
     (!grafana.openFirewall)
+    (tempo.server.http_listen_address == "127.0.0.1" && tempo.server.grpc_listen_address == "127.0.0.1")
+    (tempo.memberlist.bind_addr == ["127.0.0.1"])
+    (tempo.distributor.receivers.otlp.protocols.http.endpoint == "127.0.0.1:${toString tempoEndpoint.port}")
+  ];
+  assert expect.all "Grafana must query Tempo over loopback, and Tempo must serve the Determinate Nix dashboard's TraceQL metrics" [
+    (tempoDatasource.url == homelab.loopbackUrl tempoEndpoint.monitorPort)
+    # Row panels carry no datasource.
+    (lib.all (panel: !(panel ? datasource) || panel.datasource.uid == "tempo") (dashboardPanels ../homelab/monitoring/grafana/determinate-nix.json))
+    (tempo.overrides.defaults.metrics_generator.processors == ["local-blocks"])
+    # Nix spans are internal, not server spans; filtering would drop them all.
+    (!tempo.metrics_generator.processor.local_blocks.filter_server_spans)
   ];
   assert lib.assertMsg (!exporters.postgres.runAsLocalSuperUser)
   "PostgreSQL exporter must not run as the database superuser";
@@ -199,10 +213,11 @@ in
   ];
   assert lib.assertMsg (lib.all (path: builtins.elem path config.services.borgbackup.jobs.main.exclude) [
     "/var/lib/prometheus2"
+    "/var/lib/private/tempo"
     "/var/lib/alertmanager"
     "/var/lib/grafana"
   ])
-  "Disposable Prometheus, Alertmanager, and Grafana state must stay excluded from Borg";
+  "Disposable Prometheus, Tempo, Alertmanager, and Grafana state must stay excluded from Borg";
     pkgs.runCommand "monitoring-regression" {} ''
       ${lib.getExe' pkgs.prometheus.cli "promtool"} test rules ${filesystemAlertTests}
       ${lib.getExe' pkgs.prometheus.cli "promtool"} test rules ${storageAlertTests}

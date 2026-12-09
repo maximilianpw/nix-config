@@ -37,6 +37,12 @@
         type = types.str;
         default = "";
       };
+      # A loopback port to probe instead of `port`, for an endpoint such as an
+      # OTLP receiver that has no health route of its own.
+      monitorPort = mkOption {
+        type = types.nullOr types.port;
+        default = null;
+      };
       publicMonitorPath = mkOption {
         type = types.nullOr types.str;
         default = null;
@@ -232,6 +238,14 @@
     service
     // {
       inherit name tailnetName;
+      endpoint =
+        service.endpoint
+        // {
+          monitorPort =
+            if service.endpoint.monitorPort != null
+            then service.endpoint.monitorPort
+            else service.endpoint.port;
+        };
       state = service.state // {kind = stateKind service.state;};
       storage =
         service.storage
@@ -318,7 +332,11 @@
 
   validated = lib.mapAttrs validate normalized;
   endpointPorts = lib.concatMap (
-    service: lib.optional (service.endpoint.port != null) service.endpoint.port
+    service: let
+      inherit (service.endpoint) monitorPort port;
+    in
+      lib.optional (port != null) port
+      ++ lib.optional (monitorPort != port) monitorPort
   ) (builtins.attrValues validated);
   publicHostnames = map (service: service.endpoint.hostname) (
     lib.filter (service: service.endpoint.exposure == "public") (builtins.attrValues validated)

@@ -423,10 +423,13 @@ the older application cannot read the new schema.
 
 ### Grafana and Prometheus
 
-Their local databases/TSDB are intentionally disposable. Rebuild Grafana's
-provisioned datasource and dashboard and allow Prometheus to start with empty
-history. Confirm the Kim dashboard, datasource, roles, alert rules, and backup
-freshness panels exist. Grafana's generated secret key is intentionally not a
+Their local databases/TSDB, and Tempo's Nix traces, are intentionally
+disposable. Rebuild Grafana's provisioned datasources and dashboards and allow
+Prometheus and Tempo to start with empty history. Confirm the Kim dashboard,
+datasources, roles, alert rules, and backup freshness panels exist, and that
+the Determinate Nix dashboard fills in after joyce runs a Nix command. Joyce
+exports to the `svc:otlp` Tailscale Service, which must exist in the tailnet
+admin console and be reachable from joyce. Grafana's generated secret key is intentionally not a
 portable credential; integrations that later depend on it must become
 provisioned or the key must be reclassified as required state.
 

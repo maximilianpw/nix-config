@@ -393,6 +393,28 @@
     };
   };
 
+  # Tempo stores Determinate Nix traces for Grafana. Only its OTLP/HTTP
+  # receiver is served on the tailnet (otlp.<tailnet>), so joyce's daemon can
+  # export to it; the query API stays on loopback, and its /ready route is the
+  # probe because the receiver has no health route.
+  tempo = {
+    endpoint = {
+      authorizationOwner = "tailscale";
+      exposure = "tailnet";
+      tailnetName = "otlp";
+      port = 4318;
+      monitorPort = 3200;
+      monitorPath = "/ready";
+    };
+    state.disposable = true;
+    operations.units = ["tempo.service"];
+    recovery = {
+      versionPolicy = "rebuild-from-archived-revision";
+      runbook = "docs/homelab-recovery.md#grafana-and-prometheus";
+      acceptance = ["nix-dashboard-and-tempo-datasource-load"];
+    };
+  };
+
   homeassistant = {
     endpoint = {
       authorizationOwner = "application";

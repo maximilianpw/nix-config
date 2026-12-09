@@ -47,7 +47,7 @@
     lib.filterAttrs (_: service: service.endpoint.exposure == exposure) services;
   endpointView = _: service:
     {
-      inherit (service.endpoint) monitorPath port publicMonitorPath;
+      inherit (service.endpoint) monitorPath monitorPort port publicMonitorPath;
       inherit (service) tailscaleServiceName;
     }
     // lib.optionalAttrs (service.endpoint.hostname != null) {
@@ -65,7 +65,7 @@
     inherit (serviceConfig) port;
     host = privateHost service;
     url = privateUrl service;
-    monitorUrl = "${loopbackUrl serviceConfig.port}${serviceConfig.monitorPath}";
+    monitorUrl = "${loopbackUrl serviceConfig.monitorPort}${serviceConfig.monitorPath}";
   };
   publicEndpoint = service: let
     serviceConfig = publicServices.${service};
@@ -73,7 +73,7 @@
   in {
     inherit (serviceConfig) host port;
     inherit url;
-    monitorUrl = "${loopbackUrl serviceConfig.port}${serviceConfig.monitorPath}";
+    monitorUrl = "${loopbackUrl serviceConfig.monitorPort}${serviceConfig.monitorPath}";
     publicMonitorUrl = "${url}${
       if serviceConfig.publicMonitorPath == null
       then serviceConfig.monitorPath
@@ -84,7 +84,7 @@
   monitoredOrigins =
     lib.mapAttrs (_: service: {
       inherit (service.endpoint) port;
-      monitorUrl = "${loopbackUrl service.endpoint.port}${service.endpoint.monitorPath}";
+      monitorUrl = "${loopbackUrl service.endpoint.monitorPort}${service.endpoint.monitorPath}";
     }) (lib.filterAttrs (_: service:
       service.endpoint.exposure != "none" && service.endpoint.port != null)
     services);

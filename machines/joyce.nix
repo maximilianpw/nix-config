@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  homelab,
+  pkgs,
+  ...
+}: {
   networking = {
     hostName = "joyce";
     computerName = "joyce";
@@ -36,6 +40,10 @@
       # nixpkgs cacert bundle and fail with "certificate signed by unknown authority".
       extra-experimental-features = configurable-impure-env
       impure-env = NIX_SSL_CERT_FILE=/etc/nix/macos-keychain.crt
+      # Export the CLI's and daemon's traces to Kim's Tempo (Determinate Nix
+      # 3.23.0+); Nix appends /v1/traces. Export failures never fail a command.
+      otlp = true
+      otlp-endpoint = ${homelab.privateUrl "tempo"}
     '';
 
     systemPackages = [

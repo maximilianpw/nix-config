@@ -229,10 +229,11 @@ in {
         # PostgreSQL is recovered from the consistent logical dump produced
         # immediately before Borg starts, never from live database files.
         "/var/lib/postgresql"
-        # Metrics history, Alertmanager state, and Grafana's local database are
-        # disposable; their configuration and dashboards are provisioned from
-        # this repository.
+        # Metrics history, Nix traces, Alertmanager state, and Grafana's local
+        # database are disposable; their configuration and dashboards are
+        # provisioned from this repository.
         "/var/lib/prometheus2"
+        "/var/lib/private/tempo"
         "/var/lib/alertmanager"
         "/var/lib/grafana"
         "/var/lib/systemd/coredump"
