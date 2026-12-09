@@ -11,5 +11,8 @@
   "attention": {
     "notifications": true,
     "sound": false
+  },
+  "session": {
+    "permissions": "autoaccept"
   }
 }
