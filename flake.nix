@@ -219,6 +219,30 @@
           inherit (pkgs) cloudflared plannotator tailscale;
           inherit (pkgs) openmono openmono-nerd helium obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.x86_64-linux) jj-stack;
+          # Boot stick for installing harry (BOOTSTRAP.md, Installing harry).
+          harry-installer-iso =
+            (nixpkgs.lib.nixosSystem {
+              specialArgs = {
+                inherit inputs;
+                installTarget = {
+                  name = "harry";
+                  inherit (hosts.harry) user;
+                  inherit (self.nixosConfigurations.harry) config;
+                };
+                operatorKey = hosts.joyce.client.key;
+                repository = {
+                  source = self.outPath;
+                  # A dirty tree records its base commit; `git status` on the
+                  # installed checkout then shows the uncommitted changes.
+                  rev = self.rev or (lib.removeSuffix "-dirty" self.dirtyRev);
+                  url = "https://github.com/maximilianpw/nix-config.git";
+                };
+              };
+              modules = [
+                {nixpkgs.hostPlatform = "x86_64-linux";}
+                ./modules/installer/nixos.nix
+              ];
+            }).config.system.build.isoImage;
         };
       aarch64-darwin = let
         pkgs = mkPkgs "aarch64-darwin";

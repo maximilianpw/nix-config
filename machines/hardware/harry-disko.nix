@@ -6,14 +6,12 @@
 # Imported by machines/harry.nix, so it also generates harry's fileSystems,
 # swapDevices, LUKS initrd entry and boot.resumeDevice.
 #
-# The drive is a Samsung 990 EVO Plus 2 TB. Before installing, replace
-# REPLACE-WITH-SERIAL with its serial from `ls -l /dev/disk/by-id/nvme-Samsung*`
-# (the entry without `_1` or `-part`; never a /dev/nvmeXnY kernel name). The
-# placeholder is not a block device, so BOOTSTRAP.md's guard refuses to erase
-# anything until it is replaced. Inspect the plan first:
+# The drive is a Samsung 990 EVO Plus 2 TB. `install-harry` on the installer
+# stick (modules/installer/) replaces REPLACE-WITH-SERIAL with the serial of
+# the one attached drive of this model, never a /dev/nvmeXnY kernel name. The
+# placeholder is not a block device, so nothing can be erased until then.
+# To inspect the plan by hand:
 #   nix run .#disko -- --dry-run --mode disko ./machines/hardware/harry-disko.nix
-# The same command without `--dry-run` is destructive and asks for the new
-# LUKS passphrase.
 let
   btrfsOptions = ["compress=zstd" "noatime"];
 in {

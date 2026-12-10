@@ -128,114 +128,66 @@ successful rebuild:
 
 ## Installing harry (Framework Laptop 13 Pro)
 
-harry's config already exists, so the stock installer partitions the disk
-with Disko and `nixos-install --flake .#harry` installs the final system,
-Hyprland included. There is no custom image and no rebuild afterwards. Only
-the drive serial and the generated hardware file are filled in on the laptop.
-The disk is a Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
+harry boots a custom installer built from this flake
+(`modules/installer/`). It carries a snapshot of the repository, starts with
+Colemak-DH and the newest kernel, and `install-harry` does the rest: it
+records the drive serial, generates the hardware file, checks that harry
+evaluates, then erases the disk only after you type `harry`. The disk is a
+Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
 `machines/hardware/harry-disko.nix`).
+
+The stick holds nothing secret: no age key, Wi-Fi password, LUKS passphrase
+or GitHub token. The age key travels from the Mac over SSH during the
+install and stays in the installer's RAM until it is copied onto the
+encrypted disk. Pushing comes later through the 1Password SSH agent.
 
 ### On the Mac
 
-1. Push the current config; the laptop clones it over HTTPS.
-2. Download the **Minimal ISO, 64-bit Intel/AMD** from
-   <https://nixos.org/download/> and write it to a USB stick (8 GB+). With
-   `dd`, check the disk number twice, since it overwrites the whole device:
+1. Commit and push first: the installed checkout starts from the commit the
+   stick was built from.
+2. Build the image and write it to a USB stick (4 GB+). Check the disk
+   number twice, since `dd` overwrites the whole device:
 
    ```bash
+   nix build .#packages.x86_64-linux.harry-installer-iso
    diskutil list                    # find the stick, e.g. /dev/disk4
    diskutil unmountDisk /dev/diskN
-   sudo dd if=nixos-minimal-*.iso of=/dev/rdiskN bs=4m status=progress
+   sudo dd if=result/iso/harry-installer.iso of=/dev/rdiskN bs=4m status=progress
    ```
 
-3. Have 1Password at hand: the installer needs the account's email, Secret
-   Key and password to fetch the age key.
+   Rebuild the stick whenever harry's configuration changes before the
+   install.
 
 ### In the installer
 
 1. Power on tapping **F2**, set *Administer Secure Boot → Enforce Secure
    Boot* to **Disabled**, save with F10. Then power on tapping **F12** and
-   pick the USB stick.
-2. In the boot menu choose the entry that is **not** marked LTS: Panther
-   Lake Wi-Fi and graphics need the newest kernel. You are logged in as
-   `nixos` with passwordless sudo.
-3. Join Wi-Fi with `nmtui`.
-4. Switch the console to Colemak-DH. The LUKS passphrase is typed with the
-   layout active here, and the boot prompt uses Colemak-DH. Type this line
-   on the default QWERTY layout:
+   pick the USB stick. You are logged in as `nixos`, typing Colemak-DH.
+2. Run `install-harry`. Without Ethernet it opens `nmtui` to join Wi-Fi.
+3. When it asks for the age key, run the command it shows on the Mac:
 
    ```bash
-   nix-shell -p ckbcomp --run 'ckbcomp -layout us -variant colemak_dh' | sudo loadkeys
+   op item get "sops nixos pq" --vault Personal --fields password --reveal |
+     ssh -o IdentityAgent=~/.1password/agent.sock -o UserKnownHostsFile=/dev/null \
+       nixos@harry-installer.local install-harry receive-key
    ```
 
-5. Clone the repository and stay in the `git` shell for the remaining steps:
-
-   ```bash
-   nix-shell -p git
-   git clone https://github.com/maximilianpw/nix-config.git ~/nix-config
-   cd ~/nix-config
-   ```
-
-6. Fill in the drive serial. Use the `nvme-Samsung_SSD_990_EVO_Plus_2TB_…`
-   entry without `_1` or `-part`:
-
-   ```bash
-   ls -l /dev/disk/by-id/nvme-Samsung*
-   sed -i 's/REPLACE-WITH-SERIAL/<serial>/' machines/hardware/harry-disko.nix
-   ```
-
-7. Partition, encrypt and mount: run the Disko block from
-   [Scenario 1, step 1](#1-install-nixos) with
-   `layout=./machines/hardware/harry-disko.nix`, **without** its final
-   `sudo nixos-install`. It erases the drive, asks twice for the new LUKS
-   passphrase, and mounts everything under `/mnt`.
-8. Replace the placeholder hardware file. Filesystems come from Disko, so
-   they are left out:
-
-   ```bash
-   sudo nixos-generate-config --no-filesystems --root /mnt \
-     --show-hardware-config > machines/hardware/harry.nix
-   ```
-
-9. Fetch the age key (1Password offers to add the account on first
-   sign-in) and place it before installing. Without it the user is created
-   with no password:
-
-   ```bash
-   NIXPKGS_ALLOW_UNFREE=1 nix-shell -p _1password-cli --run \
-     'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
-     > /tmp/key.txt
-   sudo install -d -m 0700 /mnt/var/lib/sops-nix
-   sudo install -m 0600 -o root -g root /tmp/key.txt /mnt/var/lib/sops-nix/key.txt
-   ```
-
-10. Install. Most of the system comes from the binary caches:
-
-    ```bash
-    sudo nixos-install --flake .#harry --no-root-passwd
-    ```
-
-11. Carry the edited checkout and the user age key into the
-    new system, then reboot:
-
-    ```bash
-    sudo cp -a ~/nix-config /mnt/home/maxpw/nix-config
-    sudo install -D -m 0600 /tmp/key.txt /mnt/home/maxpw/.config/sops/age/keys.txt
-    sudo nixos-enter --root /mnt -c \
-      'chown -R maxpw:users /home/maxpw/nix-config /home/maxpw/.config'
-    rm /tmp/key.txt
-    reboot
-    ```
+   Accept the host key only if its fingerprint matches the one on the
+   laptop's screen; otherwise the key could go to another machine on the
+   network. The installer accepts only the identity whose recipient is
+   `&admin_max` in `.sops.yaml`.
+4. Type `harry` to erase the drive, set the LUKS passphrase twice, and wait
+   for the install. When it says done, run `reboot` and remove the stick.
 
 ### After the first boot
 
 1. Type the LUKS passphrase, then log in as `maxpw` at tuigreet; Hyprland
    starts.
-2. Format and commit the two machine-local edits:
+2. Commit the two machine-local edits (`git status` also shows anything the
+   stick was built from that was not pushed):
 
    ```bash
    cd ~/nix-config
-   nix fmt machines/hardware/harry.nix
    git add machines/hardware/harry.nix machines/hardware/harry-disko.nix
    git commit -m "feat(harry): record disk serial and generated hardware config"
    ```
