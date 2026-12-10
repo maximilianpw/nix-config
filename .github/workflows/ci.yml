@@ -145,7 +145,7 @@ jobs:
       - uses: ./.github/actions/nix-setup
       - name: Stub private flake inputs
         run: scripts/ci/use-private-input-stubs.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: maximilianpw
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -164,7 +164,7 @@ jobs:
       - uses: ./.github/actions/nix-setup
       - name: Stub private flake inputs
         run: scripts/ci/use-private-input-stubs.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: maximilianpw
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
@@ -195,7 +195,7 @@ jobs:
       - uses: ./.github/actions/nix-setup
       - name: Stub private flake inputs
         run: scripts/ci/use-private-input-stubs.sh
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+      - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: maximilianpw
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
