@@ -13,7 +13,6 @@ hl.on("hyprland.start", function()
 		"1password --silent",
 		"gammastep",
 		"hypridle",
-		"swaync",
 		"blueman-applet",
 		"nm-applet --indicator",
 	})
