@@ -16,6 +16,10 @@
     kernelPackages = pkgs.linuxPackages_latest;
     # systemd initrd: a single LUKS prompt and room for TPM2/FIDO2 unlock later.
     initrd.systemd.enable = true;
+    # systemd lifts the device timeout for the LUKS mapping but not for the LVM
+    # volumes on it, so a passphrase typed after 90 s failed /dev/pool/root and
+    # dropped into the emergency shell (and would skip hibernation resume).
+    initrd.systemd.settings.Manager.DefaultDeviceTimeoutSec = "infinity";
     loader = {
       systemd-boot.enable = true;
       efi.canTouchEfiVariables = true;
