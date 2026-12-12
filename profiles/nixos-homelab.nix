@@ -24,6 +24,7 @@
     {
       custom = {
         cliproxyapi.endpoint = "local";
+        herdr.rexWatch.enable = true;
         morningReport.enable = hostRecord.longRunningAgents;
         opencode.server = {
           enable = true;

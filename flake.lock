@@ -492,6 +492,29 @@
         "type": "github"
       }
     },
+    "herdr-rex": {
+      "inputs": {
+        "herdr": [
+          "herdr"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797109085,
+        "narHash": "sha256-Whrj30L6/wofO7cc0/v5ooao26x/EmrBBJXX15eAZro=",
+        "owner": "maximilianpw",
+        "repo": "herdr-rex",
+        "rev": "05899b5c0f854070e9102ab9f001d2d2aa205024",
+        "type": "github"
+      },
+      "original": {
+        "owner": "maximilianpw",
+        "repo": "herdr-rex",
+        "type": "github"
+      }
+    },
     "hex": {
       "inputs": {
         "home-manager": [
@@ -1344,6 +1367,7 @@
         "food-tracker-src": "food-tracker-src",
         "git-hooks": "git-hooks",
         "herdr": "herdr",
+        "herdr-rex": "herdr-rex",
         "hex": "hex",
         "hjem": "hjem",
         "home-manager": "home-manager",

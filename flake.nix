@@ -77,6 +77,14 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Own Herdr client for Rex servers; reaches Kim's and joyce's Rex from
+    # hosts without the Rex app.
+    herdr-rex = {
+      url = "github:maximilianpw/herdr-rex";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.herdr.follows = "herdr";
+    };
+
     # Own Trade Republic tracker; consume its package and NixOS module.
     portfolio-tracker = {
       url = "github:maximilianpw/portfolio-tracker/v0.2.1";
