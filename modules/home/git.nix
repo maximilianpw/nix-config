@@ -1,8 +1,14 @@
 {
   pkgs,
   isDarwin,
+  isLinuxDesktop,
+  osConfig,
+  lib,
   ...
-}: {
+}: let
+  # Hosts without the 1Password desktop agent (Kim, WSL) keep GPG signing.
+  useOnePassword = isDarwin || isLinuxDesktop;
+in {
   home.packages = [pkgs.hunkdiff];
   programs = {
     gh.enable = true;
@@ -15,16 +21,28 @@
     git = {
       enable = true;
       lfs.enable = true;
-      signing = {
-        key = "992CF94F12CF7405147D81FD4AB37B87F45FAC60";
-        signByDefault = true;
-      };
+      signing =
+        {signByDefault = true;}
+        // (
+          if useOnePassword
+          then {
+            format = "ssh";
+            key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOmu6frsv/nqaFGf7ynOwBX743wuhiNhf1pXxHeSIk0o";
+            signer =
+              if isDarwin
+              then "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+              else "${osConfig.programs._1password-gui.package}/bin/op-ssh-sign";
+          }
+          else {
+            format = "openpgp";
+            key = "992CF94F12CF7405147D81FD4AB37B87F45FAC60";
+          }
+        );
       settings = {
         user = {
           name = "Maximilian PINDER-WHITE";
           email = "mpinderwhite@proton.me";
         };
-        gpg.format = "openpgp";
         alias = {
           cleanup = "!git branch --merged | grep -E -v '\\*|master|develop' | xargs -n 1 -r git branch -d";
           prettylog = "log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(r) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative";
@@ -64,7 +82,11 @@
           colorMovedWS = "allow-indentation-change";
         };
         rerere.enabled = true;
-        tag.gpgSign = true;
+        # Bootstrap clones over HTTPS; push over SSH, which these hosts
+        # authenticate through the 1Password agent (modules/ssh/home.nix).
+        url = lib.mkIf useOnePassword {
+          "git@github.com:".pushInsteadOf = "https://github.com/";
+        };
       };
       ignores = [
         "**/.claude/settings.local.json"
