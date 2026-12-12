@@ -470,6 +470,29 @@
         "type": "github"
       }
     },
+    "hex": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs-unstable"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797065060,
+        "narHash": "sha256-P6Ha7e7WI97HkEVG/FnkEUzF7Lcddh/K9JXoBYzpTvA=",
+        "owner": "anomalyco",
+        "repo": "hex",
+        "rev": "816a689b37531f85cf7c0958c5b8d5b67a69f763",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "repo": "hex",
+        "type": "github"
+      }
+    },
     "hjem": {
       "inputs": {
         "nixpkgs": [
@@ -1298,6 +1321,7 @@
         "fleet": "fleet",
         "food-tracker-src": "food-tracker-src",
         "git-hooks": "git-hooks",
+        "hex": "hex",
         "hjem": "hjem",
         "home-manager": "home-manager",
         "homelab-mcp": "homelab-mcp",

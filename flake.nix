@@ -60,6 +60,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Anomaly's Hex dictation, built from source; replaces its self-updating
+    # curl installer. Upstream tracks nixos-unstable. Home Manager is only used
+    # by its checks.
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     # Own Trade Republic tracker; consume its package and NixOS module.
     portfolio-tracker = {
       url = "github:maximilianpw/portfolio-tracker/v0.2.1";
