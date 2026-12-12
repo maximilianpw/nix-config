@@ -81,5 +81,8 @@
       "display": "chore",
       "blocking": true
     }
-  ]
+  ],
+  "displayOptions": {
+    "inputMethod": "drag"
+  }
 }
