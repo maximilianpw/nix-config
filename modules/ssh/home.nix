@@ -8,9 +8,11 @@
   ...
 }: let
   githubAuthenticationKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSE4irNaEh8R1RxL0/839aKlA9KgdKIZl/uKgGCvMzs GitHub Authentication Key";
-  # Darwin authenticates through the 1Password agent; headless NixOS through
-  # the sops key modules/ssh/nixos.nix declares. WSL and the desktop use neither.
-  useSopsGithubSshKey = !isDarwin && !isLinuxDesktop && !isWSL;
+  # Darwin and the Linux desktop authenticate through the 1Password agent;
+  # headless NixOS through the sops key modules/ssh/nixos.nix declares. WSL
+  # uses neither.
+  useOnePasswordGithubSshKey = isDarwin || isLinuxDesktop;
+  useSopsGithubSshKey = !useOnePasswordGithubSshKey && !isWSL;
 in {
   home = {
     activation.ensureOnePasswordAgentSymlink = lib.mkIf isDarwin (lib.hm.dag.entryBefore ["checkLinkTargets"] ''
@@ -21,10 +23,14 @@ in {
       ln -sfn "$agent_target" "$agent_dir/agent.sock"
     '');
 
-    file = lib.mkIf isDarwin {
-      ".ssh/github-authentication_ed25519.pub".text = githubAuthenticationKey + "\n";
-      ".ssh/fleet_1password_ed25519.pub".text = hostRecord.client.key + "\n";
-    };
+    file = lib.mkMerge [
+      (lib.mkIf useOnePasswordGithubSshKey {
+        ".ssh/github-authentication_ed25519.pub".text = githubAuthenticationKey + "\n";
+      })
+      (lib.mkIf isDarwin {
+        ".ssh/fleet_1password_ed25519.pub".text = hostRecord.client.key + "\n";
+      })
+    ];
 
     sessionVariables = lib.mkIf isDarwin {
       # See: https://github.com/NixOS/nixpkgs/issues/390751
@@ -39,7 +45,8 @@ in {
     enableDefaultConfig = false;
     includes = lib.optionals isDarwin ["~/.orbstack/ssh/config"];
     settings = lib.mkMerge [
-      (lib.mkIf isDarwin {
+      (lib.mkIf useOnePasswordGithubSshKey {
+        # Linux 1Password serves this path natively; Darwin links it above.
         "github.com" = {
           HostName = "github.com";
           User = "git";
