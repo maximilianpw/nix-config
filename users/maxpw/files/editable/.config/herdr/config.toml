@@ -1,0 +1,77 @@
+onboarding = false
+
+[theme]
+name = "catppuccin"
+
+[ui]
+status_indicators = "symbols"
+
+[ui.toast]
+delivery = "system"
+
+# The Rex bindings, with ctrl+alt standing in for cmd: it is the one chord
+# family Ghostty, Hyprland and macOS all leave free. Herdr cannot hand a key
+# back to the pane, so pane focus moves off ctrl+hjkl; Neovim still crosses
+# into Herdr panes at its edges (vim-tmux-navigator.lua).
+[keys]
+focus_pane_left = ["prefix+h", "ctrl+alt+h"]
+focus_pane_down = ["prefix+j", "ctrl+alt+j"]
+focus_pane_up = ["prefix+k", "ctrl+alt+k"]
+focus_pane_right = ["prefix+l", "ctrl+alt+l"]
+last_pane = "ctrl+space"
+resize_mode = ["prefix+r", "ctrl+alt+r"]
+open_worktree = "ctrl+alt+w"
+
+[[keys.command]]
+key = "ctrl+alt+g"
+type = "popup"
+command = "lazygit"
+description = "lazygit"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "ctrl+alt+d"
+type = "popup"
+command = "lazydocker"
+description = "lazydocker"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "prefix+shift+b"
+type = "popup"
+command = "ssh -t kim btop"
+description = "kim btop"
+width = "90%"
+height = "90%"
+
+[[keys.command]]
+key = "ctrl+alt+o"
+type = "popup"
+command = "herdr-project-open"
+description = "open project"
+width = "70%"
+height = "70%"
+
+[[keys.command]]
+key = "ctrl+alt+e"
+type = "popup"
+command = "herdr-run-split"
+description = "run command in split"
+width = "60%"
+height = 8
+
+[[keys.command]]
+key = "ctrl+alt+u"
+type = "popup"
+command = "herdr-agents-fanout"
+description = "fan out agents into new workspaces"
+width = "60%"
+height = 12
+
+[[keys.command]]
+key = "ctrl+alt+b"
+type = "shell"
+command = "herdr pane move \"$HERDR_ACTIVE_PANE_ID\" --new-tab --focus"
+description = "move pane to new tab"

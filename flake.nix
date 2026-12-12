@@ -69,6 +69,14 @@
       inputs.home-manager.follows = "home-manager";
     };
 
+    # Herdr, the agent-aware terminal multiplexer, built from a release tag.
+    # Upstream tracks nixos-unstable and pins its Rust toolchain through
+    # rust-overlay.
+    herdr = {
+      url = "github:ogulcancelik/herdr/v0.9.5";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Own Trade Republic tracker; consume its package and NixOS module.
     portfolio-tracker = {
       url = "github:maximilianpw/portfolio-tracker/v0.2.1";

@@ -31,6 +31,7 @@ in {
         // {
           # Ships with the CLI so the skill matches the installed version.
           terminal-browser = "${pkgs.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
+          herdr = "${inputs.herdr}/skills/herdr";
         };
       inherit mcpServers;
     };

@@ -18,6 +18,7 @@ FLAKE_INPUTS = {
     "fleet": ("maximilianpw/fleet", "release"),
     "loggle": ("maximilianpw/loggle", "release"),
     "linrex": ("maximilianpw/linrex", "release"),
+    "herdr": ("ogulcancelik/herdr", "release"),
     "homelab-mcp": ("maximilianpw/homelab-mcp", "release"),
     "portfolio-tracker": ("maximilianpw/portfolio-tracker", "release"),
 }
