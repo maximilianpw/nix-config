@@ -37,7 +37,12 @@ in {
             content = {
               type = "luks";
               name = "cryptroot";
-              settings.allowDiscards = true;
+              settings = {
+                allowDiscards = true;
+                # Bypass dm-crypt's async workqueues on NVMe so AES-NI encrypts
+                # inline instead of adding per-I/O workqueue latency.
+                bypassWorkqueues = true;
+              };
               content = {
                 type = "lvm_pv";
                 vg = "pool";

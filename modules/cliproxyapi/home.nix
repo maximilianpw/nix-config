@@ -4,6 +4,7 @@
   inputs,
   isDarwin,
   lib,
+  osConfig,
   pkgs,
   ...
 }: let
@@ -241,14 +242,34 @@
   # Staging the wrapper instead gives a server the app starts the same proxy
   # key and Claude path as one the terminal starts, so both share it. The
   # app replaces a running server of another version, hence the assertion.
+  # Only hosts that install the app get the wrapper, which pulls it into the
+  # closure.
   opencodeDesktop = pkgs.opencode2-desktop;
-  opencodeDesktopCli = assert lib.assertMsg (opencodeDesktop.version == pkgs.opencode2.version)
-  "opencode2-desktop ${opencodeDesktop.version} and opencode2 ${pkgs.opencode2.version} would replace each other's background server"; {
-    "Library/Application Support/ai.opencode.desktop/cli/${opencodeDesktop.version}-arm64/opencode-cli" =
-      mkWrapper (wrappers.opencode
-        // {program = "${opencodeDesktop}/Applications/OpenCode 2.app/Contents/Resources/opencode-cli";})
-      // {force = true;};
-  };
+  opencodeDesktopInstalled = lib.elem opencodeDesktop (config.home.packages ++ osConfig.environment.systemPackages);
+  opencodeDesktopCli = let
+    # The app names the staging directory after Electron's process.arch.
+    electronArch = {
+      x86_64 = "x64";
+      aarch64 = "arm64";
+    };
+    arch = electronArch.${pkgs.stdenv.hostPlatform.parsed.cpu.name};
+    staged =
+      if isDarwin
+      then {
+        dataDirectory = "Library/Application Support/ai.opencode.desktop";
+        program = "${opencodeDesktop}/Applications/OpenCode 2.app/Contents/Resources/opencode-cli";
+      }
+      else {
+        dataDirectory = ".config/ai.opencode.desktop";
+        program = "${opencodeDesktop}/libexec/opencode2-desktop/resources/opencode-cli";
+      };
+  in
+    assert lib.assertMsg (opencodeDesktop.version == pkgs.opencode2.version)
+    "opencode2-desktop ${opencodeDesktop.version} and opencode2 ${pkgs.opencode2.version} would replace each other's background server"; {
+      "${staged.dataDirectory}/cli/${opencodeDesktop.version}-${arch}/opencode-cli" =
+        mkWrapper (wrappers.opencode // {inherit (staged) program;})
+        // {force = true;};
+    };
 in {
   options.custom.cliproxyapi.endpoint = lib.mkOption {
     type = lib.types.enum ["local" "public"];
@@ -284,6 +305,6 @@ in {
         ".grok-cliproxyapi/config.toml".text = grokProxyConfig;
       }
       // lib.mapAttrs' (name: wrapper: lib.nameValuePair ".local/bin/${name}" (mkWrapper wrapper)) wrappers
-      // lib.optionalAttrs (pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64) opencodeDesktopCli;
+      // lib.optionalAttrs opencodeDesktopInstalled opencodeDesktopCli;
   };
 }

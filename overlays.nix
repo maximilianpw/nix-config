@@ -162,6 +162,7 @@ inputs: [
       ;
     openmono = final.callPackage ./packages/openmono.nix {};
     openmono-nerd = final.callPackage ./packages/openmono-nerd.nix {};
+    crypt-mail = final.callPackage ./packages/crypt-mail.nix {};
     helium = final.callPackage ./packages/helium.nix {};
     tunarr = final.callPackage ./packages/tunarr.nix {};
     # Keep Jellyfin's server, web client, and patched FFmpeg together on the

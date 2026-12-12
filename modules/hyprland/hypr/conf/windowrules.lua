@@ -28,27 +28,41 @@ hypr.window_rules({
 
 -- Float common dialogs/utilities
 hypr.window_rules({
-	{ match = { class = "^(pavucontrol)$" }, float = true },
-	{ match = { class = "^(Protonvpn|protonvpn)$" }, float = true },
-	{ match = { class = "^(nm-connection-editor)$" }, float = true },
-	{ match = { class = "^(Blueman-manager)$" }, float = true },
-	{ match = { class = "^(org\\.gnome\\.Calculator|gnome-calculator)$" }, float = true },
-	{ match = { title = "^(File Operation Progress)$" }, float = true },
-	{ match = { title = "^(Open File|Save File|Authentication Required)$" }, float = true },
-	{ match = { class = "^(qt5ct|lxqt-policykit|polkit-gnome-authentication-agent-1)$" }, float = true },
+	{ match = { class = "^(org\\.pulseaudio\\.pavucontrol|pavucontrol)$" }, float = true, center = true },
+	{ match = { class = "^(nm-connection-editor)$" }, float = true, center = true },
+	{ match = { class = "^(\\.?blueman-manager(-wrapped)?|Blueman-manager)$" }, float = true, center = true },
+	{ match = { title = "^(File Operation Progress)$" }, float = true, center = true },
+	{ match = { title = "^(Open File|Save File|Authentication Required)$" }, float = true, center = true },
+	{ match = { class = "^polkit-gnome-authentication-agent-1$" }, float = true, center = true },
 })
 
 -- Size rules
 hypr.window_rules({
-	{ match = { class = "^(Postman)$" }, size = "1200 800" },
-	{ match = { class = "^(org\\.gnome\\.Nautilus)$" }, size = "800 600" },
+	-- tui-popup windows (bluetui, wifitui, wiremix)
+	{ match = { class = "^(com\\.maxpw\\.tui\\..+)$" }, float = true, center = true, size = "1000 640" },
 })
 
--- Prevent idle/DPMS while watching video, gaming, or presenting fullscreen
+-- Picture-in-picture: small, pinned to every workspace, top-right corner
 hypr.window_rules({
-	{ match = { fullscreen = true }, idle_inhibit = "fullscreen" },
-	{ match = { class = "^(mpv|vlc)$" }, idle_inhibit = "focus" },
-	{ match = { content = "video" }, idle_inhibit = "focus" },
+	{
+		match = { title = "^(Picture.?in.?[Pp]icture)$" },
+		float = true,
+		pin = true,
+		size = "600 338",
+		keep_aspect_ratio = true,
+		border_size = 0,
+		move = "(monitor_w-window_w-40) (monitor_h*0.04)",
+	},
+})
+
+-- Chromium's "is sharing your screen" bar would otherwise tile as a window
+hypr.window_rules({
+	{ match = { title = "^(.* is sharing (your screen|a window)\\.)$" }, workspace = "special:sharing silent" },
+})
+
+-- Players inhibit idle during playback. A paused player or fullscreen editor
+-- should still lock; use the timed stay-awake toggle for presentations.
+hypr.window_rules({
 	{ match = { content = "game" }, idle_inhibit = "fullscreen" },
 })
 
@@ -60,10 +74,8 @@ hypr.window_rules({
 			title = "^(.*Properties.*)$",
 		},
 		float = true,
+		center = true,
 	},
-
-	-- Center floated windows
-	{ match = { float = true }, center = true },
 })
 
 -- Layer rules
@@ -78,7 +90,7 @@ hypr.layer_rules({
 -- Workspace assignments
 hypr.window_rules({
 	{ match = { class = "^(com\\.mitchellh\\.ghostty)$" }, workspace = "1" },
-	{ match = { class = "^(firefox)$" }, workspace = "2" },
+	{ match = { class = "^(helium|helium-browser|net\\.imput\\.helium)$" }, workspace = "2" },
 })
 
 hypr.workspace_rules({

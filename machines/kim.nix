@@ -53,16 +53,6 @@
       RuntimeWatchdogSec = "30s";
       RebootWatchdogSec = "10m";
     };
-
-    # Scheduler weights, not caps: builds still take the whole machine when it
-    # is idle, but interactive sessions and homelab services (default weight
-    # 100) win ties once every core is busy. One ordinary compile saturates all
-    # 24 cores while leaving memory and loopback services untouched, so quotas,
-    # memory limits, or a lower max-jobs would only slow uncontended builds.
-    services.nix-daemon.serviceConfig = {
-      CPUWeight = 50;
-      IOWeight = 50;
-    };
   };
 
   hardware.bluetooth.enable = lib.mkDefault false;

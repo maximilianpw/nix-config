@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+unit=screen-record.service
+refresh() {
+  systemctl --user kill --kill-whom=main --signal=RTMIN+12 waybar.service 2>/dev/null || true
+}
+
+case "${1:-toggle}" in
+  status)
+    if systemctl --user --quiet is-active "$unit"; then
+      echo '{"text":"● REC","tooltip":"Stop recording"}'
+    else
+      echo '{"text":""}'
+    fi
+    exit 0 ;;
+  capture)
+    # Inside the transient unit: Waybar can now query the active state.
+    shift
+    refresh
+    exec wf-recorder "$@" ;;
+  toggle|mic) ;;
+  *) echo 'usage: screen-record [toggle|mic|status]' >&2; exit 2 ;;
+esac
+
+if systemctl --user --quiet is-active "$unit"; then
+  systemctl --user stop "$unit"
+  exit 0
+fi
+
+region="$(slurp)" || exit 0
+[[ -n $region ]] || exit 0
+umask 077
+mkdir -p "$HOME/Videos"
+file="$HOME/Videos/recording-$(date +%F_%H-%M-%S-%N).mp4"
+args=(-g "$region" -f "$file")
+if [[ ${1:-} == mic ]]; then args+=(--audio); fi
+
+# A single session-bound unit owns the encoder. SIGINT lets it finish the MP4
+# before --wait returns, even if stop comes from the bar instead of a keybind.
+trap refresh EXIT
+if systemd-run --user --quiet --collect --wait --unit="$unit" --service-type=exec \
+  --property=PartOf=graphical-session.target --property=KillSignal=SIGINT --property=UMask=0077 \
+  "$(command -v screen-record)" capture "${args[@]}" && [[ -s $file ]]; then
+  notify-send --app-name=Recording 'Recording saved' "$file"
+else
+  notify-send --app-name=Recording --urgency=critical 'Recording failed' 'Check the screen-record.service journal.'
+  exit 1
+fi

@@ -11,33 +11,33 @@ function M.combo(prefix, key)
 	return prefix .. " + " .. key
 end
 
-function M.bind(keys, action, opts)
-	if opts then
-		hl.bind(keys, action, opts)
-	else
-		hl.bind(keys, action)
+function M.bind(keys, action, description, opts)
+	local merged = { description = description }
+	for key, value in pairs(opts or {}) do
+		merged[key] = value
 	end
+	hl.bind(keys, action, merged)
 end
 
-function M.bind_combo(prefix, key, action, opts)
-	M.bind(M.combo(prefix, key), action, opts)
+function M.bind_combo(prefix, key, action, description, opts)
+	M.bind(M.combo(prefix, key), action, description, opts)
 end
 
 function M.combo_binds(prefix, bindings)
 	for _, binding in ipairs(bindings) do
-		M.bind_combo(prefix, binding[1], binding[2], binding[3])
+		M.bind_combo(prefix, binding[1], binding[2], binding[3], binding[4])
 	end
 end
 
 function M.binds(bindings)
 	for _, binding in ipairs(bindings) do
-		M.bind(binding[1], binding[2], binding[3])
+		M.bind(binding[1], binding[2], binding[3], binding[4])
 	end
 end
 
 function M.exec_combo_binds(prefix, bindings)
 	for _, binding in ipairs(bindings) do
-		M.bind_combo(prefix, binding[1], hl.dsp.exec_cmd(binding[2]), binding[3])
+		M.bind_combo(prefix, binding[1], hl.dsp.exec_cmd(binding[2]), binding[3], binding[4])
 	end
 end
 

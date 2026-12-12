@@ -8,89 +8,157 @@
 }: let
   hyprConfigPath = "${config.home.homeDirectory}/nix-config/modules/hyprland/hypr";
   uwsmEnv = ''
-    export GDK_SCALE=1.6
-    export GDK_DPI_SCALE=1
-    export GDK_BACKEND=wayland,x11
+    export GDK_BACKEND='wayland,x11,*'
     export QT_QPA_PLATFORM='wayland;xcb'
     export MOZ_ENABLE_WAYLAND=1
     export XCURSOR_THEME=Vanilla-DMZ
-    export XCURSOR_SIZE=128
+    export XCURSOR_SIZE=24
   '';
+
+  nightlightTemperature = 3700;
+  palette = builtins.readFile ./waybar/themes/mechabar.css;
+
+  script = name: runtimeInputs:
+    pkgs.writeShellApplication {
+      inherit name runtimeInputs;
+      text = ''exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"'';
+    };
 
   hostLua =
     if hostRecord.lockScreen
     then ''
-      hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("hyprlock"))
+      hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
     ''
     else "";
 
-  hypridleConfig =
-    if hostRecord.lockScreen
-    then ''
-      # Lock before any suspend (lid close included), not only on idle.
-      general {
-        lock_cmd = pidof hyprlock || hyprlock
-        before_sleep_cmd = loginctl lock-session
-        after_sleep_cmd = hyprctl dispatch dpms on
-      }
-
-      listener {
-        timeout = 600
-        on-timeout = loginctl lock-session
-      }
-
-      listener {
-        timeout = 900
-        on-timeout = hyprctl dispatch dpms off
-        on-resume = hyprctl dispatch dpms on
-      }
-
-      listener {
-        timeout = 3600
-        on-timeout = systemctl hibernate
-      }
-    ''
-    else ''
-      listener {
-        timeout = 900
-        on-timeout = hyprctl dispatch dpms off
-        on-resume = hyprctl dispatch dpms on
-      }
-    '';
+  dpms = action: "hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = \"${action}\" }))'";
+  screenOff = {
+    timeout = 900;
+    on-timeout = dpms "off";
+    on-resume = dpms "on";
+  };
 in {
   home.packages =
     [
-      pkgs.waybar
       pkgs.grim
       pkgs.slurp
-      pkgs.hyprpaper
-      pkgs.hypridle
-      pkgs.swaynotificationcenter
-      pkgs.gammastep
       pkgs.wlogout
+      pkgs.hyprshutdown
+      # nm-connection-editor, opened from the Waybar network module.
       pkgs.networkmanagerapplet
 
       # Focus existing window or launch app (used by hyper key bindings)
       (pkgs.writeShellScriptBin "focus-or-launch" ''
-        export FOCUS_OR_LAUNCH_AWK=${lib.escapeShellArg "${pkgs.gawk}/bin/awk"}
+        export FOCUS_OR_LAUNCH_JQ=${lib.escapeShellArg "${pkgs.jq}/bin/jq"}
         ${builtins.readFile ./focus-or-launch.sh}
       '')
+
+      (script "screenshot" [
+        pkgs.grim
+        pkgs.slurp
+        pkgs.hyprpicker
+        pkgs.satty
+        pkgs.jq
+        pkgs.wl-clipboard
+        pkgs.libnotify
+      ])
+      (script "keybinds-menu" [pkgs.jq])
+      (script "screen-record" [pkgs.wf-recorder pkgs.slurp pkgs.libnotify pkgs.systemd])
+
+      # Open a TUI in its own Ghostty window, or focus the one already open.
+      # windowrules.lua floats the com.maxpw.tui.* classes.
+      (pkgs.writeShellApplication {
+        name = "tui-popup";
+        text = ''
+          app="''${1:?usage: tui-popup <command>}"
+          class="com.maxpw.tui.$app"
+          exec focus-or-launch "$class" ghostty --class="$class" -e "$app"
+        '';
+      })
+      (pkgs.writeShellApplication {
+        name = "desktop-toggle";
+        runtimeInputs = [pkgs.libnotify pkgs.systemd];
+        text = ''
+          export NIGHTLIGHT_TEMPERATURE=${toString nightlightTemperature}
+          exec ${lib.getExe pkgs.bash} ${./desktop-toggle.sh} "$@"
+        '';
+      })
     ]
     ++ lib.optionals hostRecord.lockScreen [
       pkgs.hyprlock
     ];
 
+  programs.waybar = {
+    enable = true;
+    # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
+    # workspace buttons still send the legacy dispatch protocol.
+    package = pkgs.unstable.waybar;
+    systemd.enable = true;
+  };
+  systemd.user.services.waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
+
+  services = {
+    hyprpaper.enable = true;
+
+    swaync = {
+      enable = true;
+      settings = builtins.fromJSON (builtins.readFile ./swaync/config.json);
+      style = palette + builtins.readFile ./swaync/style.css;
+    };
+
+    swayosd.enable = true;
+
+    # Fixed times rather than gammastep's solar elevation; SUPER + CTRL + N
+    # overrides until the next profile change.
+    hyprsunset = {
+      enable = true;
+      settings.profile = [
+        {
+          time = "7:00";
+          identity = true;
+        }
+        {
+          time = "20:00";
+          temperature = nightlightTemperature;
+        }
+      ];
+    };
+
+    hypridle = {
+      enable = true;
+      settings =
+        if hostRecord.lockScreen
+        then {
+          # Lock before any suspend (lid close included), not only on idle.
+          general = {
+            lock_cmd = "pidof hyprlock || hyprlock";
+            before_sleep_cmd = "loginctl lock-session";
+            after_sleep_cmd = dpms "on";
+            inhibit_sleep = 3;
+          };
+          listener = [
+            {
+              timeout = 600;
+              on-timeout = "loginctl lock-session";
+            }
+            screenOff
+            {
+              timeout = 3600;
+              on-timeout = "systemctl hibernate";
+            }
+          ];
+        }
+        else {listener = [screenOff];};
+    };
+  };
+
   xdg.configFile =
     {
-      "gammastep/config.ini".text = builtins.readFile ./gammastep.ini;
-      "kitty/kitty.conf".source = ./kitty.conf;
       "uwsm/env".text = uwsmEnv;
       "waybar".source = ./waybar;
       "waybar".recursive = true;
-      "swaync".source = ./swaync;
-      "swaync".recursive = true;
       "wlogout/layout".source = ./wlogout/layout;
-      "wlogout/colors.css".source = ./wlogout/colors.css;
+      "wlogout/colors.css".text = palette + builtins.readFile ./wlogout/colors.css;
       "wlogout/style.css".text =
         builtins.replaceStrings
         ["@WLOGOUT_ICONS@"]
@@ -101,10 +169,8 @@ in {
       dir = ./hypr;
       outOfStoreDir = hyprConfigPath;
       prefix = "hypr";
-      exclude = ["hyprland.conf"];
     })
     // {
       "hypr/host.lua".text = hostLua;
-      "hypr/hypridle.conf".text = hypridleConfig;
     };
 }

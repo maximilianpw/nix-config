@@ -13,7 +13,6 @@ _: {
     ../modules/himalaya/home.nix
     ../modules/home/fonts.nix
     ../modules/home/hex.nix
-    ../modules/home/stylix.nix
     ../modules/home/vicinae.nix
     ../modules/hyprland/home.nix
     ../modules/linux-desktop/home.nix

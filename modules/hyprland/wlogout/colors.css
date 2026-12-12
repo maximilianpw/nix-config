@@ -1,8 +1,7 @@
-/*
-* Css Colors
-*/
-@define-color blur_background rgba(26, 17, 15, 0.9);
-
-@define-color button_hover_text_color #55200c;
-@define-color button_hover_background_color #ffb59d;
-@define-color button_hover_shadow #000000;
+@define-color blur_background alpha(@crust, 0.85);
+@define-color foreground @text;
+@define-color button_background alpha(@surface0, 0.85);
+@define-color button_border @surface2;
+@define-color button_hover_text_color @base;
+@define-color button_hover_background_color @accent;
+@define-color button_hover_shadow alpha(@crust, 0.7);

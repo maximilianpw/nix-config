@@ -1,32 +1,12 @@
-/* Kanagawa color palette - matching Waybar theme */
-@define-color cc-bg #1f1f28;
-@define-color noti-border-color #565575;
-@define-color noti-bg #2a2a37;
-@define-color noti-bg-darker #363646;
-@define-color noti-bg-hover #43436f;
-@define-color noti-bg-focus #2a2a37;
-@define-color noti-close-bg #e82424;
-@define-color noti-close-bg-hover #e46876;
-@define-color text-color #dcd7ba;
-@define-color text-color-disabled #727169;
-@define-color bg-selected #957fb8;
-@define-color border-accent #76946a;
-@define-color red-base #e82424;
-@define-color red-hover #e46876;
-@define-color green-base #76946a;
-@define-color blue-base #7aa89f;
-@define-color yellow-base #dca561;
-@define-color mauve-base #957fb8;
-
 * {
-  font-family: "JetBrainsMono NFM SemiBold", monospace;
+  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
   border-radius: 0;
 }
 
 .control-center .notification-row:focus,
 .control-center .notification-row:hover {
   opacity: 1;
-  background: @noti-bg-darker;
+  background: @surface0;
 }
 
 .notification-row {
@@ -46,11 +26,9 @@
 .widget-dnd,
 .widget-dnd>switch,
 .widget-dnd>switch slider,
-.widget-label>label,
 .widget-buttons-grid,
 .widget-buttons-grid>flowbox>flowboxchild>button,
 .widget-volume,
-.widget-backlight,
 .widget-mpris,
 .widget-mpris>box>button,
 .widget-mpris-player,
@@ -59,16 +37,16 @@
 }
 
 .notification {
-  background: @cc-bg;
-  border: 2px solid @border-accent;
+  background: @base;
+  border: 2px solid @accent;
   margin: 6px 4px;
   border-radius: 12px;
   padding: 4px;
 }
 
 .close-button {
-  background: @red-base;
-  color: @cc-bg;
+  background: @critical;
+  color: @base;
   text-shadow: none;
   padding: 0;
   margin-top: 5px;
@@ -84,52 +62,52 @@
 }
 
 .close-button:hover {
-  background: @red-hover;
+  background: @rosewater;
   box-shadow: none;
   transition: all 0.15s ease-in-out;
 }
 
 .notification-action {
-  border: 2px solid @border-green;
+  border: 2px solid @accent;
   border-top: none;
 }
 
 .notification-default-action:hover,
 .notification-action:hover {
-  color: @blue-base;
-  background: @cc-bg;
+  color: @sky;
+  background: @base;
 }
 
 .inline-reply-entry {
-  background: @noti-bg-darker;
-  color: @text-color;
-  caret-color: @text-color;
-  border: 1px solid @noti-border-color;
+  background: @surface0;
+  color: @text;
+  caret-color: @text;
+  border: 1px solid @overlay0;
 }
 
 .inline-reply-button {
   margin-top: 4px;
   margin-left: 4px;
-  background: @noti-bg;
-  border: 1px solid @noti-border-color;
-  color: @text-color;
+  background: @surface1;
+  border: 1px solid @overlay0;
+  color: @text;
 }
 
 .inline-reply-button:disabled {
   background: transparent;
-  color: @text-color-disabled;
+  color: @overlay1;
   border: 1px solid transparent;
 }
 
 .inline-reply-button:hover {
-  background: @noti-bg-hover;
+  background: @surface2;
 }
 
 .summary {
   font-size: 16px;
   font-weight: 700;
   background: transparent;
-  color: @green-base;
+  color: @green;
   text-shadow: none;
 }
 
@@ -137,7 +115,7 @@
   font-size: 16px;
   font-weight: 700;
   background: transparent;
-  color: @text-color;
+  color: @text;
   text-shadow: none;
   margin-right: 18px;
 }
@@ -146,20 +124,20 @@
   font-size: 15px;
   font-weight: 400;
   background: transparent;
-  color: @text-color;
+  color: @text;
   text-shadow: none;
 }
 
 .control-center {
-  background: @cc-bg;
-  border: 2px solid @border-accent;
+  background: @base;
+  border: 2px solid @accent;
   border-radius: 14px;
   margin: 8px;
 }
 
 .widget-title {
-  color: @blue-base;
-  background: @noti-bg-darker;
+  color: @sky;
+  background: @surface0;
   padding: 5px 10px;
   margin: 10px;
   font-size: 1.5rem;
@@ -167,76 +145,69 @@
 
 .widget-title>button {
   font-size: 1rem;
-  color: @text-color;
-  background: @noti-bg;
+  color: @text;
+  background: @surface1;
   box-shadow: none;
 }
 
 .widget-title>button:hover {
-  background: @red-base;
-  color: @cc-bg;
+  background: @critical;
+  color: @base;
 }
 
 .widget-dnd {
-  background: @noti-bg-darker;
+  background: @surface0;
   padding: 5px 10px;
   margin: 5px 10px;
   font-size: large;
-  color: @blue-base;
+  color: @sky;
 }
 
 .widget-dnd>switch {
-  background: @blue-base;
+  background: @sky;
   border-radius: 0;
 }
 
 .widget-dnd>switch:checked {
-  background: @red-base;
-  border: 1px solid @red-base;
-}
-
-.widget-label>label {
-  font-size: 1rem;
-  color: @text-color;
-  margin: 10px;
+  background: @critical;
+  border: 1px solid @critical;
 }
 
 .widget-buttons-grid {
   font-size: x-large;
   padding: 5px;
   margin: 10px;
-  background: @noti-bg-darker;
+  background: @surface0;
 }
 
 .widget-buttons-grid>flowbox>flowboxchild>button {
   margin: 3px;
-  background: @cc-bg;
-  color: @text-color;
+  background: @base;
+  color: @text;
   transition: background-color 0.15s ease-in-out;
 }
 
 .widget-buttons-grid>flowbox>flowboxchild>button:hover {
-  background: @blue-base;
-  color: @cc-bg;
+  background: @sky;
+  color: @base;
 }
 
 .widget-buttons-grid>flowbox>flowboxchild>button:checked {
-  background: @green-base;
-  color: @cc-bg;
+  background: @green;
+  color: @base;
 }
 
-.widget-volume,
-.widget-backlight {
-  background: @noti-bg-darker;
+.widget-volume {
+  background: @surface0;
   padding: 5px;
   margin: 5px 10px;
   font-size: 2rem;
-  color: @blue-base;
+  color: @sky;
 }
 
 .widget-mpris {
-  color: @text-color;
-  background: @noti-bg-darker;
+  color: @text;
+  background: @surface0;
   padding: 5px 10px;
   margin: 5px 10px 5px 10px;
   box-shadow: none;

@@ -1,5 +1,5 @@
 /* -----------------------------------------------------
- * Import Pywal colors
+ * Import Stalenhag gunmetal palette
  * ----------------------------------------------------- */
 @import 'colors.css';
 
@@ -8,7 +8,7 @@
  * ----------------------------------------------------- */
 
 * {
-  font-family: 'JetBrains Mono', sans-serif;
+  font-family: 'JetBrainsMono Nerd Font', sans-serif;
   background-image: none;
   transition: 20ms;
   box-shadow: none;
@@ -21,12 +21,12 @@ window {
 }
 
 button {
+  background-color: @button_background;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 20%;
-  animation: gradient_f 20s ease-in infinite;
   border-radius: 80px; /* Increased border radius for a more rounded look */
-  border: 0px;
+  border: 1px solid @button_border;
   transition:
     all 0.3s cubic-bezier(0.55, 0, 0.28, 1.682),
     box-shadow 0.2s ease-in-out,
@@ -36,11 +36,12 @@ button {
 
 button:focus {
   background-size: 22%;
-  border: 0px;
+  border: 1px solid @button_hover_background_color;
 }
 
 button:hover {
   background-color: @button_hover_background_color;
+  border-color: @button_hover_background_color;
   opacity: 0.8;
   color: @button_hover_text_color;
   background-size: 30%;
@@ -93,4 +94,3 @@ button span {
   border-radius: 20px;
   background-image: image(url("@WLOGOUT_ICONS@/reboot.png"));
 }
-

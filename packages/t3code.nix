@@ -108,8 +108,11 @@ in
       dontBuild = true;
       installPhase = ''
         runHook preInstall
-        mkdir -p "$out/libexec/t3code"
+        mkdir -p "$out/libexec/t3code" "$out/share/applications" "$out/share/icons/hicolor/512x512/apps"
         cp -R . "$out/libexec/t3code/"
+        install -Dm644 t3code.png "$out/share/icons/hicolor/512x512/apps/t3code.png"
+        # Upstream's entry launches AppRun, which is removed below.
+        sed "s|^Exec=AppRun|Exec=$out/bin/t3code|" t3code.desktop > "$out/share/applications/t3code.desktop"
         chmod -R u+w "$out/libexec/t3code"
         # Launch Electron directly against Nix libraries, not AppRun's bundled
         # distro support tree (which carries obsolete GTK/DBus dependencies).

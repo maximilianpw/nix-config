@@ -3,6 +3,7 @@
   pkgs,
   lib,
   config,
+  hostRecord,
   ...
 }: let
   cfg = config.custom.hyprland;
@@ -20,11 +21,19 @@ in {
       xwayland.enable = true;
     };
 
+    # Without its own service hyprlock falls back to `su`, whose pam_fprintd
+    # runs before pam_unix: a typed password waits on a fingerprint verify that
+    # suspend breaks, hanging unlock after lid close. Hyprlock's native
+    # fingerprint auth (hyprlock.conf) runs alongside the password instead.
+    security.pam.services.hyprlock = lib.mkIf hostRecord.lockScreen {
+      fprintAuth = false;
+    };
+
     services.greetd = {
       enable = true;
       settings = {
         default_session = {
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'start-hyprland'";
+          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd 'uwsm start hyprland-uwsm.desktop'";
           user = "greeter";
         };
       };

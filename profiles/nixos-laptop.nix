@@ -21,6 +21,8 @@
   # serves HTTPS on 443.
   home-manager.sharedModules = [
     {
+      services.poweralertd.enable = true;
+
       custom.herdr.rexSettings = {
         default = "kim";
         servers = {

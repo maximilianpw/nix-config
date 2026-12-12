@@ -1,7 +1,8 @@
 -- Outside tmux the plugin only runs wincmd, so in a Rex or Herdr pane each key
 -- moves to the next multiplexer pane once no Neovim window lies that way.
 -- Rex's own ctrl+hjkl bindings (files/managed/.config/rex/init.lua) pass the
--- keys through to Neovim; Herdr cannot, so it moves focus on ctrl+alt+hjkl.
+-- keys through to Neovim; in Herdr the vim-herdr-navigation plugin does.
+-- Without that plugin, Herdr moves focus on ctrl+alt+hjkl.
 local function outer_focus(direction)
   if vim.env.REX_SESSION and vim.fn.executable("rex") == 1 then
     return { "rex", "focus", direction }

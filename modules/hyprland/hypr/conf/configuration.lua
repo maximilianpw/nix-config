@@ -5,13 +5,13 @@ hl.config({
 	input = {
 		kb_layout = "us",
 		kb_variant = "colemak_dh",
-		kb_options = "caps:escape,compose:ralt",
+		kb_options = "compose:ralt",
 		repeat_rate = 50,
 		repeat_delay = 300,
 		resolve_binds_by_sym = true,
 		focus_on_close = 2,
 		touchpad = {
-			natural_scroll = true,
+			natural_scroll = false,
 			drag_lock = 1,
 			middle_button_emulation = true,
 			clickfinger_behavior = true,
@@ -48,7 +48,6 @@ hl.config({
 
 	dwindle = {
 		smart_split = true,
-		force_split = 2,
 		preserve_split = true,
 	},
 
@@ -74,7 +73,7 @@ hl.config({
 		focus_on_activate = true,
 		mouse_move_enables_dpms = false,
 		key_press_enables_dpms = true,
-		vrr = 1,
+		vrr = 2,
 		enable_swallow = true,
 		swallow_regex = "^(com\\.mitchellh\\.ghostty)$",
 		swallow_exception_regex = "^(wev|nmtui)$",
@@ -101,6 +100,10 @@ hl.config({
 
 	render = {
 		direct_scanout = 2,
+		-- Hyprland 0.57 auto-switches the output to HDR when a colour-managed
+		-- (Chromium/Electron) window goes fullscreen; the modeset blanks the
+		-- screen. Upstream made this opt-in in hyprwm/Hyprland#16976.
+		cm_auto_hdr = 0,
 	},
 })
 
@@ -109,3 +112,24 @@ hl.gesture({
 	direction = "horizontal",
 	action = "workspace",
 })
+
+-- An empty workspace_name is the unnamed special workspace SUPER+Y uses.
+hl.gesture({ fingers = 3, direction = "up", action = "special" })
+
+-- Four fingers carry the active window along, matching the 3-finger swipe's
+-- direction; "r" includes empty workspaces so a window can move to a new one.
+hl.gesture({
+	fingers = 4,
+	direction = "left",
+	action = function()
+		hl.dispatch(hl.dsp.window.move({ workspace = "r+1" }))
+	end,
+})
+hl.gesture({
+	fingers = 4,
+	direction = "right",
+	action = function()
+		hl.dispatch(hl.dsp.window.move({ workspace = "r-1" }))
+	end,
+})
+hl.gesture({ fingers = 4, direction = "down", action = "fullscreen" })

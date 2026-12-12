@@ -1,170 +1,223 @@
 -- Key Bindings
 -- ============
+-- Every bind carries a description; SUPER + / lists them all.
 
 local hypr = require("lib")
+local toggles = require("conf.toggles")
 local mod = hypr.mod
 local hyper = hypr.hyper
 local dsp = hl.dsp
 
 -- Window management
 hypr.combo_binds(mod, {
-	{ "Return", dsp.exec_cmd("ghostty") },
-	{ "Q", dsp.window.close() },
-	{ "F", dsp.window.fullscreen({ action = "toggle" }) },
-	{ "D", dsp.window.float({ action = "toggle" }) },
-	{ "S", dsp.layout("togglesplit") },
-	{ "SHIFT + S", dsp.window.pseudo() },
+	{ "Return", dsp.exec_cmd("ghostty"), "Terminal" },
+	{ "Q", dsp.window.close(), "Close window" },
+	{ "F", dsp.window.fullscreen({ action = "toggle" }), "Toggle fullscreen" },
+	{ "D", dsp.window.float({ action = "toggle" }), "Toggle floating" },
+	{ "S", dsp.layout("togglesplit"), "Toggle split direction" },
+	{ "SHIFT + S", dsp.window.pseudo(), "Toggle pseudotile" },
 })
 
 -- Navigation and window movement
 for _, direction in ipairs({
-	{ key = "H", value = "l" },
-	{ key = "J", value = "d" },
-	{ key = "K", value = "u" },
-	{ key = "L", value = "r" },
+	{ key = "H", value = "l", name = "left" },
+	{ key = "J", value = "d", name = "down" },
+	{ key = "K", value = "u", name = "up" },
+	{ key = "L", value = "r", name = "right" },
 }) do
-	hypr.bind_combo(mod, direction.key, dsp.focus({ direction = direction.value }))
-	hypr.bind_combo(mod .. " + CTRL", direction.key, dsp.window.move({ direction = direction.value }))
+	hypr.bind_combo(mod, direction.key, dsp.focus({ direction = direction.value }), "Focus " .. direction.name)
+	hypr.bind_combo(
+		mod .. " + CTRL",
+		direction.key,
+		dsp.window.move({ direction = direction.value }),
+		"Move window " .. direction.name
+	)
 end
 
--- Master flow (great on WS 1 & 3)
+-- Master flow (WS 3)
 hypr.combo_binds(mod, {
-	{ "SHIFT + Return", dsp.layout("swapwithmaster") },
-	{ "Semicolon", dsp.layout("cyclenext") },
-	{ "Apostrophe", dsp.layout("cycleprev") },
+	{ "SHIFT + Return", dsp.layout("swapwithmaster"), "Swap with master" },
+	{ "Semicolon", dsp.layout("cyclenext"), "Next window in layout" },
+	{ "Apostrophe", dsp.layout("cycleprev"), "Previous window in layout" },
 })
 
 -- Master orientation + size on-the-fly
 hypr.combo_binds(mod, {
-	{ "G", dsp.layout("orientationnext") },
-	{ "Equal", dsp.layout("mfact +0.05") },
-	{ "Minus", dsp.layout("mfact -0.05") },
+	{ "G", dsp.layout("orientationnext"), "Next master orientation" },
+	{ "Equal", dsp.layout("mfact +0.05"), "Grow master" },
+	{ "Minus", dsp.layout("mfact -0.05"), "Shrink master" },
 })
+
+hypr.bind_combo(mod, "ALT + SPACE", toggles.cycle_layout, "Cycle workspace layout (dwindle, scrolling, master)")
 
 -- Workspace navigation
 hypr.combo_binds(mod, {
-	{ "BACKSPACE", dsp.focus({ workspace = "previous" }) },
-	{ "SHIFT + BACKSPACE", dsp.window.move({ workspace = "previous" }) },
+	{ "BACKSPACE", dsp.focus({ workspace = "previous" }), "Previous workspace" },
+	{ "SHIFT + BACKSPACE", dsp.window.move({ workspace = "previous" }), "Move window to previous workspace" },
 })
 
 -- Next/Prev with wrap
 hypr.combo_binds(mod .. " + CTRL", {
-	{ "Right", dsp.focus({ workspace = "e+1" }) },
-	{ "Left", dsp.focus({ workspace = "e-1" }) },
+	{ "Right", dsp.focus({ workspace = "e+1" }), "Next workspace" },
+	{ "Left", dsp.focus({ workspace = "e-1" }), "Previous workspace" },
 })
 
 -- Move focused window to next/prev workspace (wrap)
 hypr.combo_binds(mod .. " + CTRL + SHIFT", {
-	{ "Right", dsp.window.move({ workspace = "e+1" }) },
-	{ "Left", dsp.window.move({ workspace = "e-1" }) },
+	{ "Right", dsp.window.move({ workspace = "e+1" }), "Move window to next workspace" },
+	{ "Left", dsp.window.move({ workspace = "e-1" }), "Move window to previous workspace" },
 })
 
 -- Tab through windows
 hypr.combo_binds(mod, {
-	{ "Tab", dsp.window.cycle_next({}) },
-	{ "SHIFT + Tab", dsp.window.cycle_next({ prev = true }) },
+	{ "Tab", dsp.window.cycle_next({}), "Next window" },
+	{ "SHIFT + Tab", dsp.window.cycle_next({ prev = true }), "Previous window" },
 })
 
 -- Grouped/tabbed windows
 hypr.combo_binds(mod, {
-	{ "T", dsp.group.toggle({}) },
-	{ "SHIFT + T", dsp.group.lock_active({ action = "toggle" }) },
-	{ "BracketLeft", dsp.group.prev({}) },
-	{ "BracketRight", dsp.group.next({}) },
+	{ "T", dsp.group.toggle({}), "Toggle window group" },
+	{ "SHIFT + T", dsp.group.lock_active({ action = "toggle" }), "Lock window group" },
+	{ "BracketLeft", dsp.group.prev({}), "Previous tab in group" },
+	{ "BracketRight", dsp.group.next({}), "Next tab in group" },
 })
 
--- Opacity toggles
-hypr.exec_combo_binds(mod, {
-	{ "O", "hyprctl keyword decoration:active_opacity 0.9 && hyprctl keyword decoration:inactive_opacity 0.8" },
-	{ "SHIFT + O", "hyprctl keyword decoration:active_opacity 1.0 && hyprctl keyword decoration:inactive_opacity 0.95" },
-})
+-- Persists across reloads (conf/toggles.lua)
+hypr.bind_combo(mod, "O", function()
+	toggles.flip("transparent")
+end, "Toggle window transparency")
 
 -- Workspaces
 for i = 1, 9 do
-	hypr.bind_combo(mod, tostring(i), dsp.focus({ workspace = i }))
-	hypr.bind_combo(mod .. " + SHIFT", tostring(i), dsp.window.move({ workspace = i }))
+	hypr.bind_combo(mod, tostring(i), dsp.focus({ workspace = i }), "Workspace " .. i)
+	hypr.bind_combo(
+		mod .. " + SHIFT",
+		tostring(i),
+		dsp.window.move({ workspace = i }),
+		"Move window to workspace " .. i
+	)
 end
 
 -- Mouse bindings
 hypr.combo_binds(mod, {
-	{ "mouse:272", dsp.window.drag(), { mouse = true } },
-	{ "mouse:273", dsp.window.resize(), { mouse = true } },
-	{ "mouse_down", dsp.focus({ workspace = "e+1" }) },
-	{ "mouse_up", dsp.focus({ workspace = "e-1" }) },
+	{ "mouse:272", dsp.window.drag(), "Move window", { mouse = true } },
+	{ "mouse:273", dsp.window.resize(), "Resize window", { mouse = true } },
+	{ "mouse_down", dsp.focus({ workspace = "e+1" }), "Next workspace" },
+	{ "mouse_up", dsp.focus({ workspace = "e-1" }), "Previous workspace" },
 })
 
 -- Applications
 hypr.exec_combo_binds(mod, {
-	{ "SPACE", "vicinae vicinae://toggle" },
-	{ "E", "nautilus" },
-	{ "SHIFT + E", "ghostty -e yazi" },
+	{ "SPACE", "vicinae vicinae://toggle", "Launcher" },
+	{ "E", "nautilus", "Files" },
+	{ "SHIFT + E", "ghostty -e yazi", "Files (yazi)" },
+	{ "Slash", "keybinds-menu", "Show keybindings" },
 })
 
 -- Hyper key = Caps Lock held (tap = Escape, via keyd).
 hypr.exec_combo_binds(hyper, {
-	{ "1", "focus-or-launch helium helium" },
-	{ "3", "focus-or-launch com.mitchellh.ghostty ghostty" },
-	{ "5", "focus-or-launch discord discord" },
-	{ "p", "focus-or-launch _1password-gui 1password-gui" },
+	{ "1", "focus-or-launch helium helium", "Focus or launch Helium" },
+	{ "3", "focus-or-launch com.mitchellh.ghostty ghostty", "Focus or launch Ghostty" },
+	{ "5", "focus-or-launch discord discord", "Focus or launch Discord" },
+	{ "l", "focus-or-launch chrome-linear.app__-Default helium --app=https://linear.app", "Focus or launch Linear" },
+	{ "m", "focus-or-launch ly.anoma.inbox inbox", "Focus or launch Crypt" },
+	{ "o", "focus-or-launch md.obsidian.Obsidian obsidian", "Focus or launch Obsidian" },
+	{ "v", [[vicinae 'vicinae://launch/clipboard/history?toggle=true']], "Clipboard history" },
+	{ "p", "focus-or-launch 1password 1password", "Focus or launch 1Password" },
 })
 
 -- Send current window to special (scratchpad) and show/hide it
 hypr.combo_binds(mod, {
-	{ "Y", dsp.window.move({ workspace = "special", follow = false }) },
-	{ "SHIFT + Y", dsp.workspace.toggle_special("") },
+	{ "Y", dsp.window.move({ workspace = "special", follow = false }), "Send window to scratchpad" },
+	{ "SHIFT + Y", dsp.workspace.toggle_special(""), "Toggle scratchpad" },
 })
 
 -- Utilities
 hypr.exec_combo_binds(mod, {
-	{ "V", [[vicinae 'vicinae://launch/clipboard/history?toggle=true']] },
-	{ "ESCAPE", "wlogout" },
+	{ "V", [[vicinae 'vicinae://launch/clipboard/history?toggle=true']], "Clipboard history" },
+	{ "SHIFT + ESCAPE", "wlogout -p layer-shell", "Power menu" },
+})
+
+hypr.exec_combo_binds(mod .. " + CTRL", {
+	{ "N", "desktop-toggle nightlight", "Toggle night light" },
+	{ "I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
+})
+
+-- Notifications (swaync)
+hypr.exec_combo_binds(mod, {
+	{ "N", "swaync-client -t -sw", "Notification centre" },
+	{ "Comma", "swaync-client --close-latest -sw", "Dismiss latest notification" },
+	{ "SHIFT + Comma", "swaync-client -C -sw", "Dismiss all notifications" },
+	{ "CTRL + Comma", "swaync-client -d -sw", "Toggle do not disturb" },
+	{ "ALT + Comma", "swaync-client -a 0 -sw", "Run latest notification's action" },
 })
 
 -- Screenshots
 hypr.exec_combo_binds(mod, {
-	{ "P", [[mkdir -p ~/Pictures && grim -g "$(slurp)" ~/Pictures/shot-$(date +'%F_%T').png]] },
-	{ "SHIFT + P", [[grim -g "$(slurp)" - | wl-copy]] },
-	{ "CTRL + P", "grim - | wl-copy" },
+	{ "P", "screenshot region", "Screenshot region or window (save + copy)" },
+	{ "SHIFT + P", "screenshot edit", "Screenshot region into editor" },
+	{ "CTRL + P", "screenshot output", "Screenshot monitor (save + copy)" },
+	{ "ALT + P", "screen-record", "Start/stop region recording" },
+	{ "ALT + SHIFT + P", "screen-record mic", "Start/stop region recording with microphone" },
 })
+hypr.bind("Print", dsp.exec_cmd("screenshot region"), "Screenshot region or window (save + copy)")
 
 -- Media Keys
 -- ==========
+-- swayosd-client changes the value and shows the on-screen indicator; ALT
+-- steps volume by 1% instead of 5%.
 
--- Volume control
+local function osd(args)
+	return dsp.exec_cmd("swayosd-client " .. args)
+end
+
 hypr.binds({
-	{ "XF86AudioRaiseVolume", dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true } },
-	{ "XF86AudioLowerVolume", dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true } },
-	{ "XF86AudioMute", dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true } },
-	{ "XF86AudioMicMute", dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true } },
+	{
+		"XF86AudioRaiseVolume",
+		osd("--output-volume +5 --max-volume 100"),
+		"Volume up",
+		{ locked = true, repeating = true },
+	},
+	{ "XF86AudioLowerVolume", osd("--output-volume -5"), "Volume down", { locked = true, repeating = true } },
+	{
+		"ALT + XF86AudioRaiseVolume",
+		osd("--output-volume +1 --max-volume 100"),
+		"Volume up 1%",
+		{ locked = true, repeating = true },
+	},
+	{ "ALT + XF86AudioLowerVolume", osd("--output-volume -1"), "Volume down 1%", { locked = true, repeating = true } },
+	{ "XF86AudioMute", osd("--output-volume mute-toggle"), "Mute", { locked = true } },
+	{ "XF86AudioMicMute", osd("--input-volume mute-toggle"), "Mute microphone", { locked = true } },
+	{ "XF86MonBrightnessUp", osd("--brightness +5"), "Brightness up", { locked = true, repeating = true } },
+	{
+		"XF86MonBrightnessDown",
+		osd("--brightness -5 --min-brightness 1"),
+		"Brightness down",
+		{ locked = true, repeating = true },
+	},
 })
 
 -- Media playback control
 hypr.binds({
-	{ "XF86AudioPlay", dsp.exec_cmd("playerctl play-pause"), { locked = true } },
-	{ "XF86AudioPause", dsp.exec_cmd("playerctl play-pause"), { locked = true } },
-	{ "XF86AudioNext", dsp.exec_cmd("playerctl next"), { locked = true } },
-	{ "XF86AudioPrev", dsp.exec_cmd("playerctl previous"), { locked = true } },
-})
-
--- Brightness control (requires brightnessctl)
-hypr.binds({
-	{ "XF86MonBrightnessUp", dsp.exec_cmd("brightnessctl set 5%+"), { repeating = true } },
-	{ "XF86MonBrightnessDown", dsp.exec_cmd("brightnessctl set 5%-"), { repeating = true } },
+	{ "XF86AudioPlay", dsp.exec_cmd("playerctl play-pause"), "Play/pause", { locked = true } },
+	{ "XF86AudioPause", dsp.exec_cmd("playerctl play-pause"), "Play/pause", { locked = true } },
+	{ "XF86AudioNext", dsp.exec_cmd("playerctl next"), "Next track", { locked = true } },
+	{ "XF86AudioPrev", dsp.exec_cmd("playerctl previous"), "Previous track", { locked = true } },
 })
 
 -- Resize Mode
 -- ===========
 
-hypr.bind_combo(mod, "R", dsp.submap("resize"))
+hypr.bind_combo(mod, "R", dsp.submap("resize"), "Resize mode")
 hl.define_submap("resize", function()
 	hypr.binds({
-		{ "H", dsp.window.resize({ x = -20, y = 0, relative = true }), { repeating = true } },
-		{ "L", dsp.window.resize({ x = 20, y = 0, relative = true }), { repeating = true } },
-		{ "K", dsp.window.resize({ x = 0, y = -20, relative = true }), { repeating = true } },
-		{ "J", dsp.window.resize({ x = 0, y = 20, relative = true }), { repeating = true } },
-		{ "escape", dsp.submap("reset") },
-		{ "q", dsp.submap("reset") },
-		{ hypr.combo(mod, "R"), dsp.submap("reset") },
-		{ "Return", dsp.submap("reset") },
+		{ "H", dsp.window.resize({ x = -20, y = 0, relative = true }), "Shrink width", { repeating = true } },
+		{ "L", dsp.window.resize({ x = 20, y = 0, relative = true }), "Grow width", { repeating = true } },
+		{ "K", dsp.window.resize({ x = 0, y = -20, relative = true }), "Shrink height", { repeating = true } },
+		{ "J", dsp.window.resize({ x = 0, y = 20, relative = true }), "Grow height", { repeating = true } },
+		{ "escape", dsp.submap("reset"), "Leave resize mode" },
+		{ "q", dsp.submap("reset"), "Leave resize mode" },
+		{ hypr.combo(mod, "R"), dsp.submap("reset"), "Leave resize mode" },
+		{ "Return", dsp.submap("reset"), "Leave resize mode" },
 	})
 end)

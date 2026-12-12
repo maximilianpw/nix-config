@@ -8,9 +8,11 @@
 }: let
   herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
   herdr-rex = inputs.herdr-rex.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  herdr-jj = inputs.herdr-jj.packages.${pkgs.stdenv.hostPlatform.system}.default;
   toml = pkgs.formats.toml {};
 
-  # The Rex actions ported to Herdr custom commands; config.toml binds them.
+  # config.toml's default shell and the Rex actions ported to Herdr custom
+  # commands.
   script = name: runtimeInputs:
     pkgs.writeShellApplication {
       inherit name runtimeInputs;
@@ -33,10 +35,19 @@ in {
       home.packages = [
         herdr
         herdr-rex
+        herdr-jj
+        # fleet, fish and hostname come from the user and system profiles.
+        (script "herdr-shell" [herdr pkgs.jq])
         (script "herdr-project-open" [herdr pkgs.coreutils pkgs.fzf pkgs.jq pkgs.zoxide])
         (script "herdr-run-split" [herdr pkgs.coreutils pkgs.jq])
         (script "herdr-agents-fanout" [herdr pkgs.coreutils pkgs.jq pkgs.workspaces])
       ];
+
+      # Link the prebuilt release; never download or build at activation. The
+      # plugin ID and its registry and state stay under Herdr's ownership.
+      home.activation.linkHerdrJJ = lib.hm.dag.entryAfter ["writeBoundary"] ''
+        run ${lib.getExe herdr} plugin link ${herdr-jj}/share/herdr-jj
+      '';
 
       xdg.configFile = {
         # Herdr writes onboarding and Settings changes back to this file, so it

@@ -4,16 +4,10 @@
 local hypr = require("lib")
 
 hl.on("hyprland.start", function()
+	-- Home Manager owns the bar, wallpaper and other session services.
 	hypr.exec_once({
-		"waybar",
-		-- hyprpaper 0.8.4 (nixpkgs 26.05) ignores the `wallpaper=` line in
-		-- hyprpaper.conf at startup ("Monitor … has no target"), so apply it
-		-- over IPC once the daemon is up. The `preload=` line still works.
-		"hyprpaper & (for i in $(seq 1 40); do hyprctl hyprpaper wallpaper ',/home/maxpw/nix-config/modules/hyprland/wallpapers/futuristic-journey-simon-stalenhag.jpg' && break; sleep 0.5; done)",
 		"1password --silent",
-		"gammastep",
-		"hypridle",
 		"blueman-applet",
-		"nm-applet --indicator",
+		"librepods --hide",
 	})
 end)

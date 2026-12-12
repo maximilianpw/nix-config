@@ -6,7 +6,8 @@
   },
   "plugins": [
     "./cliproxy-quota",
-    "-opencode-vim"
+    "-opencode-vim",
+    "./herdr-opencode"
   ],
   "attention": {
     "notifications": true,

@@ -9,7 +9,7 @@ CONFIG_DIR := $(shell pwd)
 # Only update commands inherit temporary GitHub credentials.
 UPDATE_AUTH := $(SCRIPT_DIR)/dev/with-github-auth.sh
 # Every script's test sits beside it as <name>-test.sh.
-SHELL_SCRIPTS = $(shell git ls-files '*.sh')
+SHELL_SCRIPTS = $(shell git ls-files '*.sh') $(wildcard modules/hyprland/waybar/scripts/*)
 SCRIPT_TESTS = $(shell git ls-files '*-test.sh')
 
 help: ## Show this help message

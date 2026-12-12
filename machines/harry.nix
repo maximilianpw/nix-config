@@ -26,6 +26,36 @@
     };
   };
 
+  # The ambient light sensor drives the panel backlight; wluma learns from
+  # manual brightness changes and adjusts to screen content too.
+  home-manager.sharedModules = [
+    {
+      services.wluma = {
+        enable = true;
+        settings = {
+          als.iio = {
+            path = "/sys/bus/iio/devices";
+            thresholds = {
+              "0" = "night";
+              "20" = "dark";
+              "80" = "dim";
+              "250" = "normal";
+              "500" = "bright";
+              "800" = "outdoors";
+            };
+          };
+          output.backlight = [
+            {
+              name = "eDP-1";
+              path = "/sys/class/backlight/intel_backlight";
+              capturer = "wayland";
+            }
+          ];
+        };
+      };
+    }
+  ];
+
   # Keep the Tailscale/MagicDNS identity aligned with the system hostname.
   services.tailscale.extraSetFlags = ["--hostname=harry"];
 

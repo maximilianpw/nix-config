@@ -52,7 +52,32 @@
 
       favorites = ["clipboard:history"];
       fallbacks = ["files:search"];
-      providers.calculator.preferences.backend = "numen";
+      providers =
+        {
+          calculator.preferences.backend = "numen";
+        }
+        // lib.optionalAttrs isLinuxDesktop {
+          # The Linux file indexer watches $HOME and rescans on every change.
+          # Agent and app state churns constantly and is never a search
+          # target. Exclusions are exact absolute paths covering their subtree.
+          files.preferences.excludedIndexingPaths = map (path: "${config.home.homeDirectory}/${path}") [
+            ".1password"
+            ".claude"
+            ".codex"
+            ".config/1Password"
+            ".config/BraveSoftware"
+            ".config/net.imput.helium"
+            ".config/protonmail"
+            ".gemini"
+            ".grok"
+            ".grok-cliproxyapi"
+            ".local/share"
+            ".local/state"
+            ".mozilla"
+            ".pi"
+            ".plannotator"
+          ];
+        };
     }
     (lib.optionalAttrs isDarwin {
       # Vicinae follows Qt's macOS modifier names: "control" is Command and

@@ -14,7 +14,7 @@ notify() {
 }
 
 refresh_waybar() {
-  pkill "-RTMIN+$waybar_signal" -x waybar 2>/dev/null || true
+  systemctl --user kill --kill-whom=main --signal="RTMIN+$waybar_signal" waybar.service 2>/dev/null || true
 }
 
 status_json() {

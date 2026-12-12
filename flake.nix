@@ -77,6 +77,13 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
+    # Own Herdr plugin for jj-first workspaces; config.toml binds its actions.
+    # Bun >= 1.3.14 and JJ >= 0.46 need unstable.
+    herdr-jj = {
+      url = "github:maximilianpw/herdr-jj/v0.1.1";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
     # Own Herdr client for Rex servers; reaches Kim's and joyce's Rex from
     # hosts without the Rex app.
     herdr-rex = {
@@ -133,9 +140,6 @@
 
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
-
-    stylix.url = "github:nix-community/stylix/release-26.05";
-    stylix.inputs.nixpkgs.follows = "nixpkgs";
 
     # Neovim configuration framework (users/maxpw/neovim). Its package set
     # follows nixpkgs-unstable, matching the editor Home Manager installs today.
