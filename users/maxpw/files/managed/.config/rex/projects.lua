@@ -28,6 +28,14 @@ local function session_in(dir)
   return inside
 end
 
+local function editor_layout(dir)
+  return rex.layout.horizontal(
+    0.6,
+    panes.shell_block(nil, { cwd = dir, initial_input = "nvim\n" }),
+    panes.shell_block(nil, { cwd = dir })
+  )
+end
+
 local function open(ctx, dir)
   -- Terminals report physical directories; zoxide and people give logical ones.
   dir = commands.output({ "realpath", dir }):match("[^\n]+")
@@ -36,13 +44,7 @@ local function open(ctx, dir)
     local created, err = rex.call("session.create", {
       label = dir:match("[^/]+$") or dir,
       initial_windows = {
-        {
-          layout = rex.layout.horizontal(
-            0.6,
-            panes.shell_block(nil, { cwd = dir, initial_input = "nvim\n" }),
-            panes.shell_block(nil, { cwd = dir })
-          ),
-        },
+        { layout = editor_layout(dir) },
       },
     })
     if err ~= nil then
@@ -77,6 +79,31 @@ rex.action({
       return
     end
     return open(ctx, dir)
+  end,
+})
+
+-- linrex runs this in an issue's session for each repo of its workspace
+-- (`window` in ~/.config/linrex/config.toml).
+rex.action({
+  name = "project_window",
+  title = "Open Project Window…",
+  description = "Open a window with Neovim and a shell in a directory, in this session.",
+  keywords = "zoxide nvim editor tab",
+  args = { dir = "string?", label = "string?", focus = "boolean?" },
+  run = function(_, args)
+    local dir = args.dir
+      or prompts.pick({ title = "Open project window", placeholder = "Filter directories", items = recent_directories() })
+    if dir == nil then
+      return
+    end
+    local _, err = rex.session.new_window({
+      window_label = args.label or dir:match("[^/]+$") or dir,
+      focus = args.focus ~= false,
+      layout = editor_layout(dir),
+    })
+    if err ~= nil then
+      error(err, 0)
+    end
   end,
 })
 
