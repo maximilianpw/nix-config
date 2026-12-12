@@ -18,7 +18,7 @@ in {
   disko.devices = {
     disk.main = {
       type = "disk";
-      device = "/dev/disk/by-id/nvme-Samsung_SSD_990_EVO_Plus_2TB_REPLACE-WITH-SERIAL";
+      device = "/dev/disk/by-id/nvme-Samsung_SSD_990_EVO_Plus_2TB_S7U7NU0YA92361L";
       content = {
         type = "gpt";
         partitions = {
