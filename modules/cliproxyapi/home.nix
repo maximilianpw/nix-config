@@ -2,6 +2,7 @@
   config,
   homeFiles,
   inputs,
+  isDarwin,
   lib,
   pkgs,
   ...
@@ -88,6 +89,20 @@
           apiKey = proxyApiKey;
         };
         models = openCodeModels;
+      };
+      # Crypt.app is installed by hand on macOS, outside Homebrew and Nix.
+      mcp.servers = lib.optionalAttrs isDarwin {
+        inbox = {
+          type = "local";
+          command = [
+            "/Applications/Crypt.app/Contents/Helpers/inboxctl"
+            "--profile"
+            "${config.home.homeDirectory}/Library/Application Support/ly.anoma.inbox/profile"
+            "mcp"
+            "--client"
+            "opencode"
+          ];
+        };
       };
     };
 
