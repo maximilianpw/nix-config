@@ -41,9 +41,14 @@
     hardwareModules = ["framework-intel-core-ultra-series3"];
     role = "nixos-laptop";
     longRunningAgents = false;
-    # Enrol after install: generate ~/.ssh/fleet_ed25519 on harry, then add
-    # its public key and Tailscale addresses here (BOOTSTRAP.md).
-    client = null;
+    client = {
+      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICH+I941Ogza4D+Zk0S+tESrjwnJsofKXfKCBa+hkji9 fleet harry";
+      tailscaleIps = [
+        "100.104.46.46"
+        "fd7a:115c:a1e0::8b29:2e2f"
+      ];
+      identityFile = ".ssh/fleet_ed25519";
+    };
     aliases = [
       "harrier"
       "laptop"
