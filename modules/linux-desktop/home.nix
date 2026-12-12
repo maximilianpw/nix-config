@@ -86,11 +86,6 @@
       + builtins.readFile ./ghostty.linux;
   };
 
-  services.gnome-keyring = {
-    enable = true;
-    components = ["secrets"];
-  };
-
   systemd.user.services.polkit-gnome = {
     Unit = {
       Description = "polkit-gnome Authentication Agent";
@@ -106,14 +101,11 @@
 
   # Proton Mail Bridge: local IMAP/SMTP gateway that himalaya talks to.
   # Runs headless once you've logged in interactively at least once
-  # (`protonmail-bridge --cli` -> `login`). Bridge needs a Secret Service
-  # keyring (e.g. gnome-keyring) to persist credentials; if login can't store
-  # them, enable a keyring before relying on this unit.
+  # (`protonmail-bridge --cli` -> `login`). D-Bus activates the Secret Service.
   systemd.user.services.protonmail-bridge = {
     Unit = {
       Description = "Proton Mail Bridge";
-      After = ["graphical-session.target" "gnome-keyring.service"];
-      Wants = ["gnome-keyring.service"];
+      After = ["graphical-session.target"];
       PartOf = ["graphical-session.target"];
     };
     Service = {
