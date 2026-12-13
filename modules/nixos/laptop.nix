@@ -9,7 +9,7 @@
 }: let
   powerprofilesctl = lib.getExe' config.services.power-profiles-daemon.package "powerprofilesctl";
 
-  refreshProfile = "${lib.getExe' config.systemd.package "systemctl"} --no-block start power-profile-for-source.service";
+  refreshProfile = "${lib.getExe' config.systemd.package "systemctl"} --no-block restart power-profile-for-source.timer";
 
   # Services whose fingerprint prompt would otherwise wait on a reader that a
   # closed lid covers (docked, clamshell).
@@ -36,39 +36,77 @@ in {
       HandleLidSwitchDocked = "ignore";
     };
 
-    # Stop charging at 80% to slow battery wear; write 100 to the same sysfs
-    # file for a one-off full charge (it resets at the next boot).
     udev.extraRules = ''
-      SUBSYSTEM=="power_supply", KERNEL=="BAT*", ACTION=="add", ATTR{charge_control_end_threshold}="80"
       SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="change", RUN+="${refreshProfile}"
       SUBSYSTEM=="power_supply", KERNEL=="BAT*", ACTION=="change", ATTR{status}=="Discharging", ATTR{capacity}=="[0-9]|1[0-9]|20", RUN+="${refreshProfile}"
     '';
   };
 
-  # Leave performance opt-in. Normal battery updates should not undo a
-  # manual choice. Reapply on source changes and while running low.
-  systemd.services.power-profile-for-source = {
-    description = "Match the power profile to the power source";
-    after = ["power-profiles-daemon.service"];
-    requires = ["power-profiles-daemon.service"];
-    # The daemon starts after multi-user.target. Pulling this service into
-    # that target would make the target wait for itself.
-    wantedBy = ["graphical.target"];
-    serviceConfig.Type = "oneshot";
-    script = ''
-      profile=balanced
-      if ! ${lib.getExe' config.systemd.package "systemd-ac-power"}; then
-        for battery in /sys/class/power_supply/BAT*; do
-          if [[ -r $battery/capacity ]] && (( $(<"$battery/capacity") <= 20 )); then
-            profile=power-saver
-          fi
-        done
-      fi
-      exec ${powerprofilesctl} set "$profile"
-    '';
-  };
+  systemd = {
+    services = {
+      # Framework can register the threshold after the battery's udev add event.
+      # Set it once per boot so a manual full-charge override lasts until reboot.
+      battery-charge-limit = {
+        description = "Set the laptop battery charge limit";
+        wantedBy = ["multi-user.target"];
+        wants = ["upower.service"];
+        after = ["upower.service"];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          for attempt in {1..10}; do
+            for threshold in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+              [[ -w $threshold ]] || continue
+              echo 90 > "$threshold"
+              [[ $(<"$threshold") == 90 ]] && exit 0
+            done
+            sleep 1
+          done
+          echo "Could not set the battery charge limit to 90%" >&2
+          exit 1
+        '';
+      };
 
-  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+      # Leave performance opt-in. Normal battery updates should not undo a
+      # manual choice. Reapply on source changes and while running low.
+      power-profile-for-source = {
+        description = "Match the power profile to the power source";
+        after = ["power-profiles-daemon.service"];
+        requires = ["power-profiles-daemon.service"];
+        # The daemon starts after multi-user.target. Pulling this service into
+        # that target would make the target wait for itself.
+        wantedBy = ["graphical.target"];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          profile=balanced
+          if ! ${lib.getExe' config.systemd.package "systemd-ac-power"}; then
+            for battery in /sys/class/power_supply/BAT*; do
+              if [[ -r $battery/capacity ]] && (( $(<"$battery/capacity") <= 20 )); then
+                profile=power-saver
+              fi
+            done
+          fi
+          exec ${powerprofilesctl} set "$profile"
+        '';
+      };
+    };
+
+    # USB-C docks can report several AC changes during one negotiation.
+    # Each event resets the delay. Only the timer needs to accept the burst.
+    timers.power-profile-for-source = {
+      description = "Wait for laptop power to settle";
+      unitConfig.StartLimitIntervalSec = 0;
+      timerConfig = {
+        OnActiveSec = "3s";
+        AccuracySec = "250ms";
+        RemainAfterElapse = false;
+      };
+    };
+
+    sleep.settings.Sleep.HibernateDelaySec = "2h";
+  };
 
   # With the lid shut, skip straight past pam_fprintd to the password. The
   # rule jumps exactly one module, so it must exist only where fprintd is that
