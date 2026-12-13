@@ -1,46 +1,43 @@
-# Global Agent Policy
+# Global agent policy
 
 ## Defaults
 
-- Follow the project's package manager and lockfile; use pnpm only when neither exists.
-- For greenfield frontends, prefer StyleX, TypeScript, Bun, React, Clerk, Cloudflare, and TanStack.
-- For greenfield personal backends, prefer Effect and Drizzle; otherwise follow the repository.
-- Load `coding-standards` for non-trivial implementation, refactoring, or code review, and before adding type escapes or moving code. Read only its references matching the changed behavior and stack.
-- Browse with `terminal-browser` (Pi: its `browser` tool) for local dev servers, JavaScript-rendered pages, UI checks, and showing the user a page; with `cua-helium` for sites that need the user's signed-in profiles; with plain fetching to read public pages.
+- Follow repository conventions and the lockfile. Use pnpm when the project specifies neither a manager nor a lockfile.
+- For new frontends prefer StyleX, TypeScript, Bun, React, Clerk, Cloudflare and TanStack. For new personal backends prefer Effect and Drizzle.
+- Load `coding-standards` for non-trivial implementation, refactoring or review and before type escapes or code moves. Read only the relevant references.
+- Use `simplify` for behavior-preserving code edits, `modernize` for stale PRs, `improve` for read-only audits and handoff plans, and `unslop` for prose.
+- Fetch public text directly. For local servers, rendered pages, UI checks and showing pages use `terminal-browser` (Pi's `browser` tool). Use `cua-helium` for signed-in profiles.
 
-## Engineering judgment
+## Implementation and verification
 
-- Before adding logic, identify the data model, valid states, and transitions. Prefer making invalid states unrepresentable over adding scattered guards.
-- Look for redundant state, obsolete behavior, and unnecessary layers before adding code. Keep cleanup within the requested change.
-- When two fixes relying on the same assumption fail, state and test that assumption before trying another.
-- Keep related decisions together and mutable state narrowly scoped. Abstractions must hide meaningful complexity, not just relocate code.
-- Make repeated edits and measurements reproducible with a small script or check when that is simpler and safer than doing them manually.
+- Model valid states and transitions first. Remove redundant state and obsolete layers within scope. Keep mutation local and group related decisions behind interfaces that hide complexity.
+- After two failed fixes with the same assumption, state and test it. Script repeated edits or measurements when safer.
+- Make reversible choices directly. Ask when essential information is missing or reversal would be costly. Stop at the plan for plan-only requests.
+- Local edits, builds, tests and dev servers need no extra approval within repository limits. Run focused checks during work and all required gates before completion. Exercise changed UI, APIs and CLIs directly. Fix regressions you introduce. Add verification tooling only as needed. Report failure output and explain gaps.
+- Get explicit authorization before pushing, publishing, deploying, changing shared infrastructure or live data, or destructive operations.
+- Set `FLEET_UNATTENDED=1` for unattended launches. Without a human in the loop, never read `.env` or `.env.*`. Exclude restricted actions unless authorized in advance by the task.
 
-## Execution
+## Delegation and models
 
-- Carry implementation requests through relevant verification and fixes for failures caused by the change. Local edits, tests, builds, and development servers needed for the task do not require separate approval; respect repository-specific safety limits.
-- Run proportionate existing checks while working and every gate the repository requires before completion. Exercise changed UI, API, or CLI behavior through its real surface as well as tests. Add verification tooling only when needed; report failures with output and unverified behavior with its blocker or reason.
-- Ask when missing information prevents a correct result or a decision would be costly to reverse; make routine, reversible decisions directly. Plan-only requests stop at the plan.
-- Require explicit authorization before publishing or pushing, deploying, changing shared infrastructure or live data, or performing destructive operations. Authorization for local verification does not authorize those actions.
+Keep decisions, synthesis, implementation and user interaction in this thread. Delegate only bounded research or review with concise reports. Separate workers or conversations require a user request. A model choice or detected host grants no permission.
 
-## Unattended execution
+Honor explicit model requests. When choosing a model, effort or fallback, consult `model-routing`. Keep workflow defaults otherwise. In Amp prefer Astra High when using Astra unless requested otherwise. Check the actual model and effort in the selector.
 
-When running unattended (no human in the loop), do not read `.env` or `.env.*` files. Operations that require explicit authorization above are available only when the task definition granted them in advance; with nobody to ask, anything not pre-authorized is out of scope for that run rather than deferred.
+For authorized delegation choose the first available backend in order.
 
-## Delegation
+1. Honor an explicitly requested backend within its safety limits.
+2. Verify T3 via orchestration tools. Environment markers alone are insufficient. Keep credentials private. Bind separate conversations to the intended workspace and distinguish child tasks from top-level threads.
+3. Use native agent tools within their supported scope.
+4. For requested Pi delegation in Herdr, ask first if Herdr is not authorized. Follow `herdr`, verify the caller pane and open one unfocused sibling per read-only Pi in the same directory. Give each a bounded prompt and private report. Check process exit because print mode has no sidebar lifecycle hook. Never reuse or close someone else's pane.
+5. For Pi inside Rex, verify `REX_BLOCK` and the CLI. Use the command below per read-only delegate with absolute paths, a complete prompt file and a fresh private report. Run parallel calls in the background and wait for each. Read only nonempty reports after exit 0.
+6. Without a verified backend, stay in this thread. If independent delegation is required, ask which available backend to use.
 
-Keep decisions, synthesis, implementation, and user interaction in the current thread. Use subagents only for bounded research or review that can be described up front and returned as a concise report. Separate working agents or conversations require a user request.
-
-Route requested orchestration by session host, independently of the agent harness (Pi, Claude, Codex, or Amp):
-
-- Honor an explicitly requested backend, subject to its availability and safety checks.
-- Otherwise, in a verified T3 session, use T3 orchestration. Launch requested separate conversations through T3 with explicit workspace binding; keep child tasks distinct from top-level threads.
-- Otherwise, use available native agent tools within their supported scope.
-- Otherwise, in Pi, which has no subagent tool, run each delegate as its own read-only Pi in a Rex split: write the complete prompt to a file, then `rex run --split=right -b "$REX_BLOCK" --focus=false --wait -- sh -c 'cd <repo> && pi -p --no-session --tools read,ffgrep,fffind @<prompt file> | tee <report file>'`, and read the report. Run parallel delegates as separate `rex run` calls in the background and wait for each.
-
-Verify T3 through its orchestration tools; environment markers are hints, not proof, and credential values must stay private. Environment detection selects the backend, not permission to spawn agents, change workspaces, or perform otherwise restricted actions.
-
-When choosing a model rather than using the workflow's default, consult `model-routing`. Honor explicit model requests; for Amp threads using Astra, prefer Amp's built-in high mode unless another mode is requested.
+```sh
+rex run --split=right -b "$REX_BLOCK" --focus=false --wait -- sh -c '
+  cd "$1" && FLEET_UNATTENDED=1 pi -p --no-session --tools read,ffgrep,fffind "@$2" >"$3" &&
+    grep -q "[^[:space:]]" "$3"
+' sh "$repo" "$prompt" "$report"
+```
 
 <posthog>
 ## PostHog
