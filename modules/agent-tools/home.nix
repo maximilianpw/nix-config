@@ -121,14 +121,17 @@ in {
   sops.secrets.linear-api-key = lib.mkIf (isDarwin || isWSL) {mode = "0400";};
 
   home = {
-    packages = [
-      pkgs.antigravity-cli
-      pkgs.cloudflared
-      pkgs.executor
-      pkgs.skills
-      # Pi's `browser` tool (pi-config) runs it from PATH.
-      pkgs.terminal-browser
-    ];
+    packages =
+      [
+        pkgs.antigravity-cli
+        pkgs.cloudflared
+        pkgs.executor
+        pkgs.skills
+        # Pi's `browser` tool (pi-config) runs it from PATH.
+        pkgs.terminal-browser
+      ]
+      # Codex probes PATH for bwrap when the workspace sandbox is enabled.
+      ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
 
     sessionVariables = {
       CFPASTE_PRIVATE_ORIGIN = "https://paste.maximilian.pw";

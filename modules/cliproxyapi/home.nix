@@ -155,6 +155,18 @@
   # system-only fallback; macOS's system store alone can miss public roots.
   claudeCertStore.CLAUDE_CODE_CERT_STORE.unlessSet = "bundled,system";
   codexOverrides = lib.concatMap (override: ["-c" override]);
+  # Leave ~/.codex/config.toml writable for MCP registration, trust and UI state.
+  codexDefaults = codexOverrides [
+    "model=${builtins.toJSON cliProxy.defaultModel}"
+    ''model_reasoning_effort="high"''
+    ''approval_policy="on-request"''
+    ''approvals_reviewer="auto_review"''
+    ''default_permissions=":workspace"''
+    ''tui.status_line=["model-with-reasoning","approval-mode","context-remaining","current-dir","git-branch"]''
+    ''tui.terminal_title=["spinner","project","task-progress"]''
+    ''cli_auth_credentials_store="file"''
+    ''mcp_oauth_credentials_store="file"''
+  ];
 
   # These shadow the package binaries of the same name so every agent CLI
   # defaults to the proxy; *-direct keeps first-party access for diagnosis.
@@ -187,29 +199,22 @@
       # computer server's 61 tools alone are about 50k tokens.
       args = ["--model" kimiModel "--effort" "max" "--disallowedTools" "mcp__computer"];
     };
-    # Command-line overrides keep proxy routing declarative while leaving
-    # ~/.codex/config.toml as Codex's writable persistence target.
     codex = {
       program = lib.getExe pkgs.codex;
       needsProxyKey = true;
-      args = codexOverrides [
-        "model=${builtins.toJSON cliProxy.defaultModel}"
-        ''model_provider="cliproxyapi"''
-        ''cli_auth_credentials_store="file"''
-        ''mcp_oauth_credentials_store="file"''
-        ''model_providers.cliproxyapi.name="CLIProxyAPI"''
-        "model_providers.cliproxyapi.base_url=${builtins.toJSON "${proxyBaseUrl}/v1"}"
-        ''model_providers.cliproxyapi.env_key="CLIPROXYAPI_API_KEY"''
-        ''model_providers.cliproxyapi.wire_api="responses"''
-      ];
+      args =
+        codexDefaults
+        ++ codexOverrides [
+          ''model_provider="cliproxyapi"''
+          ''model_providers.cliproxyapi.name="CLIProxyAPI"''
+          "model_providers.cliproxyapi.base_url=${builtins.toJSON "${proxyBaseUrl}/v1"}"
+          ''model_providers.cliproxyapi.env_key="CLIPROXYAPI_API_KEY"''
+          ''model_providers.cliproxyapi.wire_api="responses"''
+        ];
     };
     codex-direct = {
       program = lib.getExe pkgs.codex;
-      args = codexOverrides [
-        "model=${builtins.toJSON cliProxy.defaultModel}"
-        "cli_auth_credentials_store=file"
-        "mcp_oauth_credentials_store=file"
-      ];
+      args = codexDefaults;
     };
     grok = {
       program = lib.getExe pkgs.grok;

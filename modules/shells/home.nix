@@ -9,8 +9,8 @@
   ...
 }: let
   agentAliases = {
-    c = "DISABLE_ZOXIDE=1 claude --dangerously-skip-permissions";
-    ccc = "codex --yolo";
+    c = "codex";
+    ccc = "codex";
     oc = "opencode";
     p = "pi";
   };
