@@ -20,8 +20,8 @@
 
   # Bump after a bun.lock or recipe change: the build fails with the new hash.
   hashes = {
-    linux-x64 = "sha256-0Rr4SBOJiWeZmmD2angnoAf/X2t0+r0ni0d6L+11u90=";
-    darwin-arm64 = "sha256-0Rr4SBOJiWeZmmD2angnoAf/X2t0+r0ni0d6L+11u90=";
+    linux-x64 = "sha256-ADYa0ieUBs7AQzElbC8iYMhWlpArZZKYYgWfUKcidc4=";
+    darwin-arm64 = "sha256-ADYa0ieUBs7AQzElbC8iYMhWlpArZZKYYgWfUKcidc4=";
   };
 
   buildPhase = ''

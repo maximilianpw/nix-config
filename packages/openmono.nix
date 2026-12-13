@@ -6,11 +6,11 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "openmono";
-  version = "1.001";
+  version = "1.002";
 
   src = fetchurl {
     url = "https://github.com/anomalyco/openmono/releases/download/v${version}/OpenMonoAll-${version}.zip";
-    hash = "sha256-lCTswIYVC5q++nyJJ7R08ridjVaFpeBnuJMygJwjDmY=";
+    hash = "sha256-fi2D/WhQQ/wD8dc3kfCqi6PEgdEeMTdwFPnI8n6MOg4=";
   };
 
   nativeBuildInputs = [unzip];
