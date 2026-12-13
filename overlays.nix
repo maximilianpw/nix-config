@@ -146,17 +146,17 @@ inputs: [
     # in this tag. Drop the pin once nixpkgs-unstable reaches 1.106.3; until
     # then scripts/ci/update-packages.sh keeps it current.
     tailscale = prev.tailscale.overrideAttrs (_: let
-      version = "1.106.3";
+      version = "1.106.5";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale";
         tag = "v${version}";
-        hash = "sha256-xdNOzdp+ZI4y2zL4nYnvccFxq/cchQ+S3AG3Qwyf2/w=";
+        hash = "sha256-A8aF0VnBCGVS4tUPtZhesNIFZhhA/Yy6vyNmVWJBV3I=";
       };
       patches = [];
-      vendorHash = "sha256-OtxkMh/cpH2wN0+yThIRCVgtTwzK7rCqDl0LDgrVEYg=";
+      vendorHash = "sha256-NCb6McDN52eo4QAeLyMTg7U7pNPeX91yy85LGv9sNJA=";
     });
     # The fish tests hit sandbox limits on macOS. Leave Linux untouched so
     # direnv and its dependents (including mise) use the upstream cache.

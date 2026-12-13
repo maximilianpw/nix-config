@@ -1,21 +1,21 @@
 {
-  "version": "0.0.0-dev-277",
+  "version": "0.0.0-dev-358",
   "sources": {
     "x86_64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/a982b4a76bfeb1f8cb440c393cdc8da482d60a5781db6dc75d199721e646a716/deadbolt-0.0.0-dev-277-linux-x64.tar.gz",
-      "hash": "sha256-qYK0p2v+sfjLRAw5PNyNpILWCleB223HXRmXIeZGpxY="
+      "url": "https://anoma.ly/release/deadbolt/files/a7327d1c153348f33d847f9ad40fef4b05d34f387832d30537feafb6aff9045b/deadbolt-0.0.0-dev-358-linux-x64.tar.gz",
+      "hash": "sha256-pzJ9HBUzSPM9hH+a1A/vSwXTTzh4MtMFN/6vtq/5BFs="
     },
     "aarch64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/e8bc70163b8e088feda90b581fb868a712c74c2c39128f10b3eb7ad9b4a8f32b/deadbolt-0.0.0-dev-277-linux-arm64.tar.gz",
-      "hash": "sha256-6LxwFjuOCI/tqQtYH7hopxLHTCw5Eo8Qs+t62bSo8ys="
+      "url": "https://anoma.ly/release/deadbolt/files/a73ba468fbbad3693dec4db0d7d384c7c62fb1f8a24c9903f68d64aa8b1d9efb/deadbolt-0.0.0-dev-358-linux-arm64.tar.gz",
+      "hash": "sha256-pzukaPu602k97E2w19OEx8YvsfiiTJkD9o1kqosdnvs="
     },
     "aarch64-darwin": {
-      "url": "https://anoma.ly/release/deadbolt/files/aa78951540fdcd6b835773e122df135ac6dcc71bc89199ddd64cf92ab0ee82a9/Deadbolt-0.0.0-dev-277-macos-universal.zip",
-      "hash": "sha256-qniVFUD9zWuDV3PhIt8TWsbcxxvIkZnd1kz5KrDugqk="
+      "url": "https://anoma.ly/release/deadbolt/files/5191b3a694332ca03172a1dd11e1dfd1dd25ccee7f8d1f6d9ad22b141264dd8c/Deadbolt-0.0.0-dev-358-macos-universal.zip",
+      "hash": "sha256-UZGzppQzLKAxcqHdEeHf0d0lzO5/jR9tmtIrFBJk3Yw="
     }
   },
   "extension": {
-    "url": "https://anoma.ly/release/deadbolt/files/63368a9431d20eddd04decb2cabb0d759d7e1a0877ab9c248af564f551292222/deadbolt-extension-0.0.0-dev-277.zip",
-    "hash": "sha256-YzaKlDHSDt3QTeyyyrsNdZ1+Ggh3q5wkivVk9VEpIiI="
+    "url": "https://anoma.ly/release/deadbolt/files/2efb51f87c957459103b5d7209bba4e3e81c40bb3cd34a54772f3e6bed972e9c/deadbolt-extension-0.0.0-dev-358.zip",
+    "hash": "sha256-LvtR+HyVdFkQO11yCbuk4+gcQLs800pUdy8+a+2XLpw="
   }
 }
