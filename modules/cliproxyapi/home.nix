@@ -31,16 +31,21 @@
   kimiModel = "kimi-k3";
   grokModel = "grok-4.6";
 
-  # The newest ChatGPT model per tier the proxy serves, plus the default and
-  # GPT-6.1 Sol, which model-routing uses for cheap high-volume work. The
-  # 272k context matches the cap Codex and OpenCode apply to ChatGPT sign-ins.
-  gptModels = {
+  # Keep older IDs available to resume sessions pinned to them.
+  otherGptModels = {
     "gpt-6.2-astra" = "GPT-6.2 Astra";
-    "gpt-6.2-sol" = "GPT-6.2 Sol";
     "gpt-6.1-sol" = "GPT-6.1 Sol";
     "gpt-6.1-terra" = "GPT-6.1 Terra";
     "gpt-6-luna" = "GPT-6 Luna";
   };
+  # Proxy access works on hosts without a Claude Agent login.
+  routedModels = {
+    "gpt-6.3-astra" = "GPT-6.3 Astra";
+    "gpt-6.2-sol" = "GPT-6.2 Sol";
+    "claude-opus-5-5" = "Claude Opus 5.5";
+    "claude-fable-5-2" = "Claude Fable 5.2";
+  };
+  efforts = ["low" "medium" "high" "xhigh" "max"];
   openCodeModel = {
     name,
     inputModalities,
@@ -59,14 +64,30 @@
     };
   };
   openCodeModels =
-    lib.mapAttrs (_: displayName:
-      openCodeModel {
+    lib.mapAttrs (id: displayName:
+      lib.recursiveUpdate (openCodeModel {
         name = "${displayName} via CLIProxyAPI";
         inputModalities = ["text" "image"];
         contextLength = 272000;
         outputLength = 128000;
-      })
-    gptModels
+      }) (lib.optionalAttrs (builtins.hasAttr id routedModels) {
+        # OpenCode run can omit the default model's variant on the wire.
+        body.reasoning_effort =
+          if id == "gpt-6.2-sol"
+          then "medium"
+          else "high";
+        capabilities.reasoning = {
+          supported = true;
+          effort = efforts;
+        };
+        variants =
+          map (effort: {
+            id = effort;
+            body.reasoning_effort = effort;
+          })
+          efforts;
+      }))
+    (otherGptModels // routedModels)
     // builtins.listToAttrs (map (model:
       lib.nameValuePair "${cliProxy.openCodeZen.prefix}/${model.id}" (openCodeModel {
         name = "${model.displayName} via OpenCode Zen";
@@ -74,13 +95,11 @@
       }))
     cliProxy.openCodeZen.chatModels);
 
-  opencodeConfig = assert lib.assertMsg (gptModels ? ${cliProxy.defaultModel}) "OpenCode must list the default ChatGPT model ${cliProxy.defaultModel}";
+  opencodeConfig = assert lib.assertMsg (routedModels ? ${cliProxy.defaultModel}) "OpenCode must list the default ChatGPT model ${cliProxy.defaultModel}";
     lib.recursiveUpdate
     (builtins.fromJSON (builtins.readFile (agentConfigDirectory + "/opencode/cliproxyapi.json")))
     {
-      # Claude leads in OpenCode, matching the model-routing skill; the
-      # ChatGPT default stays for Codex and Pi.
-      model = "claude-agent/opus";
+      model = "cliproxyapi/${cliProxy.defaultModel}#high";
       # Skills that need OpenCode's Code Mode agents (cliproxyapi.json enables
       # them); modules/agent-tools/skills.nix keeps them from other harnesses.
       skills = ["${(import ../agent-tools/npins).agent-skills}/opencode-skills"];
@@ -235,8 +254,8 @@
       needsProxyKey = true;
       # Claude Agent runs Claude Code; use the proxy `claude` wrapper so it
       # draws on the proxy's subscription pool. The background server keeps
-      # the environment of the launch that started it. Its models (Opus, Fable,
-      # ...) appear only after a one-time `opencode auth login claude-agent`,
+      # the environment of the launch that started it. Claude Agent IDs
+      # appear only after a one-time `opencode auth login claude-agent`,
       # which OpenCode keeps in its state, not in this config.
       env.OPENCODE_CLAUDE_PATH = "${config.home.homeDirectory}/.local/bin/claude";
     };

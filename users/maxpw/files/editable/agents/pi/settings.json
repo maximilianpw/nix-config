@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "defaultProvider": "pi-claude-cli",
-  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "cliproxyapi",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "defaultTools": [
     "+codemode",
@@ -14,11 +14,11 @@
   "followUpMode": "all",
   "enableInstallTelemetry": false,
   "theme": "catppuccin-macchiato",
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.10.0",
   "collapseChangelog": true,
   "enabledModels": [
-    "cliproxyapi/gpt-6.1-sol",
-    "cliproxyapi/gpt-6.2-astra",
+    "cliproxyapi/gpt-6.2-sol",
+    "cliproxyapi/gpt-6.3-astra",
     "pi-claude-cli/claude-opus-5-5",
     "pi-claude-cli/claude-fable-5-2"
   ],
