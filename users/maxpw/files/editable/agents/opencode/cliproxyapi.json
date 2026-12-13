@@ -17,7 +17,7 @@
     }
   },
   "plugins": [
-    { "package": "@plannotator/opencode@0.29.24" },
+    { "package": "@plannotator/opencode@0.29.29" },
     "opencode-mobile-notifications"
   ],
   "permissions": [
