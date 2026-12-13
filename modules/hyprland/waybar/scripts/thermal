@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# hwmon numbers change at boot. coretemp exposes the package as temp1.
+for sensor in /sys/class/hwmon/hwmon*; do
+  [[ -r $sensor/name && $(<"$sensor/name") == coretemp && -r $sensor/temp1_input ]] || continue
+  degrees=$(( $(<"$sensor/temp1_input") / 1000 ))
+  class=normal
+  if (( degrees >= 95 )); then
+    class=critical
+  elif (( degrees >= 85 )); then
+    class=warning
+  fi
+  tooltip="CPU package · ${degrees}°C"
+  # Every core reports the same package counter. Read just one.
+  counter=/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_total_time_ms
+  if [[ -r $counter ]]; then
+    tooltip+=" · Throttled $(<"$counter") ms since boot"
+  fi
+  jq -cn --arg text "${degrees}°C" --arg class "$class" --arg tooltip "$tooltip" '{text:$text, class:$class, tooltip:$tooltip}'
+  exit
+done
+echo '{"text":""}'

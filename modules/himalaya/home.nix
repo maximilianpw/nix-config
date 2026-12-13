@@ -57,11 +57,13 @@ in {
         imap = {
           host = "127.0.0.1";
           port = 1143;
+          authentication = "plain";
           tls.useStartTls = true;
         };
         smtp = {
           host = "127.0.0.1";
           port = 1025;
+          authentication = "plain";
           tls.useStartTls = true;
         };
 

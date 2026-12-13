@@ -2,7 +2,7 @@
   description = "NixOS & Nix-Darwin configuration by @maximilianpw";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     # Nix packaging was added after v0.1.7; keep its Python 3.14 package set.
@@ -13,7 +13,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     fleet = {
@@ -40,10 +40,9 @@
       flake = false;
     };
 
-    # Private homelab MCP; pin an upstream release and consume its package.
+    # Its node_modules hash depends on the Bun version in its own lockfile.
     homelab-mcp = {
       url = "git+ssh://git@github.com/maximilianpw/homelab-mcp?ref=refs/tags/v0.1.1";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Own music server; consume its package rather than vendoring its source.
@@ -104,7 +103,7 @@
       flake = false;
     };
 
-    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
     hyprland.url = "github:hyprwm/Hyprland";
@@ -221,6 +220,7 @@
     # Locked reprovisioning tool. The layout itself remains intentionally
     # separate from live mounts and must only be run after a manual disk review.
     apps.x86_64-linux.disko = {
+      meta.description = "Manage disk layouts with Disko";
       type = "app";
       program = "${inputs.disko.packages.x86_64-linux.disko}/bin/disko";
     };
@@ -245,32 +245,8 @@
         editorPackages "x86_64-linux"
         // {
           inherit (pkgs) cloudflared plannotator tailscale;
-          inherit (pkgs) openmono openmono-nerd helium obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
+          inherit (pkgs) openmono openmono-nerd helium crypt-mail obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.x86_64-linux) jj-stack;
-          # Boot stick for installing harry (BOOTSTRAP.md, Installing harry).
-          harry-installer-iso =
-            (nixpkgs.lib.nixosSystem {
-              specialArgs = {
-                inherit inputs;
-                installTarget = {
-                  name = "harry";
-                  inherit (hosts.harry) user;
-                  inherit (self.nixosConfigurations.harry) config;
-                };
-                operatorKey = hosts.joyce.client.key;
-                repository = {
-                  source = self.outPath;
-                  # A dirty tree records its base commit; `git status` on the
-                  # installed checkout then shows the uncommitted changes.
-                  rev = self.rev or (lib.removeSuffix "-dirty" self.dirtyRev);
-                  url = "https://github.com/maximilianpw/nix-config.git";
-                };
-              };
-              modules = [
-                {nixpkgs.hostPlatform = "x86_64-linux";}
-                ./modules/installer/nixos.nix
-              ];
-            }).config.system.build.isoImage;
         };
       aarch64-darwin = let
         pkgs = mkPkgs "aarch64-darwin";
@@ -311,7 +287,7 @@
             statix
           ]
           # On macOS, use the host's Determinate Nix instead of shadowing it.
-          ++ lib.optionals stdenv.isLinux [nix];
+          ++ lib.optionals stdenv.hostPlatform.isLinux [nix];
         shellHook = ''
           # Child terminals need completion/readline support, not stdenv's minimal Bash.
           export SHELL=${pkgs.bashInteractive}/bin/bash

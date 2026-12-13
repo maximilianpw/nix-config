@@ -34,7 +34,9 @@ out="${*: -1}"
 if [[ $out == - ]]; then printf PNG; else printf PNG >"$out"; fi'
 stub wl-copy 'echo "wl-copy $* $(cat)" >>"$TEST_LOG"'
 stub notify-send 'echo "notify-send $*" >>"$TEST_LOG"; [[ -z ${TEST_ACTION:-} ]] || echo "$TEST_ACTION"'
-stub satty 'echo "satty $*" >>"$TEST_LOG"'
+stub satty '
+if [[ $2 == - ]]; then [[ $(cat) == PNG ]]; fi
+echo "satty $*" >>"$TEST_LOG"'
 
 export PATH="$tmpdir/bin:$PATH" HOME="$tmpdir/home" TEST_DIR="$tmpdir" TEST_LOG="$log"
 

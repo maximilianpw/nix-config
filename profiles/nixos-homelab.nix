@@ -6,18 +6,8 @@
   hostRecord,
   ...
 }: {
-  imports = [
-    ./nixos-base.nix
-    ../modules/agent-tools/nixos.nix
-    ../modules/himalaya/nixos.nix
-    ../modules/nixos/keyboard.nix
-    ../modules/nixos/networking.nix
-    ../modules/onepassword/nixos.nix
-    ../modules/ssh/nixos.nix
-    ../modules/user-account/sops-password.nix
-  ];
+  imports = [./nixos-native.nix];
 
-  custom.sops.keySource = "host";
   custom.cliproxyapi.server.enable = true;
 
   home-manager.sharedModules = [

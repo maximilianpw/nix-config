@@ -91,7 +91,7 @@ return {
         "tailwindcss",
         "taplo",
         -- TypeScript 7's native server; prefers a project's node_modules/.bin/tsc
-        -- when it is 7.0+, else tooling.nix's typescript-go.
+        -- when it is 7.0+, else tooling.nix's typescript.
         "tsc",
         "yamlls",
       }

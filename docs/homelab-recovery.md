@@ -175,6 +175,11 @@ and determine who initialized it; do not merge blindly.
 
 ### Home Assistant
 
+On the first upgrade to 2026.11, have an administrator ready to confirm
+the imported HTTP settings under Settings → System → Network within five
+minutes. Verify the loopback listener on port 19123 and access through the
+Cloudflare tunnel after restart. Subsequent changes live in `.storage/http`.
+
 1. Keep Home Assistant stopped and restore the matching `hass` recorder
    database.
 2. Validate and extract the nested archive into another empty staging
@@ -235,12 +240,13 @@ is healthy.
 
 Restore the Servarr managers first: Recyclarr and Unpackerr reuse their API
 keys. Required state is `/var/lib/recyclarr`, `/var/lib/unpackerr`,
-`/var/lib/private/autobrr`, `/var/lib/autobrr-session`, `/var/lib/cross-seed`,
+`/var/lib/private/autobrr`, `/var/lib/cross-seed`,
 `/var/lib/kometa`, `/var/lib/maintainerr` and `/var/lib/tdarr`, with the archived
 package versions or image digests. Keep Tdarr paused and Maintainerr actions
 inactive until the private integration files, Plex/TMDb connections and rule
 definitions check out, then verify autobrr filters, cross-seed matches and
-Recyclarr profiles.
+Recyclarr profiles. Archives from before Autobrr 1.82 also require
+`/var/lib/autobrr-session` when restoring the matching older service.
 
 ### Homelab MCP
 

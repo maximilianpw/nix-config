@@ -6,10 +6,7 @@
 # Imported by machines/harry.nix, so it also generates harry's fileSystems,
 # swapDevices, LUKS initrd entry and boot.resumeDevice.
 #
-# The drive is a Samsung 990 EVO Plus 2 TB. `install-harry` on the installer
-# stick (modules/installer/) replaces REPLACE-WITH-SERIAL with the serial of
-# the one attached drive of this model, never a /dev/nvmeXnY kernel name. The
-# placeholder is not a block device, so nothing can be erased until then.
+# This by-id path names the installed SSD. Repartitioning it erases the system.
 # To inspect the plan by hand:
 #   nix run .#disko -- --dry-run --mode disko ./machines/hardware/harry-disko.nix
 let

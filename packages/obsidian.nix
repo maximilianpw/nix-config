@@ -28,7 +28,7 @@
       url = "${releases}/Obsidian-${version}.AppImage";
       hash = "sha256-UV/0m7Jj0IhBBprcRgAtrpRWLlBB+3dis6Hct74QpRo=";
     };
-    appimageContents = pkgs.appimageTools.extractType2 {inherit pname version src;};
+    appimageContents = pkgs.appimageTools.extract {inherit pname version src;};
   in
     pkgs.appimageTools.wrapType2 {
       inherit pname version src meta;

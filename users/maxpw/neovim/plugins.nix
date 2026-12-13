@@ -85,6 +85,13 @@ in {
   plugins =
     pinned
     // {
+      # Neovim 0.13 deprecated vim.F.if_nil. Drop this when Bufferline catches up.
+      "bufferline.nvim" = pinned."bufferline.nvim".overrideAttrs {
+        postPatch = ''
+          substituteInPlace lua/bufferline/highlights.lua \
+            --replace-fail 'vim.F.if_nil(' 'vim.nonnil('
+        '';
+      };
       # Native Rust matcher / library built by nixpkgs.
       "blink.cmp" = withoutDeps vimPlugins.blink-cmp;
       "codediff.nvim" = withoutDeps vimPlugins.codediff-nvim;

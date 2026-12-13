@@ -115,7 +115,6 @@ in {
     autobrr = {
       enable = true;
       openFirewall = false;
-      secretFile = "/var/lib/autobrr-session/secret";
       settings = {
         host = "127.0.0.1";
         inherit (endpoints.autobrr) port;
@@ -303,24 +302,7 @@ in {
             RestartSec = "10s";
           };
       };
-      autobrr-session = {
-        description = "Create Autobrr's persistent session secret";
-        before = ["autobrr.service"];
-        serviceConfig =
-          privateService "autobrr-session"
-          // {
-            Type = "oneshot";
-            RemainAfterExit = true;
-          };
-        script = ''
-          if [ ! -s /var/lib/autobrr-session/secret ]; then
-            ${lib.getExe pkgs.openssl} rand -hex 32 > /var/lib/autobrr-session/secret
-          fi
-        '';
-      };
       autobrr = {
-        requires = ["autobrr-session.service"];
-        after = ["autobrr-session.service"];
         serviceConfig = {
           StateDirectoryMode = "0700";
           UMask = "0077";

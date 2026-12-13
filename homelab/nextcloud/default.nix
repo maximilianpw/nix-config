@@ -43,8 +43,6 @@ in {
     };
   };
 
-  sops.secrets.nextcloud-admin-password = {};
-
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud34;
@@ -72,8 +70,6 @@ in {
     database.createLocally = true;
     config = {
       dbtype = "pgsql";
-      adminuser = "admin";
-      adminpassFile = config.sops.secrets.nextcloud-admin-password.path;
     };
 
     settings = {

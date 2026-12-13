@@ -6,30 +6,59 @@ The age private key for decrypting secrets is stored in **1Password** for secure
 
 ## Initial Setup
 
-### 1. Get an age key
+### Setting up a New NixOS Machine
 
-**Retrieve existing key from 1Password**
+Harry and Kim read system secrets from the root-owned file
+`/var/lib/sops-nix/key.txt`. On a fresh installation, boot into the
+installed system and sign in to 1Password. Run this in Bash to validate
+the identity before installing it. The final link fails if a key already
+exists. Keep the previous key available during any later rotation.
 
 ```bash
-# Install 1Password CLI and age
 nix-shell -p _1password-cli age
-
-# Authenticate with 1Password
-eval $(op signin)
-
-# Retrieve the age private key
-mkdir -p ~/.config/sops/age
-echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt
-op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt
-chmod 600 ~/.config/sops/age/keys.txt
-
-# Display your public key to verify
-age-keygen -y ~/.config/sops/age/keys.txt
+set -eo pipefail
+eval "$(op signin)"
+sudo -v
+sudo install -d -m 0700 /var/lib/sops-nix
+op item get "sops nixos pq" --vault Personal --fields password --reveal |
+  sudo sh -ec '
+    cd /var/lib/sops-nix
+    tmp=$(mktemp .key.XXXXXXXX)
+    trap "rm -f -- $tmp" EXIT
+    cat > "$tmp"
+    "$1" -y "$tmp"
+    ln -T "$tmp" key.txt
+  ' sh "$(command -v age-keygen)"
 ```
 
-### 2. Verify your public key in .sops.yaml
+Check the public recipient against `admin_max` before running `make rebuild`.
+Harry has no Home Manager secrets. Keep its user account free of admin
+identity copies.
 
-Confirm the key printed in step 1 matches the `admin_max` recipient in
+### Darwin and WSL
+
+These hosts use the user identity for the CLIProxyAPI client token and
+Home Manager secrets. On a fresh account, run the following in Bash.
+
+```bash
+nix-shell -p _1password-cli age
+set -eo pipefail
+eval "$(op signin)"
+umask 077
+mkdir -p ~/.config/sops/age
+(
+  cd ~/.config/sops/age
+  tmp=$(mktemp .key.XXXXXXXX)
+  trap 'rm -f -- "$tmp"' EXIT
+  op item get "sops nixos pq" --vault Personal --fields password --reveal > "$tmp"
+  age-keygen -y "$tmp"
+  ln "$tmp" keys.txt
+)
+```
+
+### Verify your public key in .sops.yaml
+
+Confirm the public key printed above matches the `admin_max` recipient in
 `../.sops.yaml`. If intentionally rotating it, update the public recipient and
 run `sops updatekeys -y` then `sops rotate -i` on every `secrets/*.yaml` while
 the old key is still available.
@@ -98,53 +127,16 @@ nix-shell -p sops --run "sops secrets/secrets.yaml"
 # Rebuild your system
 ```
 
-## Setting up a New Machine
-
-When installing NixOS on a new system, you need to place the age key before rebuilding:
-
-```bash
-# 1. Retrieve the key from 1Password
-mkdir -p ~/.config/sops/age
-nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt'
-chmod 600 ~/.config/sops/age/keys.txt
-
-# 2. Place it in the system location for sops-nix
-sudo mkdir -p /var/lib/sops-nix
-sudo cp ~/.config/sops/age/keys.txt /var/lib/sops-nix/key.txt
-sudo chmod 600 /var/lib/sops-nix/key.txt
-sudo chown root:root /var/lib/sops-nix/key.txt
-
-# 3. Verify the key is in place
-sudo ls -la /var/lib/sops-nix/key.txt
-# Should show: -rw------- 1 root root
-
-# 4. Now you can rebuild
-sudo nixos-rebuild switch --flake .#MACHINE_NAME
-
-# 5. Verify secrets are decrypted
-ls -la /run/secrets/maxpw-password
-```
-
-On Darwin and WSL, only the user key is needed. System sops-nix uses it for the
-CLIProxyAPI client token, and Home Manager uses it for user secrets:
-
-```bash
-mkdir -p ~/.config/sops/age
-nix-shell -p _1password-cli age --run 'echo "# created: $(date -Iseconds)" > ~/.config/sops/age/keys.txt && eval $(op signin) && op item get "sops nixos pq" --fields password --reveal >> ~/.config/sops/age/keys.txt'
-chmod 600 ~/.config/sops/age/keys.txt
-```
-
 ## Troubleshooting
 
-If you get decryption errors:
+If decryption fails, check the identity for the affected host.
 
-1. Make sure your age private key is in both:
-   - `~/.config/sops/age/keys.txt` (for local editing and Darwin/WSL system and Home Manager secrets)
-   - `/var/lib/sops-nix/key.txt` (for standard NixOS system decryption)
-2. Verify the public key in `.sops.yaml` matches your private key:
-   ```bash
-   age-keygen -y ~/.config/sops/age/keys.txt
-   # Should match the key in .sops.yaml
-   ```
-3. Ensure the secrets file was encrypted with the correct key
-4. If key is missing, retrieve it from 1Password (see "Setting up a New Machine" above)
+- On Harry and Kim, check that `/var/lib/sops-nix/key.txt` is a regular
+  file owned by root with mode `0600`. Run `make rebuild` only when ready
+  to activate. Its preflight checks that the key decrypts `secrets.yaml`.
+- On Darwin and WSL, check `~/.config/sops/age/keys.txt` and compare
+  the output of `age-keygen -y ~/.config/sops/age/keys.txt` with the
+  recipient in `.sops.yaml`.
+
+Confirm that the encrypted file includes the intended recipient. For a
+missing identity, follow [Initial Setup](#initial-setup).

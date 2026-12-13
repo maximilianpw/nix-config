@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       full_builds:
-        description: 'Also build Kim and the Cuno WSL image, and build Joyce even if no change affects it'
+        description: 'Also build Kim, Harry and the Cuno WSL image, and build Joyce even if no change affects it'
         type: boolean
         required: false
         default: false
@@ -135,7 +135,11 @@ jobs:
           nix eval --raw .#checks.x86_64-linux.eval-cuno.drvPath
           nix eval --raw .#checks.aarch64-darwin.eval-joyce.drvPath
 
-  build-kim:
+  build-nixos:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [kim, harry]
     if: github.event_name == 'workflow_dispatch' && inputs.full_builds == true
     needs: [flake-health, lint, shell-safety, regression-checks, eval-profiles]
     runs-on: ubuntu-latest
@@ -152,7 +156,7 @@ jobs:
           # `cachix use` writes a user-level `substituters` that replaces the
           # caches nix-setup configures; nix-setup already reads this cache.
           skipAddingSubstituter: 'true'
-      - run: nix build .#nixosConfigurations.kim.config.system.build.toplevel --no-link
+      - run: nix build .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel --no-link
 
   build-cuno-image:
     if: github.event_name == 'workflow_dispatch' && inputs.full_builds == true
@@ -199,7 +203,7 @@ jobs:
         with:
           name: maximilianpw
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-          # See build-kim.
+          # See build-nixos.
           skipAddingSubstituter: 'true'
           # Fenix's toolchain is unpacked from rust-lang.org downloads and is
           # quicker to fetch again than to store on every bump.

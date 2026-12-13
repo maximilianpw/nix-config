@@ -103,7 +103,8 @@
 
   settingsOverride = (pkgs.formats.json {}).generate "vicinae-nix-settings.json" settings;
   configuredVicinae = pkgs.symlinkJoin {
-    name = "vicinae-configured";
+    pname = "vicinae-configured";
+    inherit (pkgs.vicinae) version;
     meta.mainProgram = "vicinae";
     paths = [pkgs.vicinae];
     nativeBuildInputs = [pkgs.makeWrapper];

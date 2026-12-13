@@ -3,6 +3,7 @@
   homeFiles,
   hostRecord,
   lib,
+  osConfig,
   pkgs,
   ...
 }: let
@@ -136,17 +137,19 @@ in {
             after_sleep_cmd = dpms "on";
             inhibit_sleep = 3;
           };
-          listener = [
-            {
-              timeout = 600;
-              on-timeout = "loginctl lock-session";
-            }
-            screenOff
-            {
+          listener =
+            [
+              {
+                timeout = 600;
+                on-timeout = "loginctl lock-session";
+              }
+              screenOff
+            ]
+            ++ lib.optional osConfig.services.upower.enable {
               timeout = 3600;
-              on-timeout = "systemctl hibernate";
-            }
-          ];
+              # Query system power, ignoring discharging Bluetooth peripherals.
+              on-timeout = ''test "$(busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)" = "b true" && systemctl hibernate'';
+            };
         }
         else {listener = [screenOff];};
     };

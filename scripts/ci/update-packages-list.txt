@@ -1,5 +1,6 @@
 helium
 obsidian
+crypt-mail
 cua-driver
 deadbolt
 tunarr

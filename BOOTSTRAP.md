@@ -4,7 +4,6 @@ How to get this config running on a machine, from "blank hardware" to "daily
 driver". There are three scenarios, from most to least work:
 
 1. [Brand-new NixOS machine from an ISO](#scenario-1-new-nixos-machine-from-an-iso)
-   (harry, whose config already exists: [Installing harry](#installing-harry-framework-laptop-13-pro))
 2. [New (or wiped) Mac](#scenario-2-new-or-wiped-mac)
 3. [Reinstalling an existing host / repo already cloned](#scenario-3-existing-host)
 
@@ -56,8 +55,9 @@ Boot the ISO, then partition and install. Two options:
 
 Create your user during install (or in the minimal config) so you can log in.
 
-harry is installed from the flake instead; see
-[Installing harry](#installing-harry-framework-laptop-13-pro).
+Harry already has a disk layout in `machines/hardware/harry-disko.nix`.
+Its by-id path points to the installed SSD. Running Disko in destructive
+mode on that drive erases the live system.
 
 ### 2. First boot: clone the repo
 
@@ -84,21 +84,11 @@ machine can just pull a working config.
 
 ### 4. Place the sops age key (prevents lockout)
 
-The key lives in 1Password (vault: Personal, item: "sops nixos pq"). Full
-details in `secrets/README.md`; the short version:
-
-```bash
-mkdir -p ~/.config/sops/age
-nix-shell -p _1password-cli --run \
-  'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
-  >> ~/.config/sops/age/keys.txt
-chmod 600 ~/.config/sops/age/keys.txt
-
-sudo mkdir -p /var/lib/sops-nix
-sudo cp ~/.config/sops/age/keys.txt /var/lib/sops-nix/key.txt
-sudo chmod 600 /var/lib/sops-nix/key.txt
-sudo chown root:root /var/lib/sops-nix/key.txt
-```
+Harry and Kim read system secrets from `/var/lib/sops-nix/key.txt`.
+Restore the host identity from a trusted source or provision the admin
+identity from 1Password using [the secrets guide](secrets/README.md).
+The file must be a regular file owned by root with mode `0600`. Keep the
+identity out of the checkout and the login user's home directory.
 
 ### 5. Bootstrap and rebuild
 
@@ -126,80 +116,11 @@ successful rebuild:
       live service paths
 - [ ] Verify secrets decrypted: `ls -la /run/secrets/`
 
-## Installing harry (Framework Laptop 13 Pro)
-
-harry boots a custom installer built from this flake
-(`modules/installer/`). It carries a snapshot of the repository, starts with
-Colemak-DH and the newest kernel, and `install-harry` does the rest: it
-records the drive serial, generates the hardware file, checks that harry
-evaluates, then erases the disk only after you type `harry`. The disk is a
-Samsung 990 EVO Plus 2 TB, encrypted with LUKS (layout in
-`machines/hardware/harry-disko.nix`).
-
-The stick holds nothing secret: no age key, Wi-Fi password, LUKS passphrase
-or GitHub token. The age key travels from the Mac over SSH during the
-install and stays in the installer's RAM until it is copied onto the
-encrypted disk. Pushing comes later through the 1Password SSH agent.
-
-### On the Mac
-
-1. Commit and push first: the installed checkout starts from the commit the
-   stick was built from.
-2. Build the image and write it to a USB stick (4 GB+). Check the disk
-   number twice, since `dd` overwrites the whole device:
-
-   ```bash
-   nix build .#packages.x86_64-linux.harry-installer-iso
-   diskutil list                    # find the stick, e.g. /dev/disk4
-   diskutil unmountDisk /dev/diskN
-   sudo dd if=result/iso/harry-installer.iso of=/dev/rdiskN bs=4m status=progress
-   ```
-
-   Rebuild the stick whenever harry's configuration changes before the
-   install.
-
-### In the installer
-
-1. Power on tapping **F2**, set *Administer Secure Boot → Enforce Secure
-   Boot* to **Disabled**, save with F10. Then power on tapping **F12** and
-   pick the USB stick. You are logged in as `nixos`, typing Colemak-DH.
-2. Run `install-harry`. Without Ethernet it opens `nmtui` to join Wi-Fi.
-3. When it asks for the age key, run the command it shows on the Mac:
-
-   ```bash
-   op item get "sops nixos pq" --vault Personal --fields password --reveal |
-     ssh -o IdentityAgent=~/.1password/agent.sock -o UserKnownHostsFile=/dev/null \
-       nixos@harry-installer.local install-harry receive-key
-   ```
-
-   Accept the host key only if its fingerprint matches the one on the
-   laptop's screen; otherwise the key could go to another machine on the
-   network. The installer accepts only the identity whose recipient is
-   `&admin_max` in `.sops.yaml`.
-4. Type `harry` to erase the drive, set the LUKS passphrase twice, and wait
-   for the install. When it says done, run `reboot` and remove the stick.
-
-### After the first boot
-
-1. Type the LUKS passphrase, then log in as `maxpw` at tuigreet; Hyprland
-   starts.
-2. Commit the two machine-local edits (`git status` also shows anything the
-   stick was built from that was not pushed):
-
-   ```bash
-   cd ~/nix-config
-   git add machines/hardware/harry.nix machines/hardware/harry-disko.nix
-   git commit -m "feat(harry): record disk serial and generated hardware config"
-   ```
-
-3. Run `./scripts/rebuild/bootstrap.sh` once; it links `/etc/nixos` and
-   checks the keys.
-4. Work through the [post-install checklist](#6-post-install-checklist)
-   (1Password SSH agent, SSH remote, push, `sudo tailscale up`).
-5. Laptop extras: `fprintd-enroll` for the fingerprint reader, and
-   `fwupdmgr refresh && fwupdmgr update` for firmware.
-6. Enrol harry in Fleet and, optionally, give it its own sops recipient:
-   [Adding a new host](#adding-a-new-host), steps 4 and 5.
+For Harry, check that fingerprint login works with the lid open and password
+login works when docked. Choose an encrypted backup destination outside the
+laptop for local documents, unpushed repositories and application data.
+Verify a restore in a scratch directory. Kim's scheduled Borg job covers Kim
+only. Keep recovery identities in a separate recovery kit.
 
 ## Scenario 2: New (or wiped) Mac
 
@@ -228,11 +149,12 @@ encrypted disk. Pushing comes later through the 1Password SSH agent.
    ```bash
    git clone https://github.com/maximilianpw/nix-config.git ~/nix-config
    cd ~/nix-config
-   mkdir -p ~/.config/sops/age
-   nix-shell -p _1password-cli --run \
-     'eval $(op signin); op item get "sops nixos pq" --fields password --reveal' \
-     >> ~/.config/sops/age/keys.txt
-   chmod 600 ~/.config/sops/age/keys.txt
+   ```
+
+   Follow [Darwin and WSL key setup](secrets/README.md#darwin-and-wsl)
+   before starting the bootstrap script.
+
+   ```bash
    ./scripts/rebuild/bootstrap.sh
    ```
 
@@ -287,11 +209,10 @@ checks and will tell you if either key is missing.
    add only its public key and stable IPv4/IPv6 Tailscale addresses to the
    host's `client` record in `lib/hosts.nix`, then apply the normalized trust
    set to the peers.
-5. **Secrets** (NixOS only): place the admin Age identity from 1Password. To
-   give the new machine its own recipient, run `age-keygen -pq` on it, append
-   the identity to `/var/lib/sops-nix/key.txt`, add only the printed
-   `age1pq1…` recipient to `.sops.yaml`, then run `sops updatekeys -y` on
-   every `secrets/*.yaml`.
+5. On native NixOS, provision the system key as described in step 4 of
+   Scenario 1. Before enrolling a laptop as a SOPS recipient, separate its
+   required secrets from server credentials. Each recipient can decrypt
+   every value in the file.
 6. Commit, push, and run the bootstrap on the new machine. Start Tailscale and
    verify the inventory key resolves through MagicDNS before testing Fleet.
 

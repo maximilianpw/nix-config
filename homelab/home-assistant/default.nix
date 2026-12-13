@@ -43,8 +43,6 @@ in {
 
   services.home-assistant = {
     enable = true;
-    # Reached only via the Cloudflare tunnel; no LAN port.
-    openFirewall = false;
 
     extraPackages = ps:
       with ps; [
@@ -101,6 +99,8 @@ in {
         time_zone = "Europe/Paris";
         external_url = homeassistant.url;
       };
+      # Keep the loopback and proxy settings for the first 2026.11 import.
+      # Confirm the trial in Settings → System → Network within five minutes.
       http = {
         server_host = "127.0.0.1";
         server_port = homeassistant.port;

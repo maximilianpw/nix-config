@@ -2,6 +2,7 @@
 """Refresh repository source pins without activating packages or containers."""
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -254,9 +255,39 @@ def update_obsidian():
     print(f"obsidian: {version} (Linux and macOS)")
 
 
+def update_crypt_mail():
+    path = ROOT / "packages/crypt-mail.nix"
+    original = path.read_text()
+    feed = json.loads(command("curl", "-fsS", "https://anoma.ly/release/crypt/desktop/dev.json", timeout=60))
+    if (feed["schema"], feed["app"], feed["artifact"], feed["channel"]) != (1, "crypt", "desktop", "dev"):
+        raise ValueError("unexpected Crypt desktop release feed")
+    release = feed["release"]
+    # Crypt's Debian package rewrites 0.0.0-dev-N to 0.0.0+devN.
+    tag = require_match(r"0\.0\.0-dev-[1-9]\d*", release["version"], "Crypt dev build")
+    current = require_match(r"0\.0\.0\+dev[1-9]\d*", package_version(original), "Crypt pin")
+    build = tag.split("-")[-1]
+    if int(build) < int(current.split("+dev")[1]):
+        raise ValueError("Crypt release is older than current pin; refusing downgrade")
+    target = release["targets"]["linux-x64-deb"]
+    digest = require_match(r"[a-f0-9]{64}", target["sha256"], "Crypt SHA-256")
+    if target["url"] != f"/release/crypt/files/{digest}/Crypt-linux-x64.deb":
+        raise ValueError("unexpected Crypt download path")
+    url = "https://anoma.ly" + target["url"]
+    sri = "sha256-" + base64.b64encode(bytes.fromhex(digest)).decode()
+    version = "0.0.0+dev" + build
+    updated = replace_once(original, r'^  version = "[^"]+";', f'  version = "{version}";')
+    updated = replace_once(updated, r'^    url = "[^"]+";', f'    url = "{url}";')
+    updated = replace_once(updated, r'^    hash = "[^"]+";', f'    hash = "{sri}";')
+    if updated != original and prefetch(url) != sri:
+        raise ValueError("Crypt download does not match release SHA-256")
+    save(path, original, updated)
+    print(f"crypt-mail: {version}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", "agent-plugins", "obsidian"])
+    standalone = {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian, "crypt-mail": update_crypt_mail}
+    parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", *standalone])
     parser.add_argument("--skip", action="append", default=[], metavar="INPUT", help="flake input to leave pinned (repeatable)")
     args = parser.parse_args()
     if args.skip and args.group != "flake-inputs":
@@ -268,7 +299,7 @@ def main():
     elif args.group == "fish-plugins":
         tasks = [(name, lambda name=name: update_fish_plugin(name)) for name in FISH_PLUGINS]
     else:
-        tasks = [(args.group, {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian}[args.group])]
+        tasks = [(args.group, standalone[args.group])]
     failed = []
     for name, update in tasks:
         try:

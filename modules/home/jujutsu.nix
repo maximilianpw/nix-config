@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   pkgs,
@@ -132,6 +131,6 @@ in {
     };
   };
 
-  home.file."${config.xdg.configHome}/jj/config.toml".force = true;
+  xdg.configFile."jj/config.toml".force = true;
   programs.jjui.enable = true;
 }

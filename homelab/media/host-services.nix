@@ -140,7 +140,7 @@ in {
       enable = true;
       group = "media";
       openFirewall = false;
-      listenPort = endpoints.bazarr.port;
+      settings.general.port = endpoints.bazarr.port;
     };
 
     jellyfin = {

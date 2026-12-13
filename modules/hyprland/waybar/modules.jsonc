@@ -154,6 +154,22 @@
     "tooltip-format": "{desc}"
   },
 
+  "custom/thermal": {
+    "exec": "~/.config/waybar/scripts/thermal",
+    "return-type": "json",
+    "interval": 5,
+    "format": "{text}"
+  },
+  "power-profiles-daemon": {
+    "format": "{icon}",
+    "format-icons": {
+      "performance": "󱐋",
+      "balanced": "󰗑",
+      "power-saver": "󰌪"
+    },
+    "tooltip-format": "{profile} · Click to change power profile"
+  },
+
   // Hidden on machines without a battery.
   "battery": {
     "interval": 30,

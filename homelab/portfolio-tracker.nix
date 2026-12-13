@@ -31,7 +31,7 @@ in {
 
   services.portfolio-tracker = {
     enable = true;
-    # nixos-26.05 ships pytr 0.4.9; the tracker was verified against 0.4.10.
+    # Keep the tracker on the pytr package it was verified against.
     pytrPackage = inputs.nixpkgs-unstable.legacyPackages.${system}.pytr;
     listen = "127.0.0.1:${toString endpoint.port}";
     tokenFile = config.sops.secrets.portfolio-tracker-token.path;

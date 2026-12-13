@@ -44,6 +44,7 @@ export TEST_ATTEMPTS="$tmp/attempts" TEST_COMMANDS="$tmp/commands"
 cat >"$tmp/expected-defaults" <<'EOF'
 helium
 obsidian
+crypt-mail
 cua-driver
 deadbolt
 tunarr
@@ -59,6 +60,10 @@ for platform in Darwin Linux; do
   : >"$TEST_COMMANDS"
   TEST_UNAME=$platform "$update_script" --local >"$tmp/$platform.out"
   diff -u "$tmp/expected-defaults" "$TEST_ATTEMPTS"
+  if grep -q 'crypt-mail' "$TEST_COMMANDS"; then
+    echo "Crypt Mail must use its desktop release feed" >&2
+    exit 1
+  fi
   grep -Fxq 'run .#nix-update -- --flake --system x86_64-linux --use-update-script helium' "$TEST_COMMANDS"
   grep -Fxq 'run .#nix-update -- --flake --override-filename overlays.nix cloudflared' "$TEST_COMMANDS"
   grep -Fxq "run .#nix-update -- --flake --override-filename overlays.nix --version-regex v(1\\.[0-9]*[02468]\\.[0-9]+)\$ tailscale" "$TEST_COMMANDS"

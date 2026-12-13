@@ -4,14 +4,12 @@
   pkgs,
   lib,
   ...
-}: let
-  isLinux = pkgs.stdenv.isLinux;
-in {
+}: {
   # Nix owns GnuPG on Linux. On Darwin the binaries and pinentry-mac are
   # intentionally owned together by Homebrew in darwin.nix.
   programs.gpg.enable = !isDarwin;
 
-  services.gpg-agent = lib.mkIf isLinux {
+  services.gpg-agent = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     pinentry.package =
       if isLinuxDesktop

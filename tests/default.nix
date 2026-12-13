@@ -40,6 +40,10 @@
     };
     eval-kim = self.nixosConfigurations.kim.config.system.build.toplevel;
     eval-harry = self.nixosConfigurations.harry.config.system.build.toplevel;
+    laptop-regression = import ./laptop-regression.nix {
+      inherit lib;
+      inherit (self.nixosConfigurations.harry) config pkgs;
+    };
     eval-cuno = self.nixosConfigurations.cuno.config.system.build.toplevel;
     nvim = (nvim "x86_64-linux").nvim-check;
     hjem-lifecycle-regression = import ./hjem-lifecycle-regression.nix {

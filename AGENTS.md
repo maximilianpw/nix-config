@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-This flake defines NixOS hosts `kim` and `cuno`, nix-darwin host `joyce`, their
+This flake defines NixOS hosts `kim`, `harry` and `cuno`, nix-darwin host `joyce`, their
 Home Manager configuration, and Kim's homelab services.
 
 - `lib/hosts.nix` is the host/fleet inventory. `lib/inventory.nix` validates and

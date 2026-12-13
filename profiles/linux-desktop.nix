@@ -9,14 +9,10 @@ _: {
   custom.hyprland.enable = true;
 
   home-manager.sharedModules = [
-    ../modules/cua-driver/home.nix
-    ../modules/himalaya/home.nix
-    ../modules/home/fonts.nix
+    ./desktop.nix
     ../modules/home/hex.nix
-    ../modules/home/vicinae.nix
     ../modules/hyprland/home.nix
     ../modules/linux-desktop/home.nix
     ../modules/onepassword/home.nix
-    {custom.deadbolt.desktop.enable = true;}
   ];
 }

@@ -14,6 +14,8 @@
     "bluetooth",
     "custom/tailscale",
     "group/pulseaudio",
+    "custom/thermal",
+    "power-profiles-daemon",
     "battery",
     "tray",
     "custom/notification",

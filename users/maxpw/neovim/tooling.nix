@@ -18,7 +18,7 @@ with pkgs;
     lua-language-server
     nil # Nix LSP
     # TypeScript 7 (native): `tsc`, and the TS/JS language server (`tsc --lsp`).
-    typescript-go
+    typescript
     tailwindcss-language-server
     rust-analyzer
     # taplo (TOML LSP + formatter) comes from dev-tools.nix.

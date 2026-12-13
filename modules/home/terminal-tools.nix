@@ -5,6 +5,10 @@
   pkgs,
   ...
 }: let
+  inherit (pkgs.stdenv.hostPlatform) system;
+  loggle = inputs.loggle.packages.${system}.default;
+  linrex = inputs.linrex.packages.${system}.default;
+
   # https://github.com/sharkdp/bat/issues/1145
   manpager = pkgs.writeShellScriptBin "manpager" ''
     col -bx | ${pkgs.bat}/bin/bat -l man -p --paging=always
@@ -25,10 +29,15 @@ in {
 
   home.packages =
     [
-      # Local log viewer (own project, built from its flake)
-      inputs.loggle.packages.${pkgs.stdenv.hostPlatform.system}.default
-      # Linear issues with a Rex session per issue (own project)
-      inputs.linrex.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Loggle 0.2.0 still selects its only build input via stdenv.isDarwin.
+      (loggle.overrideAttrs (lib.optionalAttrs (loggle.version == "0.2.0") {
+        buildInputs = lib.optional pkgs.stdenv.hostPlatform.isDarwin pkgs.libiconv;
+      }))
+      # Nixpkgs 26.11 makes aws-lc-sys link against the system library.
+      (linrex.overrideAttrs (old: {
+        nativeBuildInputs = (old.nativeBuildInputs or []) ++ [pkgs.pkg-config];
+        buildInputs = (old.buildInputs or []) ++ [pkgs.aws-lc];
+      }))
       # File navigation & search
       pkgs.bat
       pkgs.eza

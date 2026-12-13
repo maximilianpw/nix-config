@@ -7,13 +7,13 @@
       exposure = "tailnet";
       port = 7474;
     };
-    state.paths = ["/var/lib/private/autobrr" "/var/lib/autobrr-session"];
+    state.paths = ["/var/lib/private/autobrr"];
     operations.units = ["autobrr.service"];
     recovery = {
       versionPolicy = "restore-archived-version-first";
       runbook = "docs/homelab-recovery.md#media-companions";
       acceptance = ["account-filters-and-download-client-connections-load"];
-      secretOwners = ["mutable-state:/var/lib/private/autobrr" "generated:/var/lib/autobrr-session/secret"];
+      secretOwners = ["mutable-state:/var/lib/private/autobrr"];
     };
     presentation = {
       group = "operations";
@@ -734,7 +734,7 @@
         "calendar-data-loads"
         "occ-status-and-app-ownership-pass"
       ];
-      secretOwners = ["sops:nextcloud-admin-password"];
+      secretOwners = ["mutable-state:/srv/nextcloud"];
     };
     presentation = {
       group = "applications";

@@ -135,6 +135,7 @@ in {
     # without its jj modules; jj renders the right prompt in its own colours.
     # mkAfter overrides the PROMPT_COMMAND_RIGHT that Starship's init sets.
     nushell = {
+      loadSessionVariables = false;
       enable = true;
       extraConfig = lib.mkAfter ''
         $env.PROMPT_COMMAND_RIGHT = {||

@@ -158,8 +158,12 @@ inputs: [
       patches = [];
       vendorHash = "sha256-OtxkMh/cpH2wN0+yThIRCVgtTwzK7rCqDl0LDgrVEYg=";
     });
-    # direnv 2.37.1 fish tests get killed during build on macOS (sandbox/OOM)
-    direnv = prev.direnv.overrideAttrs (_: {doCheck = false;});
+    # The fish tests hit sandbox limits on macOS. Leave Linux untouched so
+    # direnv and its dependents (including mise) use the upstream cache.
+    direnv =
+      if prev.stdenv.hostPlatform.isDarwin
+      then prev.direnv.overrideAttrs (_: {doCheck = false;})
+      else prev.direnv;
     # Home Assistant integrations move on a monthly cadence, so keep Core
     # and its declarative extensions on the same current package set.
     inherit

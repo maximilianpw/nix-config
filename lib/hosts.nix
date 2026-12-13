@@ -49,6 +49,8 @@
       ];
       identityFile = ".ssh/fleet_ed25519";
     };
+    # From the local root-owned SSH host public key on Harry.
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAbXdZg4h7j3cLpyzxsh+f+pZF8LGasxa8WXktlFUWVx";
     aliases = [
       "harrier"
       "laptop"

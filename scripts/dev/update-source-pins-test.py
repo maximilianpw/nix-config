@@ -53,7 +53,7 @@ if isinstance(response, int):
 sys.stdout.write(response)
 ''')
         stub.chmod(0o755)
-        for name in ("nix", "gh", "skopeo"):
+        for name in ("nix", "gh", "skopeo", "curl"):
             (binary / name).symlink_to(stub)
         self.responses = {}
         self.env = {**os.environ, "PATH": str(binary) + os.pathsep + os.environ["PATH"], "PIN_TEST_RESPONSES": str(self.root / "responses.json"), "PIN_TEST_CALLS": str(self.root / "calls.jsonl")}
@@ -156,7 +156,7 @@ sys.stdout.write(response)
             revision = REVISION if policy == "commit" else "v9.10.0"
             self.assertIn(repo + ("?ref=refs/tags/" if repo.endswith("homelab-mcp") else "/") + revision, updated)
         for line in original.splitlines():
-            if "nixos-26.05" in line or "release-26.05" in line:
+            if re.search(r"/(?:nixos|release|nix-darwin)-\d{2}\.\d{2}", line):
                 self.assertIn(line, updated)
         self.run_group("flake-inputs")
         self.assertEqual(updated, self.read("flake.nix"))
@@ -249,6 +249,35 @@ sys.stdout.write(response)
         before = [self.read(filename) for filename in filenames]
         self.run_group("agent-plugins", success=False)
         self.assertEqual(before, [self.read(filename) for filename in filenames])
+
+    def test_crypt_mail_pins_verified_deb_and_refuses_bad_updates(self):
+        filename = "packages/crypt-mail.nix"
+        shutil.copyfile(REPO / filename, self.root / filename)
+        digest = "ab" * 32
+        url = f"/release/crypt/files/{digest}/Crypt-linux-x64.deb"
+        target = {"url": url, "sha256": digest}
+        release = {"version": "0.0.0-dev-999999", "targets": {"linux-x64-deb": target}}
+        feed = {"schema": 1, "app": "crypt", "artifact": "desktop", "channel": "dev", "release": release}
+        request = ["curl", "-fsS", "https://anoma.ly/release/crypt/desktop/dev.json"]
+        self.respond(request, feed)
+        self.prefetch("https://anoma.ly" + url, {"hash": "sha256-" + "A" * 43 + "="})
+        original = self.read(filename)
+        self.assertIn("does not match", self.run_group("crypt-mail", success=False).stderr)
+        self.assertEqual(original, self.read(filename))
+        self.prefetch("https://anoma.ly" + url)
+        self.run_group("crypt-mail")
+        updated = self.read(filename)
+        for value in ("0.0.0+dev999999", "https://anoma.ly" + url, HASH):
+            self.assertIn(value, updated)
+        self.prefetch("https://anoma.ly" + url, 1)
+        self.run_group("crypt-mail")
+        target["url"] = "/wrong.deb"
+        self.respond(request, feed)
+        self.assertIn("download path", self.run_group("crypt-mail", success=False).stderr)
+        release["version"] = "0.0.0-dev-1"
+        self.respond(request, feed)
+        self.assertIn("refusing downgrade", self.run_group("crypt-mail", success=False).stderr)
+        self.assertEqual(updated, self.read(filename))
 
     def prepare_obsidian(self, tag="v9.0.0"):
         self.tags("obsidianmd/obsidian-releases", [tag])

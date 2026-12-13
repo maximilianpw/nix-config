@@ -3,18 +3,15 @@
 # login password, and the system secrets desktop Home Manager modules read.
 _: {
   imports = [
-    ./nixos-base.nix
-    ../modules/agent-tools/nixos.nix
-    ../modules/himalaya/nixos.nix
-    ../modules/nixos/keyboard.nix
+    ./nixos-native.nix
     ../modules/nixos/laptop.nix
-    ../modules/nixos/networking.nix
-    ../modules/onepassword/nixos.nix
-    ../modules/ssh/nixos.nix
-    ../modules/user-account/sops-password.nix
   ];
 
-  custom.sops.keySource = "host";
+  # Leave CPU and memory headroom for interactive work during builds.
+  nix.settings = {
+    max-jobs = 2;
+    cores = 4;
+  };
 
   home-manager.sharedModules = [
     {services.poweralertd.enable = true;}
