@@ -32,7 +32,7 @@
 
     # Own Linear TUI that opens a Rex session per issue; pinned to a release tag.
     linrex = {
-      url = "github:maximilianpw/linrex/v0.3.3";
+      url = "github:maximilianpw/linrex/v0.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

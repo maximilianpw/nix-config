@@ -892,16 +892,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795388358,
-        "narHash": "sha256-dHHNi/J3oQvfYMrOfAbLqf/6Ay7STflAJbq5RX1iLZA=",
+        "lastModified": 1796899515,
+        "narHash": "sha256-lhHsXb9b39KPZxUfHHbVV5UpW1jyWUHkWZoX+jbnsrw=",
         "owner": "maximilianpw",
         "repo": "linrex",
-        "rev": "12be445032a73f1b9cb30203ba177121bbf83704",
+        "rev": "a964b025283333f766007b1e04067b35624df96a",
         "type": "github"
       },
       "original": {
         "owner": "maximilianpw",
-        "ref": "v0.3.3",
+        "ref": "v0.4.0",
         "repo": "linrex",
         "type": "github"
       }
