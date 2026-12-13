@@ -89,7 +89,15 @@ inputs: [
   in {
     inherit (llm) antigravity-cli;
     inherit (llm) claude-code;
-    inherit (llm) codex;
+    # 0.177.4 fixes composer predictions and shares 0.177.3's Cargo.lock.
+    codex =
+      if prev.lib.versionOlder llm.codex.version "0.177.4"
+      then
+        llm.codex.override {
+          version = "0.177.4";
+          hash = "sha256-KPYgvk+sJ68urq3E+J/HlvAhv18s21kSCJ0f+z62ABA=";
+        }
+      else llm.codex;
     # llm-agents keeps v1 as opencode; v2 installs the command `opencode2`.
     # modules/cliproxyapi/home.nix provides the `opencode` command.
     inherit (llm) opencode2;
