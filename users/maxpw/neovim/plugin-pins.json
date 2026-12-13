@@ -14,8 +14,8 @@
   "conform.nvim": {
     "owner": "stevearc",
     "repo": "conform.nvim",
-    "rev": "3b3a6a296e1bb25ae31d7f41db53be7913a3ed82",
-    "hash": "sha256-7Tqr/dUVjNHrQJmQMxil1orZqtpkI0bvvtgXZPVKTUU="
+    "rev": "d016443b1275c990cb7b278777e1129ee403191f",
+    "hash": "sha256-H+dMabvktcebpdmAZCqUfXZ5ZT8C3lEyCzFhEoLJXbw="
   },
   "flash.nvim": {
     "owner": "folke",
@@ -32,8 +32,8 @@
   "gitsigns.nvim": {
     "owner": "lewis6991",
     "repo": "gitsigns.nvim",
-    "rev": "43522561d6c6db677c3fc45c875c9680247eee61",
-    "hash": "sha256-SYfm0JcxVGybJdsxtPjDbqoS2MX0n/dFZcvdoDs0Ztk="
+    "rev": "18afa45c4ca6dc8aaf6dacaca7559fc5c290cb48",
+    "hash": "sha256-nfGu+DgGyotDTHUXXyp9G4ksVaxE4kk55jcMe1J9E1k="
   },
   "lazydev.nvim": {
     "owner": "folke",
@@ -50,8 +50,8 @@
   "mini.nvim": {
     "owner": "nvim-mini",
     "repo": "mini.nvim",
-    "rev": "98b42cdb64ca6ab36ec4f5a623f983a9fd579a96",
-    "hash": "sha256-Kl96cp3rZDsrra2xPQ4Q64ZymS6Pa/I26o6GOPd6CEU="
+    "rev": "074335cd1d1877d67b4458c3b6a149bb606bfe75",
+    "hash": "sha256-fr1J5335vmBy4YujVPzkdhnWEaBN2zzowQyuKfemavM="
   },
   "neo-tree.nvim": {
     "owner": "nvim-neo-tree",
@@ -74,14 +74,14 @@
   "nvim-lint": {
     "owner": "mfussenegger",
     "repo": "nvim-lint",
-    "rev": "6bf29b9dbdad60b38b489b23309c22ba6d4c915a",
-    "hash": "sha256-N8Db2DU0swrBdULCqTSrWX2mtiX8QFpzNwA5y28uh8Q="
+    "rev": "232133d6aac0863e839abd81260c37da4c03f051",
+    "hash": "sha256-wDdDK+a8Rw1MhWL066jmnuDvHoUXGtdSq61ngpZ4soU="
   },
   "nvim-lspconfig": {
     "owner": "neovim",
     "repo": "nvim-lspconfig",
-    "rev": "06aa01dd2fbc5ae0b0da17789c04d1a2c793e731",
-    "hash": "sha256-kI1hlhaOBm4iLaEnjLZIFJjDydjIMV4wlFRAvYaHK6A="
+    "rev": "6b6f65de414c5e5962ce4f68e2a73bb4affcf334",
+    "hash": "sha256-9FtInUldIIDxXCew22dyiQU8aRH5y5e2XRvgSeuUorU="
   },
   "nvim-treesitter-context": {
     "owner": "nvim-treesitter",
@@ -110,8 +110,8 @@
   "oil.nvim": {
     "owner": "stevearc",
     "repo": "oil.nvim",
-    "rev": "b01b38ee78db96404c139f6c8f50a44be55fe66e",
-    "hash": "sha256-iKjzaHRbSZ2bJPHqGjCtZ8K7xAAa/MNJAwTdjunm4Ck="
+    "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
+    "hash": "sha256-gMpaCIHSw2XdoQCotsq7i4U0U6yad+rEQdy5EzDx0Jo="
   },
   "package-info.nvim": {
     "owner": "vuki656",
@@ -140,20 +140,20 @@
   "rustaceanvim": {
     "owner": "mrcjkb",
     "repo": "rustaceanvim",
-    "rev": "280c3eceb0c37987fa72bbc3aa74665839480a6b",
-    "hash": "sha256-i7asBggqojRSCyQ9NUijAfIv6Ale9VNvulj8KVZnl4s="
+    "rev": "df10b902a13c4dc4283370c8b1f894dee52c4c7f",
+    "hash": "sha256-TN+AnBwjq88kh8XkksDOfJ61nH5ZX+OGxKjvjtG6rJQ="
   },
   "schemastore.nvim": {
     "owner": "b0o",
     "repo": "SchemaStore.nvim",
-    "rev": "29a31ff8c72c34590cac43af55e954cd9c19d830",
-    "hash": "sha256-W2u7R12hOh8PB09p85Ck/IFhqvj5JNQJTulgwLPcif0="
+    "rev": "fedd44cc5302fb574bee8342e076df752d3873e8",
+    "hash": "sha256-vHfoxRHXGYcspPiG6gTa/U1Q8lAmshgHYNthzg/Gc5k="
   },
   "snacks.nvim": {
     "owner": "folke",
     "repo": "snacks.nvim",
-    "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
-    "hash": "sha256-gU0XjCcnmZNwZ/erukA8miBiMKaSsSiInLtiv+OyEJI="
+    "rev": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",
+    "hash": "sha256-oune5jyAaZMJxKU4p/3OFjD5dXt2X4Sqme3Uu806zUM="
   },
   "todo-comments.nvim": {
     "owner": "folke",
