@@ -432,11 +432,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797187236,
-        "narHash": "sha256-q3kOuyzP5IxkSWhHSaUmUUTw84IAt1/lMuJPC0Ftfic=",
+        "lastModified": 1797196780,
+        "narHash": "sha256-lo6wH1QpFaykLGq4TeZXvg0sL2EYQsbT6TBhFZGGu4E=",
         "owner": "maximilianpw",
         "repo": "herdr-rex",
-        "rev": "693a5df973978209041585d39c7aa512fafa34db",
+        "rev": "8c5406f7ee35422df0b338fd4a0d0f6c70940481",
         "type": "github"
       },
       "original": {
