@@ -28,13 +28,13 @@ esac
 EOF
 chmod +x "$tmp/bin/herdr"
 export PATH="$tmp/bin:$PATH" STUB_LOG="$tmp/log" XDG_STATE_HOME="$tmp/state"
+export HERDR_REX_WATCH=0
 export HERDR_ACTIVE_PANE_ID=w1:p1 HERDR_ACTIVE_TAB_ID=w1:t1 HERDR_ACTIVE_PANE_CWD=/work/repo
 
 bash "$script" 'make check' </dev/null
 
-grep -qx "pane close w1:p2" "$STUB_LOG" || fail "the tab's previous run should close"
-if grep -q "pane close w1:p[134]" "$STUB_LOG"; then
-  fail "only run panes in the active tab may close"
+if grep -q "pane close" "$STUB_LOG"; then
+  fail "a prior run might still be active"
 fi
 grep -qx "pane split w1:p1 --direction right --no-focus --env HERDR_RUN_SPLIT_COMMAND=make check --env HERDR_RUN_SPLIT_HERDR=$tmp/bin/herdr --cwd /work/repo" "$STUB_LOG" ||
   fail "the split should carry the command, the herdr path and the focused directory"
@@ -48,3 +48,32 @@ bash "$script" </dev/null || true
 if grep -q "pane split" "$STUB_LOG"; then
   fail "no command should mean no split"
 fi
+
+export HERDR_REX_WATCH=1 HERDR_REX_SOCKET="$tmp/local" HERDR_REX_SESSION=s1 HERDR_REX_BLOCK=b1
+cat >"$tmp/bin/rex" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >>"$STUB_LOG"
+cat >>"$STUB_LOG.json"
+STUB
+chmod +x "$tmp/bin/rex"
+: >"$STUB_LOG"
+cmd='printf "%s" "a $variable"'
+bash "$script" "$cmd" </dev/null
+[ "$(cat "$STUB_LOG")" = "--autostart=false --server unix://$tmp/local api call -s s1 session.new_split -" ] ||
+  fail "only Rex should launch a mirrored split"
+jq -e --arg cmd "$cmd" '.anchor_id == "b1" and (.layout.block.options |
+  .cwd == "/work/repo" and .command[-1] == $cmd)' "$STUB_LOG.json" >/dev/null || fail "wrong split payload"
+
+cat >"$tmp/bin/workspaces" <<'STUB'
+#!/usr/bin/env bash
+echo '{"result":{"workspace":{"path":"/work/with spaces"}}}'
+STUB
+chmod +x "$tmp/bin/workspaces"
+: >"$STUB_LOG"
+: >"$STUB_LOG.json"
+export HERDR_ACTIVE_WORKSPACE_ID=w1
+printf 'test\n%s\n' "$cmd" | bash "$here/herdr-agents-fanout.sh"
+[ "$(cat "$STUB_LOG")" = "--autostart=false --server unix://$tmp/local api call -s s1 session.new_window -" ] ||
+  fail "only Rex should start the agent"
+jq -e --arg cmd "$cmd" '.layout.block.options | .cwd == "/work/with spaces" and .command == ["env","FLEET_UNATTENDED=1","claude",$cmd]' "$STUB_LOG.json" >/dev/null ||
+  fail "task should stay a single argument"

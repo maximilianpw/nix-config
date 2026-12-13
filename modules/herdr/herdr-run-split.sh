@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Rex's run_split: run a command in a split beside the focused pane, replacing
-# the tab's previous run; the split zooms when the command fails. Runs in a
+# Rex's run_split: run a command in a split beside the focused pane.
+# Leave previous runs alone. Zoom the split on failure. Runs in a
 # Herdr popup, which passes the HERDR_ACTIVE_* context.
 set -euo pipefail
 
 : "${HERDR_ACTIVE_PANE_ID:?HERDR_ACTIVE_PANE_ID must be set}"
-: "${HERDR_ACTIVE_TAB_ID:?HERDR_ACTIVE_TAB_ID must be set}"
+: "${HERDR_REX_WATCH:?HERDR_REX_WATCH must be set}"
 
 fail() {
   echo "herdr-run-split: $*" >&2
@@ -24,15 +24,23 @@ else
   read -r -e -i "$last" -p "run> " cmd || exit 0
 fi
 [ -n "$cmd" ] || exit 0
+umask 077
 mkdir -p -- "$state_dir"
 printf '%s\n' "$cmd" >"$last_file"
 
-panes=$(herdr pane list) || fail "could not list panes"
-jq -r --arg tab "$HERDR_ACTIVE_TAB_ID" --arg prefix "$label_prefix" '
-  .result.panes[] | select(.tab_id == $tab and ((.label // "") | startswith($prefix))) | .pane_id' <<<"$panes" |
-  while read -r previous; do
-    herdr pane close "$previous" >/dev/null
-  done
+if [ "$HERDR_REX_WATCH" = 1 ]; then
+  : "${HERDR_REX_SOCKET:?}" "${HERDR_REX_SESSION:?}" "${HERDR_REX_BLOCK:?}" "${HERDR_ACTIVE_PANE_CWD:?}"
+  # Keep the entire command in one argument, even with embedded newlines.
+  # shellcheck disable=SC2016
+  runner='sh -c "$1"; code=$?; [ "$code" -eq 0 ] || rex zoom "$REX_BLOCK" --on; exit "$code"'
+  jq -cn --arg anchor "$HERDR_REX_BLOCK" --arg cwd "$HERDR_ACTIVE_PANE_CWD" \
+    --arg label "${label_prefix}${cmd:0:120}" --arg cmd "$cmd" --arg runner "$runner" '
+    {anchor_id:$anchor, direction:"horizontal", side:"after", ratio:0.5, focus:false,
+     layout:{block:{flavor:"com.superlogical.terminal.shell", label:$label,
+       options:{cwd:$cwd, command:["sh","-c",$runner,"sh",$cmd], exit:{on_completion:false}}}}}' |
+    rex --autostart=false --server "unix://$HERDR_REX_SOCKET" api call -s "$HERDR_REX_SESSION" session.new_split - >/dev/null
+  exit 0
+fi
 
 # Panes get no HERDR_BIN_PATH, so the split is told which herdr to call back.
 split_args=(--direction right --no-focus --env "HERDR_RUN_SPLIT_COMMAND=$cmd" --env "HERDR_RUN_SPLIT_HERDR=$(command -v herdr)")

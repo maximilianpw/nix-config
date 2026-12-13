@@ -303,8 +303,8 @@ sidebar_max_width = 36
 mouse_capture = true
 right_click_passthrough_modifier = "ctrl"
 mouse_scroll_lines = 3
-# Close panes/tabs without prompting.
-confirm_close = false
+# Closing a mirrored workspace can terminate the underlying Rex session.
+confirm_close = true
 prompt_new_tab_name = true
 prompt_new_workspace_name = true
 

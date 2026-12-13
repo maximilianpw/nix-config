@@ -12,19 +12,6 @@ end
 
 local last_command = {}
 
-local function close_previous_run(session_id)
-  local view = rex.session.view({})
-  local window = view and panes.active_window(view)
-  if window == nil then
-    return
-  end
-  panes.each_block({ windows = { window } }, function(block)
-    if (block.label or ""):sub(1, #label_prefix) == label_prefix then
-      rex.call("block.close", { session_id = session_id, block_id = block.block_id })
-    end
-  end)
-end
-
 rex.action({
   name = "run_split",
   title = "Run Command in Split…",
@@ -45,7 +32,6 @@ rex.action({
     last_command[ctx.session_id] = cmd
 
     local cwd = panes.cwd(ctx.block_id)
-    close_previous_run(ctx.session_id)
     local split, err = rex.session.new_split({
       anchor_id = ctx.block_id,
       direction = "horizontal",

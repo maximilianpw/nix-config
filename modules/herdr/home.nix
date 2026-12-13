@@ -12,12 +12,45 @@
 
   # config.toml's default shell and the Rex actions ported to Herdr custom
   # commands.
-  script = name: runtimeInputs:
+  script = name: deps: let
+    mirrored = config.custom.herdr.rexWatch.enable && name != "herdr-shell";
+  in
     pkgs.writeShellApplication {
-      inherit name runtimeInputs;
-      text = ''
-        exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"
-      '';
+      inherit name;
+      # CI's proprietary Rex stand-in has no binary.
+      runtimeInputs = deps ++ lib.optionals (mirrored && inputs.rex ? packages) [inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default];
+      text =
+        lib.optionalString (name != "herdr-shell") ''
+          export HERDR_REX_WATCH=${
+            if mirrored
+            then "1"
+            else "0"
+          }
+        ''
+        + lib.optionalString mirrored ''
+          # Like herdr-rex watch --server local. Ignore any inherited remote.
+          unset REX_SERVER REX_CLIENT REX_BLOCK REX_SESSION
+          export HERDR_REX_SOCKET=${
+            if pkgs.stdenv.hostPlatform.isDarwin
+            then ''"$HOME/Library/Application Support/rex/server.sock"''
+            else ''"$XDG_RUNTIME_DIR/rex/server.sock"''
+          }
+        ''
+        + lib.optionalString (mirrored && name != "herdr-project-open") ''
+          # A pane awaiting adoption has no stable destination. Never also type
+          # a command into its shell while the watcher is attaching.
+          identity=$(herdr pane get "''${HERDR_ACTIVE_PANE_ID:?}" | jq -er --arg socket "$HERDR_REX_SOCKET" '
+            .result.pane.tokens | select(.rex_server == $socket)
+            | [.rex_session, .rex_block] | select(all(.[]; type == "string" and length > 0)) | @tsv') || {
+            echo "Wait for the local Rex pane to attach before launching work." >&2
+            exit 1
+          }
+          IFS=$'\t' read -r HERDR_REX_SESSION HERDR_REX_BLOCK <<<"$identity"
+          export HERDR_REX_SESSION HERDR_REX_BLOCK
+        ''
+        + ''
+          exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"
+        '';
     };
 in {
   options.custom.herdr = {

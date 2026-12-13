@@ -17,6 +17,15 @@ cat >"$tmp/bin/herdr" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$STUB_LOG"
 case "$1 $2" in
+  "workspace list")
+    if [ ! -e "$STUB_LOG.first" ]; then
+      touch "$STUB_LOG.first"
+      echo '{"result":{"workspaces":[]}}'
+    else
+      jq -nc --arg socket "$HERDR_REX_SOCKET" '{result:{workspaces:[
+        {workspace_id:"w7",tokens:{rex_session:"s1",rex_server:"away"}},
+        {workspace_id:"w8",tokens:{rex_session:"s1",rex_server:$socket}}]}}'
+    fi ;;
   "pane list") cat "$STUB_PANES" ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
   *) echo '{"result":{}}' ;;
@@ -24,6 +33,7 @@ esac
 EOF
 chmod +x "$tmp/bin/herdr"
 export PATH="$tmp/bin:$PATH" STUB_LOG="$tmp/log" STUB_PANES="$tmp/panes.json"
+export HERDR_REX_WATCH=0
 
 run() {
   : >"$STUB_LOG"
@@ -49,3 +59,21 @@ grep -qx "workspace create --cwd $proj --label proj" "$STUB_LOG" || fail "a sibl
 grep -qx "pane split w9:p1 --direction right --ratio 0.6 --cwd $proj" "$STUB_LOG" || fail "the new workspace should get a shell beside the editor"
 grep -qx "pane run w9:p1 nvim" "$STUB_LOG" || fail "the root pane should run Neovim"
 [ "$(tail -n 1 "$STUB_LOG")" = "workspace focus w9" ] || fail "the new workspace should be focused last"
+
+export HERDR_REX_WATCH=1 HERDR_REX_SOCKET="$tmp/local"
+cat >"$tmp/bin/rex" <<'STUB'
+#!/usr/bin/env bash
+echo "$*" >>"$STUB_LOG"
+cat >"$STUB_LOG.json"
+echo '{"session_id":"s1"}'
+STUB
+chmod +x "$tmp/bin/rex"
+run ""
+[ "$(grep -c 'session.create' "$STUB_LOG")" = 1 ] || fail "Rex should create the project once"
+grep -qx "workspace focus w8" "$STUB_LOG" || fail "only the right mirror may receive focus"
+if grep -Eq 'pane run|pane split|workspace create' "$STUB_LOG"; then
+  fail "the watcher owns terminal attachment"
+fi
+jq -e --arg cwd "$proj" '.initial_windows[0].layout.split | .before.block.options.initial_input == "nvim\n"
+  and .before.block.options.cwd == $cwd and .after.block.options.cwd == $cwd' "$STUB_LOG.json" >/dev/null ||
+  fail "wrong editor layout"
