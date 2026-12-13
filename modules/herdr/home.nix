@@ -9,7 +9,6 @@
   herdr = inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default;
   herdr-rex = inputs.herdr-rex.packages.${pkgs.stdenv.hostPlatform.system}.default;
   herdr-jj = inputs.herdr-jj.packages.${pkgs.stdenv.hostPlatform.system}.default;
-  toml = pkgs.formats.toml {};
 
   # config.toml's default shell and the Rex actions ported to Herdr custom
   # commands.
@@ -22,12 +21,7 @@
     };
 in {
   options.custom.herdr = {
-    rexSettings = lib.mkOption {
-      inherit (toml) type;
-      default = {};
-      description = "herdr-rex's config.toml: named Rex servers and the default one.";
-    };
-    rexWatch.enable = lib.mkEnableOption "mirroring this host's Rex sessions into its default Herdr session, for Herdr clients that add it as a machine";
+    rexWatch.enable = lib.mkEnableOption "keeping this host's default Herdr session and its Rex server in step both ways, for Herdr clients that add it as a machine";
   };
 
   config = lib.mkMerge [
@@ -53,9 +47,6 @@ in {
         # Herdr writes onboarding and Settings changes back to this file, so it
         # links to the checkout, not the store.
         "herdr/config.toml".source = homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/.config/herdr/config.toml";
-        "herdr-rex/config.toml" = lib.mkIf (config.custom.herdr.rexSettings != {}) {
-          source = toml.generate "herdr-rex-config.toml" config.custom.herdr.rexSettings;
-        };
       };
     }
 
@@ -63,7 +54,7 @@ in {
       systemd.user.services.herdr-rex-watch = {
         Unit.Description = "Mirror Rex sessions into Herdr";
         Service = {
-          ExecStart = "${lib.getExe herdr-rex} watch --server local";
+          ExecStart = "${lib.getExe herdr-rex} watch --server local --adopt-new-workspaces";
           Environment = ["HERDR_BIN_PATH=${lib.getExe herdr}"];
           Restart = "always";
           RestartSec = "5s";
@@ -76,7 +67,7 @@ in {
       launchd.agents.herdr-rex-watch = {
         enable = true;
         config = {
-          ProgramArguments = [(lib.getExe herdr-rex) "watch" "--server" "local"];
+          ProgramArguments = [(lib.getExe herdr-rex) "watch" "--server" "local" "--adopt-new-workspaces"];
           EnvironmentVariables.HERDR_BIN_PATH = lib.getExe herdr;
           RunAtLoad = true;
           KeepAlive = true;

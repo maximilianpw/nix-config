@@ -84,8 +84,8 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    # Own Herdr client for Rex servers; reaches Kim's and joyce's Rex from
-    # hosts without the Rex app.
+    # Own Herdr client for Rex servers; keeps Kim's and joyce's Herdr in step
+    # with their Rex servers in both directions.
     herdr-rex = {
       url = "github:maximilianpw/herdr-rex";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

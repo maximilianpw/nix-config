@@ -294,53 +294,6 @@ type = "shell"
 command = "herdr pane move \"$HERDR_ACTIVE_PANE_ID\" --new-tab --focus"
 description = "move pane to new tab"
 
-# herdr-rex: Rex sessions on Kim and joyce, for hosts without the Rex app. The
-# split, window, sync and close keys act on the Rex block in the active pane.
-[[keys.command]]
-key = "ctrl+alt+i"
-type = "popup"
-command = "herdr-rex pick"
-description = "open a Rex session"
-width = "80%"
-height = "60%"
-
-[[keys.command]]
-key = "prefix+alt+n"
-type = "shell"
-command = "herdr-rex new"
-description = "new Rex session on kim"
-
-[[keys.command]]
-key = "prefix+alt+l"
-type = "shell"
-command = "herdr-rex split --direction right"
-description = "split Rex pane right"
-
-[[keys.command]]
-key = "prefix+alt+j"
-type = "shell"
-command = "herdr-rex split --direction down"
-description = "split Rex pane down"
-
-# prefix+alt+t archives a jj workspace, so a new Rex window is prefix+alt+w.
-[[keys.command]]
-key = "prefix+alt+w"
-type = "shell"
-command = "herdr-rex new-window"
-description = "new Rex window"
-
-[[keys.command]]
-key = "prefix+alt+s"
-type = "shell"
-command = "herdr-rex sync"
-description = "sync Rex session"
-
-[[keys.command]]
-key = "prefix+alt+x"
-type = "shell"
-command = "herdr-rex close"
-description = "close Rex block"
-
 [ui]
 # Distinguish Ghostty tabs by Herdr workspace and the focused pane title.
 window_title = "{workspace}: {terminal_title}"
