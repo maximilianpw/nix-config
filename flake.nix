@@ -17,8 +17,7 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     fleet = {
-      # After v0.3.0: the quota service caches and backs off provider usage calls.
-      url = "github:maximilianpw/fleet/182a78c900a1ed9cc521305094a7100bdfebfc49";
+      url = "github:maximilianpw/fleet/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
