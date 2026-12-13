@@ -22,6 +22,7 @@
     pkgs.mpv
     pkgs.crypt-mail
     pkgs.discord
+    pkgs.grok-bot
     pkgs.mongodb-compass
     pkgs.obsidian
     pkgs.opencode2-desktop

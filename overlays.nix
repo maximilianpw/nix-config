@@ -95,7 +95,7 @@ inputs: [
     inherit (llm) opencode2;
     inherit opencode2-desktop;
     cliproxyapi = llm.cli-proxy-api;
-    inherit (llm) grok;
+    inherit (llm) grok grok-bot;
     inherit (llm) executor;
     amp-cli = llm.amp;
     inherit pi;
