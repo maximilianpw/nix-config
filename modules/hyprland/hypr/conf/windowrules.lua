@@ -93,12 +93,20 @@ hypr.window_rules({
 	{ match = { class = "^(helium|helium-browser|net\\.imput\\.helium)$" }, workspace = "2" },
 })
 
+-- Code (1, 3) on the desk monitor, everything else on the laptop panel.
+-- Hyprland falls back to an available monitor when the desk one is unplugged.
+local monitors = require("conf.monitors")
+
 hypr.workspace_rules({
-	{ workspace = "1", default_name = "term", persistent = true },
-	{ workspace = "2", default_name = "web", persistent = true },
-	{ workspace = "3", persistent = true, layout = "master" },
-	{ workspace = "4", persistent = true },
-	{ workspace = "5", persistent = true },
+	{ workspace = "1", default_name = "term", persistent = true, monitor = monitors.desk, default = true },
+	{ workspace = "2", default_name = "web", persistent = true, monitor = monitors.internal, default = true },
+	{ workspace = "3", persistent = true, layout = "master", monitor = monitors.desk },
+	{ workspace = "4", persistent = true, monitor = monitors.internal },
+	{ workspace = "5", persistent = true, monitor = monitors.internal },
+	{ workspace = "6", monitor = monitors.internal },
+	{ workspace = "7", monitor = monitors.internal },
+	{ workspace = "8", monitor = monitors.internal },
+	{ workspace = "9", monitor = monitors.internal },
 	-- Keep the normal outer gap for single-window workspaces so there is
 	-- visible separation between tiled windows and the top Waybar layer.
 	{ workspace = "f[1]s[false]", gaps_out = 0, gaps_in = 0 },

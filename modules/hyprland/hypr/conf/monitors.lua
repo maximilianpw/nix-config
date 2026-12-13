@@ -2,6 +2,10 @@
 -- =====================
 
 local INTERNAL = "eDP-1"
+-- BenQ RD280U on the desk, left of the laptop: 3840x2560 at 1.6x is
+-- 2400x1600 logical, so the 1800x1200 panel sits at x=2400, bottom-aligned.
+local DESK = "desc:BNQ BenQ RD280U"
+local INTERNAL_POSITION = "2400x400"
 local LID_STATE = "/proc/acpi/button/lid/LID0/state"
 
 local function lid_closed()
@@ -29,13 +33,20 @@ local function apply_internal()
 	hl.monitor({
 		output = INTERNAL,
 		mode = "preferred",
-		position = "auto",
+		position = INTERNAL_POSITION,
 		scale = "1.6",
 		disabled = lid_closed() and external_connected(),
 	})
 end
 
 apply_internal()
+
+hl.monitor({
+	output = DESK,
+	mode = "preferred",
+	position = "0x0",
+	scale = "1.6",
+})
 
 -- External displays use auto scaling instead of inheriting 1.6x
 hl.monitor({
@@ -59,3 +70,5 @@ hl.bind("switch:on:Lid Switch", function()
 end, { locked = true, description = "Lid closed: lock, or turn the panel off when docked" })
 
 hl.bind("switch:off:Lid Switch", apply_internal, { locked = true, description = "Lid opened: turn the panel back on" })
+
+return { internal = INTERNAL, desk = DESK }
