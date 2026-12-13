@@ -43,6 +43,14 @@ in
     (kim.xdg.configFile ? "fleet/config.toml")
     (joyce.xdg.configFile ? "fleet/config.toml")
   ];
+  assert expect.all "Fleet desktop tools belong to interactive clients only" [
+    (!(kim.agents.defaults.mcpServers ? computer))
+    (!(kim.agents.pi.mcpServers ? computer))
+    (joyce.agents.defaults.mcpServers ? computer)
+    (joyce.agents.pi.mcpServers ? computer)
+    (kim.agents.defaults.skills.sources ? remote-development)
+    (joyce.agents.defaults.skills.sources ? remote-development)
+  ];
   assert lib.assertMsg (kimFleetAgents == {})
   "Kim must not install launchd Fleet agents";
   assert expect.all "Joyce must use the Rust runner while preserving the managed launchd labels" [

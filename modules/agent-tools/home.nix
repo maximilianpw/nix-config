@@ -1,6 +1,7 @@
 {
   config,
   homeFiles,
+  hostRecord,
   inputs,
   isDarwin,
   isWSL,
@@ -10,14 +11,23 @@
 }: let
   source = path: homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/${path}";
 
-  mcpServers = {
-    # Joyce's real desktop: Cua Driver there, reached over SSH from other hosts.
-    computer = {
-      command = "fleet";
-      args = ["computer" "joyce"];
-    };
-    executor.url = "https://executor.maximilian.pw/mcp";
+  # Hosts used for unattended agents omit desktop tools entirely. Also
+  # protect background launches on interactive clients with older Fleet.
+  computer = {
+    command = toString (pkgs.writeShellScript "fleet-interactive-computer" ''
+      if [ "''${FLEET_UNATTENDED:-}" = 1 ]; then
+        echo "Desktop access is disabled for unattended work" >&2
+        exit 1
+      fi
+      exec fleet computer joyce
+    '');
   };
+  interactive = !hostRecord.longRunningAgents;
+  mcpServers =
+    lib.optionalAttrs interactive {inherit computer;}
+    // {
+      executor.url = "https://executor.maximilian.pw/mcp";
+    };
 in {
   imports = [inputs.agent-tools.homeModules.default];
 
@@ -31,6 +41,7 @@ in {
         // {
           # Ships with the CLI so the skill matches the installed version.
           terminal-browser = "${pkgs.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
+          remote-development = "${inputs.fleet}/skills/remote-development";
           herdr = "${inputs.herdr}/skills/herdr";
         };
       inherit mcpServers;
@@ -73,23 +84,26 @@ in {
       # Pi saves /settings changes back to this file, so it links to the
       # checkout, not the store; `git diff` shows them for review.
       files."settings.json" = source "pi/settings.json";
-      mcpServers = {
-        computer =
-          mcpServers.computer
-          // {
-            settings = {
-              timeout = 60;
-              # tool_search declares its tools when needed instead of every prompt carrying them.
-              exposure = "deferred";
-              description = "Inspect and operate native applications and browsers through Cua Driver, with screenshots, accessibility snapshots, exact-target input, and state verification.";
+      mcpServers =
+        lib.optionalAttrs interactive {
+          computer =
+            computer
+            // {
+              settings = {
+                timeout = 60;
+                # tool_search declares its tools when needed instead of every prompt carrying them.
+                exposure = "deferred";
+                description = "Inspect and operate native applications and browsers through Cua Driver, with screenshots, accessibility snapshots, exact-target input, and state verification.";
+              };
             };
-          };
-        executor =
-          mcpServers.executor
-          // {
-            settings.description = "Remote executor MCP server; discover its current tool capabilities and instructions before use.";
-          };
-      };
+        }
+        // {
+          executor =
+            mcpServers.executor
+            // {
+              settings.description = "Remote executor MCP server; discover its current tool capabilities and instructions before use.";
+            };
+        };
       # Pi's configuration is its own repository, linked from the checkout so
       # extension development does not need a rebuild.
       configFrom = {
