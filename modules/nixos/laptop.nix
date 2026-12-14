@@ -56,15 +56,16 @@ in {
           RemainAfterExit = true;
         };
         script = ''
+          target=80
           for attempt in {1..10}; do
             for threshold in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
               [[ -w $threshold ]] || continue
-              echo 90 > "$threshold"
-              [[ $(<"$threshold") == 90 ]] && exit 0
+              echo "$target" > "$threshold"
+              [[ $(<"$threshold") == "$target" ]] && exit 0
             done
             sleep 1
           done
-          echo "Could not set the battery charge limit to 90%" >&2
+          echo "Could not set the battery charge limit to $target%" >&2
           exit 1
         '';
       };

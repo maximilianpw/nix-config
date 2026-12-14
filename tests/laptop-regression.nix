@@ -51,7 +51,7 @@ in
       # The driver registers its writable threshold after the battery appears.
       sleep() { echo 100 > "$limit"; }
       apply_limit
-      test "$(cat "$limit")" = 90
+      test "$(cat "$limit")" = 80
       rm "$limit"
       sleep() { :; }
       if apply_limit; then
