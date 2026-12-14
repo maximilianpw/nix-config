@@ -35,8 +35,10 @@ stdenvNoCC.mkDerivation rec {
   installCheckPhase = ''
     runHook preInstallCheck
 
-    test "$(find "$out/share/fonts/truetype" -name '*.ttf' | wc -l)" -eq 184
     for family in OpenMono OpenMonoKinky OpenMonoNerd; do
+      for font in "$family-${version}"/ttf/*.ttf; do
+        cmp "$font" "$out/share/fonts/truetype/''${font##*/}"
+      done
       for style in Regular Bold Italic BoldItalic; do
         test -s "$out/share/fonts/truetype/$family-$style.ttf"
       done
