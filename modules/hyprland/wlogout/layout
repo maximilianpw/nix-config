@@ -6,7 +6,7 @@
 }
 {
 	"label" : "logout",
-	"action" : "hyprshutdown -t 'Logging out...'",
+	"action" : "systemd-run --user --scope hyprshutdown -t 'Logging out...'",
 	"text" : "Log Out",
 	"keybind" : "e"
 }
@@ -18,13 +18,13 @@
 }
 {
 	"label" : "reboot",
-	"action" : "hyprshutdown -t 'Restarting...' -p 'systemctl reboot'",
+	"action" : "systemd-run --user --scope hyprshutdown -t 'Restarting...' -p 'systemctl reboot'",
 	"text" : "Restart",
 	"keybind" : "r"
 }
 {
 	"label" : "shutdown",
-	"action" : "hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff'",
+	"action" : "systemd-run --user --scope hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff'",
 	"text" : "Power Off",
 	"keybind" : "s"
 }
