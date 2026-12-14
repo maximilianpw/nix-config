@@ -6,6 +6,7 @@
   imports = [
     ./hardware/harry.nix
     ./hardware/harry-disko.nix
+    ../modules/nixos/framework-13-pro-audio.nix
   ];
 
   networking.hostName = "harry";
