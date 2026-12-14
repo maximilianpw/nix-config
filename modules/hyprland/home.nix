@@ -32,6 +32,8 @@
     ''
     else "";
 
+  # Query system power, ignoring discharging Bluetooth peripherals.
+  onBattery = "busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery";
   dpms = action: "hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = \"${action}\" }))'";
   screenOff = {
     timeout = 900;
@@ -141,14 +143,17 @@ in {
             [
               {
                 timeout = 600;
-                on-timeout = "loginctl lock-session";
+                # Only skip locking when UPower confirms external power.
+                on-timeout =
+                  if osConfig.services.upower.enable
+                  then ''test "$(${onBattery})" = "b false" || loginctl lock-session''
+                  else "loginctl lock-session";
               }
               screenOff
             ]
             ++ lib.optional osConfig.services.upower.enable {
               timeout = 3600;
-              # Query system power, ignoring discharging Bluetooth peripherals.
-              on-timeout = ''test "$(busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)" = "b true" && systemctl hibernate'';
+              on-timeout = ''test "$(${onBattery})" = "b true" && systemctl hibernate'';
             };
         }
         else {listener = [screenOff];};
