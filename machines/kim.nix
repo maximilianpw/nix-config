@@ -47,6 +47,17 @@
       AllowSuspendThenHibernate = "no";
     };
 
+    # Stop metadata refresh with the daemon during a switch so an old
+    # fwupdmgr cannot connect to the newly upgraded daemon.
+    services.fwupd-refresh = {
+      partOf = ["fwupd.service"];
+      after = ["fwupd.service"];
+    };
+    timers.fwupd-refresh = {
+      partOf = ["fwupd.service"];
+      wantedBy = ["fwupd.service"];
+    };
+
     # Hardware watchdog (SP5100 TCO): auto-reboot if the kernel hard-hangs,
     # instead of staying down until someone walks over to the box.
     settings.Manager = {

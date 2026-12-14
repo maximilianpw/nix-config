@@ -457,9 +457,8 @@ in {
 
       postgresql.ensureUsers = [{name = "postgres-exporter";}];
 
-      # Determinate Nix traces, queried by the Determinate Nix dashboard. Its
-      # TraceQL metrics queries need Tempo 2.x's local-blocks processor; Nix
-      # spans are internal rather than server spans, so keep every span.
+      # Tempo 3's monolithic live-store serves TraceQL metrics directly,
+      # including the internal spans sent by Determinate Nix.
       tempo = {
         enable = true;
         settings = {
@@ -474,19 +473,14 @@ in {
           memberlist.bind_addr = ["127.0.0.1"];
           usage_report.reporting_enabled = false;
           distributor.receivers.otlp.protocols.http.endpoint = "127.0.0.1:${toString tempoEndpoint.port}";
-          compactor.compaction.block_retention = "720h";
+          overrides.defaults.compaction.block_retention = "720h";
           # The dashboard opens on 24h; Tempo's default 3h cap fails every
           # metrics panel. Allow queries across the whole retention window.
           query_frontend.metrics.max_duration = "720h";
-          metrics_generator = {
-            storage.path = "${tempoStateDirectory}/generator/wal";
-            traces_storage.path = "${tempoStateDirectory}/generator/traces";
-            processor.local_blocks = {
-              filter_server_spans = false;
-              flush_to_storage = true;
-            };
+          live_store = {
+            wal.path = "${tempoStateDirectory}/live-store/wal";
+            shutdown_marker_dir = "${tempoStateDirectory}/live-store/shutdown-marker";
           };
-          overrides.defaults.metrics_generator.processors = ["local-blocks"];
           storage.trace = {
             backend = "local";
             wal.path = "${tempoStateDirectory}/wal";

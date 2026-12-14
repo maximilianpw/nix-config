@@ -168,9 +168,8 @@ in
     (tempoDatasource.url == homelab.loopbackUrl tempoEndpoint.monitorPort)
     # Row panels carry no datasource.
     (lib.all (panel: !(panel ? datasource) || panel.datasource.uid == "tempo") (dashboardPanels ../homelab/monitoring/grafana/determinate-nix.json))
-    (tempo.overrides.defaults.metrics_generator.processors == ["local-blocks"])
-    # Nix spans are internal, not server spans; filtering would drop them all.
-    (!tempo.metrics_generator.processor.local_blocks.filter_server_spans)
+    (tempo.query_frontend.metrics.max_duration == "720h")
+    (tempo.overrides.defaults.compaction.block_retention == "720h")
   ];
   assert lib.assertMsg (!exporters.postgres.runAsLocalSuperUser)
   "PostgreSQL exporter must not run as the database superuser";
@@ -219,6 +218,7 @@ in
   ])
   "Disposable Prometheus, Tempo, Alertmanager, and Grafana state must stay excluded from Borg";
     pkgs.runCommand "monitoring-regression" {} ''
+      ${config.systemd.services.tempo.serviceConfig.ExecStart} -config.verify=true
       ${lib.getExe' pkgs.prometheus.cli "promtool"} test rules ${filesystemAlertTests}
       ${lib.getExe' pkgs.prometheus.cli "promtool"} test rules ${storageAlertTests}
       cmp ${lib.escapeShellArg homeDashboardPath} ${../homelab/monitoring/grafana/kim-overview.json}
