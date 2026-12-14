@@ -77,7 +77,7 @@ hypr.combo_binds(mod, {
 -- Grouped/tabbed windows
 hypr.combo_binds(mod, {
 	{ "T", dsp.group.toggle({}), "Toggle window group" },
-	{ "SHIFT + T", dsp.group.lock_active({ action = "toggle" }), "Lock window group" },
+	{ "SHIFT + T", dsp.group.lock(), "Lock window group" },
 	{ "BracketLeft", dsp.group.prev({}), "Previous tab in group" },
 	{ "BracketRight", dsp.group.next({}), "Next tab in group" },
 })
