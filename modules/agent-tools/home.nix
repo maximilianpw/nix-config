@@ -23,8 +23,12 @@
     '');
   };
   interactive = !hostRecord.longRunningAgents;
+  standardsPort = "14321";
   mcpServers =
     lib.optionalAttrs interactive {inherit computer;}
+    // lib.optionalAttrs isDarwin {
+      vev-standards.url = "http://127.0.0.1:${standardsPort}/mcp";
+    }
     // {
       executor.url = "https://executor.maximilian.pw/mcp";
     };
@@ -113,6 +117,24 @@ in {
         # would make Pi write into the checkout.
         exclude = ["models-store.json"];
       };
+    };
+  };
+
+  # Keep the standards endpoint independent of the Astro dev server.
+  launchd.agents.vev-standards = lib.mkIf isDarwin {
+    enable = true;
+    config = {
+      WorkingDirectory = "${config.home.homeDirectory}/Local/vev/vev-standards";
+      ProgramArguments = ["${config.home.profileDirectory}/bin/node" "dist/server/entry.mjs"];
+      EnvironmentVariables = {
+        HOST = "127.0.0.1";
+        PORT = standardsPort;
+        FLEET_UNATTENDED = "1";
+      };
+      RunAtLoad = true;
+      KeepAlive = true;
+      ThrottleInterval = 30;
+      ProcessType = "Background";
     };
   };
 

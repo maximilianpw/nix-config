@@ -112,6 +112,10 @@
       };
       # Crypt.app is installed by hand on macOS, outside Homebrew and Nix.
       mcp.servers = lib.optionalAttrs isDarwin {
+        vev-standards = {
+          type = "remote";
+          inherit (config.agents.defaults.mcpServers.vev-standards) url;
+        };
         inbox = {
           type = "local";
           command = [
