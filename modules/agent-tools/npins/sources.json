@@ -35,9 +35,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "67f6abcbeaa4b549c30f7fd7074424b3f747dcab",
-      "url": "https://github.com/cursor/plugins/archive/67f6abcbeaa4b549c30f7fd7074424b3f747dcab.tar.gz",
-      "hash": "sha256-7+S53vF3649H9FxXzILKa/FCwLR563BkBw2RPHCKCLc="
+      "revision": "21fd23b108e61ccfbc99f48a07a3168dbec8e052",
+      "url": "https://github.com/cursor/plugins/archive/21fd23b108e61ccfbc99f48a07a3168dbec8e052.tar.gz",
+      "hash": "sha256-l+9Ry36iEKFUydYfnSyCBfmAtDnfS8GSLvw8qjOaNY8="
     },
     "emilkowalski-skills": {
       "type": "Git",
@@ -48,9 +48,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "8660acef2380863cd8a6f40febd208e4f396d0d2",
-      "url": "https://github.com/emilkowalski/skills/archive/8660acef2380863cd8a6f40febd208e4f396d0d2.tar.gz",
-      "hash": "sha256-FifY5w/2MoqJJgZE2iy6BjAVxdR+dP8K5iIPfJofjl0="
+      "revision": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "url": "https://github.com/emilkowalski/skills/archive/2f93ed7588b98677c9c7906ff60f9691dc4dd50a.tar.gz",
+      "hash": "sha256-4/Dx93Ra/QI/ntPN9dzo5maPeXyOk+AmYia4NUAm9+0="
     },
     "humanlayer-skills": {
       "type": "Git",
@@ -100,9 +100,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "89312de6736e319c52c07dc1e6d8b660bc8c9ee9",
-      "url": "https://github.com/planetscale/skills/archive/89312de6736e319c52c07dc1e6d8b660bc8c9ee9.tar.gz",
-      "hash": "sha256-jPdYeIWgoeBGrd62uEa21vi7NsSyT9OiMyOoCvsTyvk="
+      "revision": "af44077c2fae0836df67ca9a3d8c7af586048fbd",
+      "url": "https://github.com/planetscale/skills/archive/af44077c2fae0836df67ca9a3d8c7af586048fbd.tar.gz",
+      "hash": "sha256-DfaOgSU/1dWp9sP7g5m+tbssmRseoNOiPuWtKBH+qb0="
     },
     "plannotator": {
       "type": "Git",
@@ -113,9 +113,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "9ecda016faed807b71c4a4ef1479856343195bc2",
-      "url": "https://github.com/backnotprop/plannotator/archive/9ecda016faed807b71c4a4ef1479856343195bc2.tar.gz",
-      "hash": "sha256-/Snk/OjEeV02a5pANB+QY7PhI5nPiCkJss+pPqvqCMs="
+      "revision": "a532ce15342ab1be3730d7a0054b9b12b1fedb84",
+      "url": "https://github.com/backnotprop/plannotator/archive/a532ce15342ab1be3730d7a0054b9b12b1fedb84.tar.gz",
+      "hash": "sha256-x0EaX4vtyDWbDpF26VLsRPpzt/6XWOqIPpLc48W8+x0="
     },
     "shadcn-improve": {
       "type": "Git",
@@ -144,5 +144,5 @@
       "hash": "sha256-aQ7HheEFLarcil4jYIKn/FUIVOnw1JCoh0dYXZHTJ0E="
     }
   },
-  "version": 7
+  "version": 8
 }
