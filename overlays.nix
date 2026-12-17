@@ -130,33 +130,33 @@ inputs: [
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
     cloudflared = unstable.cloudflared.overrideAttrs (_: let
-      version = "2026.12.0";
+      version = "2026.12.1";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "cloudflare";
         repo = "cloudflared";
         tag = version;
-        hash = "sha256-06z8iVUYyfOAkdmeqoQ2ZAmG48mk9meQ6HcSM0BXtwQ=";
+        hash = "sha256-TWTKb3hoUYVq98/abIlWfZl58ALByAYJ7hFWPjzI2N0=";
       };
-      vendorHash = "sha256-8iIdMCwcVZBdSEZOJDkFTZ5kDNS5ikzxinRZyIqRCkE=";
+      vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
     });
     # 1.106.3 adds ML-KEM-768 to WireGuard handshakes between upgraded peers
     # (store-now-decrypt-later protection). nixpkgs' two patches are already
     # in this tag. Drop the pin once nixpkgs-unstable reaches 1.106.3; until
     # then scripts/ci/update-packages.sh keeps it current.
     tailscale = prev.tailscale.overrideAttrs (_: let
-      version = "1.106.5";
+      version = "1.106.7";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale";
         tag = "v${version}";
-        hash = "sha256-A8aF0VnBCGVS4tUPtZhesNIFZhhA/Yy6vyNmVWJBV3I=";
+        hash = "sha256-0fFPkP7hytkOu9AYaIQ+3AgLQ5Bxn+7mk3fOWh9bnlQ=";
       };
       patches = [];
-      vendorHash = "sha256-NCb6McDN52eo4QAeLyMTg7U7pNPeX91yy85LGv9sNJA=";
+      vendorHash = "sha256-PDsbDN69ydj47TglvkmNDVDIqYGZP3FRLUtTd4ou+kk=";
     });
     # The fish tests hit sandbox limits on macOS. Leave Linux untouched so
     # direnv and its dependents (including mise) use the upstream cache.

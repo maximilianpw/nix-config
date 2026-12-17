@@ -74,7 +74,7 @@
   flags ? [],
 }: let
   pname = "helium";
-  version = "0.23.1.1";
+  version = "0.23.3.1";
 
   suffix =
     {
@@ -88,7 +88,7 @@
 
   src = fetchurl {
     url = "https://github.com/imputnet/helium-linux/releases/download/${version}/helium-bin_${version}-1_${suffix}.deb";
-    sha256 = "sha256-YsWMtKYhbXzdgNcbKT/F3ssJHFknFvwJ8oQ/s+39ZG8=";
+    sha256 = "sha256-Mz3ntQSCLA7X5umDcWdw0e6mgSIarz8VTS5tJjWZX8o=";
   };
 
   inherit (lib) makeLibraryPath makeSearchPathOutput;

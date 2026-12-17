@@ -1,21 +1,21 @@
 {
-  "version": "0.0.0-dev-358",
+  "version": "0.0.0-dev-366",
   "sources": {
     "x86_64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/a7327d1c153348f33d847f9ad40fef4b05d34f387832d30537feafb6aff9045b/deadbolt-0.0.0-dev-358-linux-x64.tar.gz",
-      "hash": "sha256-pzJ9HBUzSPM9hH+a1A/vSwXTTzh4MtMFN/6vtq/5BFs="
+      "url": "https://anoma.ly/release/deadbolt/files/fcd1c37219455865d9a11e62d07561c0f220ccddcc0094b6a0bf057a2adaefd2/deadbolt-0.0.0-dev-366-linux-x64.tar.gz",
+      "hash": "sha256-/NHDchlFWGXZoR5i0HVhwPIgzN3MAJS2oL8Feira79I="
     },
     "aarch64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/a73ba468fbbad3693dec4db0d7d384c7c62fb1f8a24c9903f68d64aa8b1d9efb/deadbolt-0.0.0-dev-358-linux-arm64.tar.gz",
-      "hash": "sha256-pzukaPu602k97E2w19OEx8YvsfiiTJkD9o1kqosdnvs="
+      "url": "https://anoma.ly/release/deadbolt/files/92d5927f6184fe23f22793441d2e88aa7ff1757881b032ede95e55e4f74c013e/deadbolt-0.0.0-dev-366-linux-arm64.tar.gz",
+      "hash": "sha256-ktWSf2GE/iPyJ5NEHS6Iqn/xdXiBsDLt6V5V5PdMAT4="
     },
     "aarch64-darwin": {
-      "url": "https://anoma.ly/release/deadbolt/files/5191b3a694332ca03172a1dd11e1dfd1dd25ccee7f8d1f6d9ad22b141264dd8c/Deadbolt-0.0.0-dev-358-macos-universal.zip",
-      "hash": "sha256-UZGzppQzLKAxcqHdEeHf0d0lzO5/jR9tmtIrFBJk3Yw="
+      "url": "https://anoma.ly/release/deadbolt/files/d9ea1ff2340eac6bffe31c5f74274b07ff103ccf14a933a6ab77e12ad37f9d9a/Deadbolt-0.0.0-dev-366-macos-universal.zip",
+      "hash": "sha256-2eof8jQOrGv/4xxfdCdLB/8QPM8UqTOmq3fhKtN/nZo="
     }
   },
   "extension": {
-    "url": "https://anoma.ly/release/deadbolt/files/2efb51f87c957459103b5d7209bba4e3e81c40bb3cd34a54772f3e6bed972e9c/deadbolt-extension-0.0.0-dev-358.zip",
-    "hash": "sha256-LvtR+HyVdFkQO11yCbuk4+gcQLs800pUdy8+a+2XLpw="
+    "url": "https://anoma.ly/release/deadbolt/files/a27b8f8aeef2784948c49be2e295a3881675f80a7c6e9a3590f6054861bb3aa7/deadbolt-extension-0.0.0-dev-366.zip",
+    "hash": "sha256-onuPiu7yeElIxJvi4pWjiBZ1+Ap8bpo1kPYFSGG7Oqc="
   }
 }

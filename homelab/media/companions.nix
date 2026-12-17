@@ -62,8 +62,8 @@
           - trash_id: d1d67249d3890e49bc12e275d989a7e9
             name: TRaSH HD Bluray + WEB
   '';
-  maintainerrImage = "ghcr.io/maintainerr/maintainerr@sha256:124b53cfec9c17dae03a69243b0a2e7b6de740150112b5210b784ce8fa0a2852";
-  tdarrImage = "ghcr.io/haveagitgat/tdarr@sha256:c6af95b1f9392d0590fbc7a0ff97f6c208ca1f3e5cc770d0c6fec5785c23caf9";
+  maintainerrImage = "ghcr.io/maintainerr/maintainerr@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f";
+  tdarrImage = "ghcr.io/haveagitgat/tdarr@sha256:2a77b7a641e1d9b10e59d51b6cd3d118529f821328be4cefeb08b496704e19fc";
   kometaImage = "docker.io/kometateam/kometa@sha256:4e45d12ca8cb21b5a47a25917542dbb305fc0c76a366bc692ae9490da35d168d";
 in {
   custom.backup = {

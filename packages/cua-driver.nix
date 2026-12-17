@@ -9,26 +9,26 @@
   stdenvNoCC,
 }: let
   pname = "cua-driver";
-  version = "0.73.7";
+  version = "0.76.7";
   system = stdenv.hostPlatform.system;
   isDarwin = stdenv.hostPlatform.isDarwin;
 
   artifacts = {
     aarch64-darwin = {
       name = "darwin-universal";
-      hash = "sha256-/dv8L2M+bZMJvHXvf9QhE2j0ynMs8NyszVxNXkmwVRw=";
+      hash = "sha256-jNYK3v4lm66RRXCZY7GcdDuGdSP6BDwdJLxZNHq4wr0=";
     };
     x86_64-darwin = {
       name = "darwin-universal";
-      hash = "sha256-/dv8L2M+bZMJvHXvf9QhE2j0ynMs8NyszVxNXkmwVRw=";
+      hash = "sha256-jNYK3v4lm66RRXCZY7GcdDuGdSP6BDwdJLxZNHq4wr0=";
     };
     aarch64-linux = {
       name = "linux-arm64-binary";
-      hash = "sha256-ePuapYCNmVel0vofbWW9SQyhpySAZ2CnHTjFGv0m1oA=";
+      hash = "sha256-9QM4ruk1SZVihSENtp+wtn3CbZX+kZzbeN7vDS4kNa4=";
     };
     x86_64-linux = {
       name = "linux-x86_64-binary";
-      hash = "sha256-3R/nZghJYbexMRe4cyHX/FAazocOstUDMO+UkhuhCB4=";
+      hash = "sha256-ampKQiezao4+aPHKe6o/7Dg1NiLsDYuGlPv3Sp75Ivg=";
     };
   };
 
