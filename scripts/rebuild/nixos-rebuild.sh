@@ -84,7 +84,7 @@ if [[ "$PLATFORM" == "darwin" ]]; then
     # Determinate Nix writes `lazy-trees = true` into /etc/nix/nix.conf.
     # nix-output-monitor links against upstream libnix, which does not know
     # that Determinate-specific setting and warns during Darwin builds.
-    NH_SWITCH=("${NH[@]}" darwin switch --no-nom)
+    NH_SWITCH=("${NH[@]}" darwin switch --no-rom)
 else
     NH_SWITCH=("${NH[@]}" os switch)
     if [[ "$HOSTNAME" == "cuno" ]]; then
