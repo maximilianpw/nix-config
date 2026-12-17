@@ -8,6 +8,10 @@
 - Use `simplify` for behavior-preserving code edits, `modernize` for stale PRs, `improve` for read-only audits and handoff plans, and `unslop` for prose.
 - Fetch public text directly. For local servers, rendered pages, UI checks and showing pages use `terminal-browser` (Pi's `browser` tool). Use `cua-helium` for signed-in profiles.
 
+## VEV projects
+
+When implementing or reviewing code under `~/Local/vev/`, consult the `vev-standards` MCP server. Use the repository name from the Git origin so worktrees match. Call `list_statements` for that repo or `search_statements` for the topic. Use `get_rfc` for examples. Cite statement IDs in findings. Skip proposals, treat approved rules as recommendations and block merges only for an unmet enforced MUST. If the server is unavailable or the repo is unlisted, continue with the local project guidance.
+
 ## Implementation and verification
 
 - Model valid states and transitions first. Remove redundant state and obsolete layers within scope. Keep mutation local and group related decisions behind interfaces that hide complexity.

@@ -60,6 +60,10 @@ Choose checks for the affected behavior; these are not a checklist for every edi
 suite for a documentation edit. Fix failures caused by the change and rerun the
 affected checks without asking; report checks that could not run.
 
+Commit small, self-contained changes locally without asking once the relevant
+checks pass. Include only your changes for the task. Push only with explicit
+permission.
+
 ## Safety boundaries and traps
 
 - Never run rebuild, bootstrap, rollback, WSL-image, restore, migration, cleanup,

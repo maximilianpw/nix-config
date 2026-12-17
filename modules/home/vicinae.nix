@@ -20,6 +20,13 @@
       favicon_service = "twenty";
       keybinding = "default";
 
+      # Hyprland launches Vicinae with Super+Space. Disable Vicinae's own
+      # Alt+Space default so Hex can register it for dictation.
+      global_shortcuts.toggle =
+        if isDarwin
+        then "control+SPACE"
+        else "";
+
       theme = {
         light = {
           name = "catppuccin-latte";
@@ -83,7 +90,6 @@
       # Vicinae follows Qt's macOS modifier names: "control" is Command and
       # "super" is the physical Control key. Hyper combines those with Option
       # and Shift. These IDs mirror the app bundle IDs discovered by Vicinae.
-      global_shortcuts.toggle = "control+SPACE";
       providers = {
         applications.entrypoints = {
           "app.legcord.Legcord".shortcut = "super+control+alt+shift+5";

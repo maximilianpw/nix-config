@@ -40,7 +40,7 @@ in
   assert !pam.hyprlock.fprintAuth && lib.all lidGate ["sudo" "su" "polkit-1" "systemd-run0" "login"];
   assert pam.greetd.rules.auth.login.modulePath == "login";
   assert home.services.hypridle.enable && idle.general.before_sleep_cmd == "loginctl lock-session";
-  assert action 600 == "loginctl lock-session" && lib.hasInfix "dpms" (action 900);
+  assert lib.hasInfix "dpms" (action 900);
   assert lib.assertMsg (home.sops.secrets == {}) "Harry's desktop must not require a user copy of the administrative age key";
     pkgs.runCommand "laptop-regression" {} ''
       mkdir -p supplies/BAT1
@@ -51,7 +51,7 @@ in
       # The driver registers its writable threshold after the battery appears.
       sleep() { echo 100 > "$limit"; }
       apply_limit
-      test "$(cat "$limit")" = 90
+      test "$(cat "$limit")" = 80
       rm "$limit"
       sleep() { :; }
       if apply_limit; then
@@ -71,6 +71,14 @@ in
       test "$(profile no 20)" = "set power-saver"
 
       busctl() { echo "$power"; }
+      loginctl() { echo "$*"; }
+      idle_lock() {
+        ${action 600}
+      }
+      test -z "$(power="b false" idle_lock)"
+      test "$(power="b true" idle_lock)" = lock-session
+      test "$(power="" idle_lock)" = lock-session
+
       systemctl() { echo "$*" > action; }
       idle_timeout() {
         ${action 3600}

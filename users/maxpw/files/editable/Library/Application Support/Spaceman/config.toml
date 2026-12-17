@@ -49,7 +49,7 @@ workspace = 5
 
 [[workspaces]]
 workspace = 2
-monitor = "E8E80D21-07B8-40AC-90F2-51EBBF031279"
+monitor = "secondary"
 
 [[workspaces]]
 workspace = 6
@@ -57,7 +57,7 @@ monitor = "E8E80D21-07B8-40AC-90F2-51EBBF031279"
 
 [[workspaces]]
 workspace = 1
-monitor = "secondary"
+monitor = "39881809-C09D-4B93-A5B2-E5C7DF62356D"
 
 [[workspaces]]
 workspace = 5
