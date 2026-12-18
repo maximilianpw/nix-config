@@ -1,0 +1,28 @@
+when:
+  - event: push
+    branch: [main, "ci/*"]
+  - event: pull_request
+    branch: main
+
+engine: microvm
+image: nixos
+
+environment:
+  NIX_CONFIG: |
+    extra-substituters = https://maximilianpw.cachix.org https://cache.numtide.com
+    extra-trusted-public-keys = maximilianpw.cachix.org-1:RgUBJCLYTHNEeg67Pht2cf6VGG2NQnyxmn6jTCU+TsA= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+
+steps:
+  - name: Stub private flake inputs
+    command: scripts/ci/use-private-input-stubs.sh
+  - name: Check formatting and lint
+    command: nix build --no-link .#checks.x86_64-linux.pre-commit-check
+  # Evaluate one host at a time to keep within the guest's 4 GiB of RAM.
+  - name: Evaluate NixOS and Darwin hosts
+    command: |
+      set -eu
+      for host in kim harry cuno; do
+        nix eval --raw ".#checks.x86_64-linux.eval-$host.drvPath"
+        echo
+      done
+      nix eval --raw .#checks.aarch64-darwin.eval-joyce.drvPath
