@@ -49,7 +49,7 @@ workspace = 5
 
 [[workspaces]]
 workspace = 2
-monitor = "secondary"
+monitor = "E8E80D21-07B8-40AC-90F2-51EBBF031279"
 
 [[workspaces]]
 workspace = 6
@@ -68,3 +68,4 @@ scratchpad = true
 float_follows_display = true
 physical_displays = true
 activity = true
+command_tab = true
