@@ -60,6 +60,7 @@ sudo systemctl mask --runtime \
   tailscale-serve.service borgbackup-job-main.service \
   actual.service atuin.service autobrr.service cross-seed.service \
   food-tracker.service home-assistant.service homelab-mcp.service nextcloud-cron.service nextcloud-cron.timer \
+  knot-rs.service spindle.service \
   nextcloud-setup.service nextcloud-update-db.service \
   nextcloud-update-store-apps.service nextcloud-update-store-apps.timer \
   phpfpm-nextcloud.service paperless-consumer.service \
@@ -346,6 +347,22 @@ diary, change history and the hashes of assistant tokens. Start the archived
 version first; a newer one applies its own migrations on start and cannot be
 rolled back onto the same file. Kitchen, Recipes and Today must load with their
 entries. Assistant tokens survive the restore; revoke any that should not.
+
+### Tangled
+
+Keep both units and the tunnel stopped. Restore `/srv/tangled/knot` and
+`/var/lib/spindle` with ownership and modes from the same archive. Use the
+archived Tangled revision and its encrypted `secrets/tangled.yaml`. The knot
+master key must match the sealed keys in the knot directory. Do not start
+with an empty directory or generate replacement keys. Preserve both public
+hostnames: they are the services' identities.
+
+Start `knot-rs.service` first. Check `/xrpc/_health` and compare the public
+keys in `/.well-known/did.json` with the pre-restore identity. Verify an
+owner HTTPS clone and LFS download, and that anonymous access to a private
+repository fails. Check Spindle's signing key, owner and allow-list before
+resuming CI. Verify `/_health` and run a harmless NixOS microVM workflow on
+a test repository. Keep drills isolated from production identities and events.
 
 ### Miniflux
 

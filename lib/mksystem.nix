@@ -47,6 +47,10 @@ in
       # which cannot feed `imports`.
       ++ lib.optional isHomelab inputs.portfolio-tracker.nixosModules.default
       ++ lib.optional isHomelab inputs.rex.nixosModules.default
+      ++ lib.optionals isHomelab [
+        inputs.tangled.nixosModules.knot-rs
+        inputs.tangled.nixosModules.spindle
+      ]
       ++ [
         (
           if darwin

@@ -145,6 +145,12 @@ in
   "Paperless ingestion must remain quiesced until pending consume files are copied";
   assert lib.assertMsg quiescesImmichWrites
   "Immich must remain quiesced while its matching database and media are backed up";
+  assert expect.all "Tangled state must be archived with both writers stopped" [
+    (builtins.elem config.services.tangled.knot-rs.stateDir manifest.expectedArchivePaths)
+    (builtins.elem "/var/lib/spindle" manifest.expectedArchivePaths)
+    (builtins.elem "knot-rs.service" homelab.backup.archiveUnits)
+    (builtins.elem "spindle.service" homelab.backup.archiveUnits)
+  ];
   assert lib.assertMsg quiescesUptimeKuma
   "the backup must quiesce Uptime Kuma's mutable local database";
   assert lib.assertMsg (config.custom.backup.prepareStepOrder

@@ -22,6 +22,7 @@
     ./portfolio-tracker.nix
     ./storage.nix
     ./tailscale-serve
+    ./tangled.nix
     ./uptime-kuma.nix
     ./vaultwarden.nix
   ];

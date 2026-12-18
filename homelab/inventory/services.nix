@@ -1030,6 +1030,55 @@
     };
   };
 
+  knot = {
+    endpoint = {
+      authorizationOwner = "application";
+      exposure = "public";
+      hostname = "knot.maximilian.pw";
+      port = 5555;
+      monitorPath = "/xrpc/_health";
+    };
+    state.paths = ["/srv/tangled/knot"];
+    backup.quiesce = [
+      {
+        unit = "knot-rs.service";
+        until = "archive";
+      }
+    ];
+    storage.units = ["knot-rs.service"];
+    operations.units = ["knot-rs.service"];
+    recovery = {
+      versionPolicy = "restore-archived-version-first";
+      runbook = "docs/homelab-recovery.md#tangled";
+      acceptance = ["knot-identity-repository-access-and-lfs-verified"];
+      secretOwners = ["sops:knot-master-key" "mutable-state:/srv/tangled/knot"];
+    };
+  };
+
+  spindle = {
+    endpoint = {
+      authorizationOwner = "application";
+      exposure = "public";
+      hostname = "spindle.maximilian.pw";
+      port = 6555;
+      monitorPath = "/_health";
+    };
+    state.paths = ["/var/lib/spindle"];
+    backup.quiesce = [
+      {
+        unit = "spindle.service";
+        until = "archive";
+      }
+    ];
+    operations.units = ["spindle.service"];
+    recovery = {
+      versionPolicy = "restore-archived-version-first";
+      runbook = "docs/homelab-recovery.md#tangled";
+      acceptance = ["owner-only-ci-and-nixos-microvm-job-verified"];
+      secretOwners = ["sops:spindle-signing-key" "mutable-state:/var/lib/spindle"];
+    };
+  };
+
   t3code = {
     endpoint = {
       authorizationOwner = "tailscale";

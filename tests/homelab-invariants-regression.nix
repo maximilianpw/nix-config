@@ -24,6 +24,7 @@
     ++ lib.optional (service.tailnetName != null) (homelab.privateHost name))
   (lib.filterAttrs (_: service: builtins.elem service.endpoint.exposure ["tailnet" "local"]) homelab.services));
 
+  inherit (config.services.tangled) knot-rs spindle;
   firewall = config.networking.firewall;
   openTCPPorts = firewall.allowedTCPPorts ++ lib.concatMap (interface: interface.allowedTCPPorts) (builtins.attrValues firewall.interfaces);
   exposedLoopbackPorts = lib.concatMap (service:
@@ -77,6 +78,18 @@ in
   "undeclared Cloudflare hostnames must reach the 404 fallback";
   assert none "tailnet and local hosts must never be reachable through Cloudflare" (builtins.filter (host: tunnel.ingress ? ${host}) privateHosts);
   assert none "loopback-bound services must not have firewall openings" exposedLoopbackPorts;
+  assert expect.all "Tangled must start closed to new members and only serve through the tunnel" [
+    knot-rs.enable
+    spindle.enable
+    (knot-rs.settings.server.admins == [spindle.server.owner])
+    (knot-rs.settings.acl.admission == "closed")
+    (spindle.server.admission == "closed" && spindle.server.admins == [] && spindle.allowList == [])
+    (knot-rs.settings.server.hostname == homelab.publicEndpoints.knot.host)
+    (spindle.server.hostname == homelab.publicEndpoints.spindle.host)
+    (knot-rs.settings.server.listen_addr == "127.0.0.1:${toString homelab.publicEndpoints.knot.port}")
+    (spindle.server.listenAddr == "127.0.0.1:${toString homelab.publicEndpoints.spindle.port}")
+    (!knot-rs.openFirewall && lib.hasPrefix "127.0.0.1:" knot-rs.settings.server.ssh_listen_addr)
+  ];
   assert none "OCI containers must pin an immutable image digest" unpinnedContainers;
   assert none "homepage cards must monitor their loopback origin" unmonitoredCards;
   assert lib.assertMsg (lib.all (template: template.owner == config.services.nginx.user && template.mode == "0400") authTemplates)
