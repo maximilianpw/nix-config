@@ -4,6 +4,7 @@
   lib,
   libX11,
   libXi,
+  libXtst,
   libxkbcommon,
   stdenv,
   stdenvNoCC,
@@ -51,7 +52,7 @@ in
     dontBuild = true;
 
     nativeBuildInputs = lib.optionals (!isDarwin) [autoPatchelfHook];
-    buildInputs = lib.optionals (!isDarwin) [stdenv.cc.cc.lib libX11 libXi libxkbcommon];
+    buildInputs = lib.optionals (!isDarwin) [stdenv.cc.cc.lib libX11 libXi libXtst libxkbcommon];
 
     # The Darwin release app is signed by upstream. Any fixup of its Mach-O
     # binaries would invalidate that signature and break macOS TCC attribution.
