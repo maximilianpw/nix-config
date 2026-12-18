@@ -9,7 +9,6 @@
     ./container-hygiene
     ./executor.nix
     ./food-tracker.nix
-    ./forgejo.nix
     ./home-assistant
     ./homepage
     ./immich.nix

@@ -44,7 +44,7 @@ in
     (homelab.monitoredOrigins.tempo.monitorUrl == "http://127.0.0.1:${toString raw.tempo.endpoint.monitorPort}/ready")
     (homelab.monitoredOrigins.grafana.monitorUrl == "http://127.0.0.1:${toString raw.grafana.endpoint.port}/api/health")
   ];
-  assert lib.assertMsg (rejects (withService "forgejo" {endpoint.tailnetName = "kuma";}))
+  assert lib.assertMsg (rejects (withService "grafana" {endpoint.tailnetName = "kuma";}))
   "tailnet service name collisions must fail evaluation";
   assert lib.assertMsg (rejects (withService "nextcloud" {endpoint.tailnetName = "git";}))
   "only tailnet endpoints may declare a tailnet service name";

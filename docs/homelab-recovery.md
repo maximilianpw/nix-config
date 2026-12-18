@@ -60,7 +60,6 @@ sudo systemctl mask --runtime \
   tailscale-serve.service borgbackup-job-main.service \
   actual.service atuin.service autobrr.service cross-seed.service \
   food-tracker.service home-assistant.service homelab-mcp.service nextcloud-cron.service nextcloud-cron.timer \
-  forgejo-runner.service forgejo-runner-register.service forgejo.service \
   nextcloud-setup.service nextcloud-update-db.service \
   nextcloud-update-store-apps.service nextcloud-update-store-apps.timer \
   phpfpm-nextcloud.service paperless-consumer.service \
@@ -125,9 +124,9 @@ sudo -u postgres zstdcat \
 
 If the archive contains per-database custom dumps instead, create the recorded
 roles/databases and use `pg_restore --exit-on-error`. Do not guess the format.
-Confirm that `atuin`, `forgejo`, `hass`, `immich`, `miniflux`, `nextcloud`,
-`paperless`, and `vaultwarden` exist with their expected owners. Restore files before starting
-applications.
+Confirm that `atuin`, `hass`, `immich`, `miniflux`, `nextcloud`, `paperless`,
+and `vaultwarden` exist with their expected owners. Restore files before
+starting applications.
 
 Choose the Paperless route immediately after this restore:
 
@@ -347,17 +346,6 @@ diary, change history and the hashes of assistant tokens. Start the archived
 version first; a newer one applies its own migrations on start and cannot be
 rolled back onto the same file. Kitchen, Recipes and Today must load with their
 entries. Assistant tokens survive the restore; revoke any that should not.
-
-### Forgejo
-
-Restore the `forgejo` PostgreSQL database together with `/srv/forgejo` and
-`/var/lib/forgejo-runner-registration` from the same archive, keeping ownership
-and modes. Use the archived Forgejo version before allowing its migrations.
-Keep the runner stopped until Forgejo is healthy on tailnet ingress, the
-administrator can sign in, and a private repository clones over HTTPS and SSH.
-Then start the registration service and runner, confirm the runner UUID matches
-the archive, and run a harmless container job. A lost registration produces a
-new runner identity; remove the stale entry in Forgejo.
 
 ### Miniflux
 
