@@ -74,7 +74,8 @@ in {
         imageDir = "${pkgs.linkFarm "spindle-images" {nixos = packages.spindle-nixos-image;}}";
         limits.total = {
           vcpus = 2;
-          memoryMiB = 4096;
+          # Spindle charges runnerBufferMiB for QEMU and slirp4netns on top of guest RAM.
+          memoryMiB = 4096 + 96;
           diskMiB = 24576;
         };
       };
