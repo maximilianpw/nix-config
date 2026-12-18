@@ -254,7 +254,7 @@
         editorPackages "aarch64-darwin"
         // {
           inherit (pkgs) cloudflared plannotator tailscale;
-          inherit (pkgs) openmono openmono-nerd cua-driver deadbolt skills hunkdiff nix-update obsidian pi-config vite-plus t3code workspaces;
+          inherit (pkgs) openmono openmono-nerd cua-driver deadbolt elyx skills hunkdiff nix-update obsidian pi-config vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.aarch64-darwin) jj-stack;
         };
     };

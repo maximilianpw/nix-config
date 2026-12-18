@@ -10,6 +10,7 @@
 # installed would delete the app's settings and data.
 {pkgs, ...}: {
   home.packages = [
+    pkgs.elyx
     pkgs.obsidian
     pkgs.opencode2-desktop
     pkgs.t3code

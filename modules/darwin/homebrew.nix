@@ -58,10 +58,6 @@ _: {
       "nextcloud"
       "plex"
       "tldraw"
-      {
-        name = "maximilianpw/tap/elyx";
-        trusted = true;
-      }
       "grok-bot"
     ];
 
