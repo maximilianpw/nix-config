@@ -70,6 +70,8 @@ in {
         disk.dir = "/var/lib/spindle/artifacts";
         s3.bucket = "";
       };
+      # Cold guests fetch flake inputs before evaluating all four hosts.
+      pipelines.workflowTimeout = "15m";
       pipelines.microvm = {
         imageDir = "${pkgs.linkFarm "spindle-images" {nixos = packages.spindle-nixos-image;}}";
         limits.total = {
