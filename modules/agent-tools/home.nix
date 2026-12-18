@@ -45,6 +45,11 @@ in {
         // {
           # Ships with the CLI so the skill matches the installed version.
           terminal-browser = "${pkgs.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
+          # The source SKILL.md still contains a {{version}} placeholder.
+          tangled = pkgs.runCommand "tangled-skill" {} ''
+            mkdir -p "$out"
+            HOME="$TMPDIR" ${lib.getExe config.programs.tangled.package} skill show > "$out/SKILL.md"
+          '';
           remote-development = "${inputs.fleet}/skills/remote-development";
           herdr = "${inputs.herdr}/skills/herdr";
         };
