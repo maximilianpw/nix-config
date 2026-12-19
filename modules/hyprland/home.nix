@@ -197,7 +197,7 @@ in {
             ]
             ++ lib.optional osConfig.services.upower.enable {
               timeout = 3600;
-              on-timeout = ''test "$(${onBattery})" = "b true" && systemctl hibernate'';
+              on-timeout = ''test "$(${onBattery})" = "b true" && systemctl suspend-then-hibernate'';
             };
         }
         else {listener = [screenOff];};

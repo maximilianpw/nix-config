@@ -47,7 +47,9 @@ in
   assert lib.elem "tpm2-device=auto" config.boot.initrd.luks.devices.cryptroot.crypttabExtraOpts;
   assert config.boot.resumeDevice == "/dev/pool/swap" && lib.any (swap: swap.device == config.boot.resumeDevice) config.swapDevices;
   assert config.services.logind.settings.Login.HandleLidSwitch == "suspend-then-hibernate";
+  assert config.services.logind.settings.Login.HandleLidSwitchExternalPower == "suspend";
   assert config.services.logind.settings.Login.HandleLidSwitchDocked == "ignore";
+  assert config.systemd.sleep.settings.Sleep.HibernateDelaySec == "4h";
   assert !pam.hyprlock.fprintAuth && lib.all lidGate ["sudo" "su" "polkit-1" "systemd-run0" "login"];
   assert pam.greetd.rules.auth.login.modulePath == "login";
   assert session.keyring-user.order > session.login.order && session.keyring-user.args == ["quiet" "user" "=" "maxpw"];
@@ -127,7 +129,7 @@ in
       power="" idle_timeout || true
       test ! -e action
       power="b true" idle_timeout
-      test "$(cat action)" = hibernate
+      test "$(cat action)" = suspend-then-hibernate
       # Model a PAM daemon with no login password and a separate default
       # collection. Exercise D-Bus activation and GNOME's private unlock API.
       export HOME="$PWD/home" XDG_RUNTIME_DIR="$PWD/run" XDG_DATA_HOME="$PWD/data"

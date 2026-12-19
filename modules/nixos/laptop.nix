@@ -133,7 +133,7 @@ in {
       };
     };
 
-    sleep.settings.Sleep.HibernateDelaySec = "2h";
+    sleep.settings.Sleep.HibernateDelaySec = "4h";
   };
 
   # With the lid shut, skip straight past pam_fprintd to the password. The
