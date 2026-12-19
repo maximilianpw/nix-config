@@ -2,6 +2,11 @@
 
 set -euo pipefail
 
+if (( $# > 1 )) || [[ $# == 1 && $1 != --serial ]]; then
+  echo "usage: $0 [--serial]" >&2
+  exit 2
+fi
+
 # The flake owns registration. Do not include eval-* host builds or the
 # separately scheduled lint check, and do not hide evaluation failures in a
 # process substitution feeding the read loop.
@@ -17,4 +22,12 @@ while IFS= read -r name; do
   checks+=(".#checks.x86_64-linux.$name")
 done <<< "$names"
 
-nix build --no-link "${checks[@]}"
+if [[ ${1:-} == --serial ]]; then
+  # Separate evaluators release each host's configuration between checks.
+  for check in "${checks[@]}"; do
+    echo "Building $check"
+    nix build --no-link "$check"
+  done
+else
+  nix build --no-link "${checks[@]}"
+fi
