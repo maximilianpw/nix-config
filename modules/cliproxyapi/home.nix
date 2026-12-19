@@ -182,6 +182,7 @@
   codexDefaults = codexOverrides [
     "model=${builtins.toJSON cliProxy.defaultModel}"
     ''model_reasoning_effort="high"''
+    "features.code_mode=true"
     ''approval_policy="on-request"''
     ''approvals_reviewer="auto_review"''
     ''default_permissions=":workspace"''
