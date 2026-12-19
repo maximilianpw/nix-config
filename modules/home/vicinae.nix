@@ -53,7 +53,8 @@
             enabled = true;
             # On-demand avoids Hyprland popup mouse issues documented upstream.
             keyboard_interactivity = "on_demand";
-            layer = "top";
+            # Hyprland hides the top layer behind fullscreen windows.
+            layer = "overlay";
           };
         };
 
