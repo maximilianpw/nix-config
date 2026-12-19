@@ -19,7 +19,6 @@ _: {
     ./desktop.nix
     ../modules/home/aikido.nix
     ../modules/home/darwin-apps.nix
-    ../modules/rex/home.nix
     ../modules/home/spaceman.nix
     {custom.herdr.rexWatch.enable = true;}
   ];

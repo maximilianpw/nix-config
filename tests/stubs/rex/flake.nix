@@ -49,6 +49,16 @@
 
     homeManagerModules.default = {lib, ...}: {
       options.programs.rex.enable = lib.mkEnableOption "the Rex CI stub";
+      options.services.rex = {
+        enable = lib.mkEnableOption "the personal Rex server CI stub";
+        tailscale = {
+          enable = lib.mkEnableOption "the Rex Tailscale CI stub";
+          hostname = lib.mkOption {
+            type = lib.types.str;
+            default = "rex";
+          };
+        };
+      };
     };
   };
 }

@@ -21,6 +21,7 @@
     ../../modules/home/neovim.nix
     ../../modules/home/opencode-server.nix
     ../../modules/home/plannotator.nix
+    ../../modules/rex/home.nix
     ../../modules/shells/home.nix
     ../../modules/sops/home.nix
     ../../modules/ssh/home.nix

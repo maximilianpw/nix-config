@@ -41,10 +41,16 @@
     };
   };
 
-  # The ambient light sensor drives the panel backlight; wluma learns from
-  # manual brightness changes and adjusts to screen content too.
   home-manager.sharedModules = [
     {
+      # Rex keys its saved Tailscale identity by this name, independently of tailscaled.
+      services.rex.tailscale = {
+        enable = true;
+        hostname = "harry-rex";
+      };
+
+      # The ambient light sensor drives the panel backlight; wluma learns from
+      # manual brightness changes and adjusts to screen content too.
       services.wluma = {
         enable = true;
         settings = {

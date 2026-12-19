@@ -7,8 +7,10 @@
 }: {
   imports = [inputs.rex.homeManagerModules.default];
 
-  # Rex.app runs Joyce's server; this adds its CLI, terminfo and ssh guard.
   programs.rex.enable = true;
+  # Rex.app owns the server on macOS. On Linux the login server, when
+  # configured, reuses this personal server through its local socket.
+  services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
 
   # The JJ/Git workspace picker behind the workspace_* and agents_fanout
   # actions in ~/.config/rex/projects.lua.
@@ -18,7 +20,7 @@
   # so labelling panes as they change directory needs this process. The app
   # owns the server: with autostart the CLI would start its own, older or
   # newer than the app expects, whenever this ran first at login.
-  launchd.agents.rex-pane-labels = {
+  launchd.agents.rex-pane-labels = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
       ProgramArguments = [

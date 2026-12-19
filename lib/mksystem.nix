@@ -47,7 +47,7 @@ in
       # which cannot feed `imports`.
       ++ lib.optional (host.role == "nixos-laptop") inputs.lanzaboote.nixosModules.lanzaboote
       ++ lib.optional isHomelab inputs.portfolio-tracker.nixosModules.default
-      ++ lib.optional isHomelab inputs.rex.nixosModules.default
+      ++ lib.optional (!darwin) inputs.rex.nixosModules.default
       ++ [
         (
           if darwin
