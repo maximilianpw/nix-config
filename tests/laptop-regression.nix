@@ -7,6 +7,7 @@
   idle = home.services.hypridle.settings;
   action = timeout: (lib.findFirst (rule: rule.timeout == timeout) (throw "Missing Hypridle timer ${toString timeout}") idle.listener).on-timeout;
   pam = config.security.pam.services;
+  measuredBoot = config.boot.lanzaboote.measuredBoot;
   timer = config.systemd.timers.power-profile-for-source;
   chargeLimit = config.systemd.services.battery-charge-limit;
   chargeScript = builtins.replaceStrings ["/sys/class/power_supply"] ["./supplies"] chargeLimit.script;
@@ -35,7 +36,9 @@ in
   assert config.nix.settings.max-jobs == 2 && config.nix.settings.cores == 4;
   assert config.boot.lanzaboote.enable && !config.boot.loader.systemd-boot.enable;
   assert !config.boot.lanzaboote.allowUnsigned && !config.boot.lanzaboote.autoEnrollKeys.enable;
-  assert config.boot.initrd.luks.devices ? cryptroot;
+  assert measuredBoot.enable && measuredBoot.pcrs == [0 4 7] && !measuredBoot.autoCryptenroll.enable;
+  assert config.boot.initrd.systemd.tpm2.enable;
+  assert lib.elem "tpm2-device=auto" config.boot.initrd.luks.devices.cryptroot.crypttabExtraOpts;
   assert config.boot.resumeDevice == "/dev/pool/swap" && lib.any (swap: swap.device == config.boot.resumeDevice) config.swapDevices;
   assert config.services.logind.settings.Login.HandleLidSwitch == "suspend-then-hibernate";
   assert config.services.logind.settings.Login.HandleLidSwitchDocked == "ignore";

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${STATIC_COMPONENTS:?STATIC_COMPONENTS must be set}"
+: "${BOOT_COMPONENTS:?BOOT_COMPONENTS must be set}"
+
+components=$(mktemp -d)
+trap 'rm -rf "$components"' EXIT
+
+# Leave the originals intact: firmware measurements are regenerated at boot
+# and Lanzaboote rotates current/previous loaders independently on upgrades.
+early="$BOOT_COMPONENTS/250-firmware-code-early.pcrlock.d/generated.pcrlock"
+action="$STATIC_COMPONENTS/350-action-efi-application.pcrlock"
+separator="$STATIC_COMPONENTS/500-separator.pcrlock.d/300-0x00000000.pcrlock"
+loaders=630-bootloader.pcrlock.d
+for dir in 240-secureboot-policy 550-firmware-code-late 620-secureboot-authority 635-lanzaboote; do
+    ln -s "$BOOT_COMPONENTS/$dir.pcrlock.d" "$components/"
+done
+ln -s "$STATIC_COMPONENTS/400-secureboot-separator.pcrlock.d" "$components/"
+
+# systemd 262 matches each component from the start of the log. Put both
+# occurrences in one ordered variant so the second cannot match the first.
+# Use the same loader at both ends, including when predicting the next boot.
+jq -e '
+    if ([.records[] | select(.pcr == 4)] | length) != 1 then error("expected one early bootloader measurement") end
+    | .records |= map(select(.pcr != 4))
+' "$early" > "$components/250-firmware-code-early.pcrlock"
+jq -e '.records |= map(select(.pcr != 4))' "$separator" > "$components/500-separator.pcrlock"
+mkdir "$components/$loaders"
+for name in current previous; do
+    loader="$BOOT_COMPONENTS/$loaders/$name.pcrlock"
+    if [[ $name == previous && ! -e $loader ]]; then continue; fi
+    jq -es '
+        def pcr4: .records | map(select(.pcr == 4))
+            | if length == 1 then . else error("expected one PCR 4 record") end;
+        map(pcr4) | {records: (.[0] + .[1] + .[2] + .[0])}
+    ' "$loader" "$action" "$separator" > "$components/$loaders/$name.pcrlock"
+done
+
+"$@" --components="$components" --strict=yes

@@ -7,6 +7,7 @@
     ./hardware/harry.nix
     ./hardware/harry-disko.nix
     ../modules/nixos/framework-13-pro-audio.nix
+    ../modules/framework-pcrlock/nixos.nix
   ];
 
   networking.hostName = "harry";
@@ -21,6 +22,8 @@
     # volumes on it, so a passphrase typed after 90 s failed /dev/pool/root and
     # dropped into the emergency shell (and would skip hibernation resume).
     initrd.systemd.settings.Manager.DefaultDeviceTimeoutSec = "infinity";
+    # Try the TPM token when enrolled, otherwise prompt for the LUKS passphrase.
+    initrd.luks.devices.cryptroot.crypttabExtraOpts = ["tpm2-device=auto"];
     loader.efi.canTouchEfiVariables = true;
     # Lanzaboote owns systemd-boot. Run sbctl create-keys before the first
     # switch; firmware enrollment is a separate step after verifying signatures.
@@ -28,7 +31,13 @@
       enable = true;
       pkiBundle = "/var/lib/sbctl";
       settings.editor = false;
-      configurationLimit = 4; # Leave room on the 1 GiB ESP for the next install.
+      configurationLimit = 4; # Maximum supported by Lanzaboote's PCR 4 policy.
+      measuredBoot = {
+        enable = true;
+        # Firmware, signed boot chain and Secure Boot policy. Enroll LUKS
+        # manually only after verifying all three measurements on the laptop.
+        pcrs = [0 4 7];
+      };
     };
   };
 
