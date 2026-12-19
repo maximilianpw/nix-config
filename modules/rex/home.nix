@@ -6,7 +6,10 @@
   pkgs,
   ...
 }: let
-  runeAppearance = pkgs.writeText "rex-rune-appearance.json" (builtins.toJSON (import ./appearance.nix).rune);
+  runeShortcuts = import ./rune-shortcuts.nix;
+  runeAppearance = pkgs.writeText "rex-rune-appearance.json" (builtins.toJSON (
+    (import ./appearance.nix).rune // {inherit (runeShortcuts) recorded_shortcuts;}
+  ));
   applyAppearance = pkgs.writeShellApplication {
     name = "rex-rune-appearance";
     runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.util-linux];
@@ -21,7 +24,7 @@ in {
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
 
   xdg.configFile."rex-rune/shortcuts.json" = lib.mkIf isLinuxDesktop {
-    text = builtins.toJSON (import ./rune-shortcuts.nix);
+    text = builtins.toJSON {inherit (runeShortcuts) shortcuts;};
   };
 
   # Rune stores hosts and session history in the same writable file as its UI.

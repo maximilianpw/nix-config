@@ -15,6 +15,16 @@ let
   # can fire when the first is unavailable (e.g. at the last tab).
   replace = keys: action: [(bind keys null) (bind keys action)];
 in {
+  # shortcuts.json can only clear the whole chord, including Rex's Lua
+  # navigation. Rune's recorded layer can remove just the Linux default.
+  recorded_shortcuts = [
+    {
+      keys = ["ctrl+k"];
+      action = "session.switch";
+      remove = true;
+    }
+  ];
+
   shortcuts =
     [
       (bind "ctrl+alt+f" "client.full_screen.toggle")
