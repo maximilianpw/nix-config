@@ -22,6 +22,9 @@ pins = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pins)
 HASH = "sha256-" + base64.b64encode(bytes.fromhex("ab" * 32)).decode()
 REVISION = "b" * 40
+LOGGLE = pins.FLAKE_INPUTS["loggle"][0]
+LOGGLE_TAG = f"git+{LOGGLE}?ref=refs/tags/"
+FLEET = pins.FLAKE_INPUTS["fleet"][0]
 
 
 class SourcePinsTest(unittest.TestCase):
@@ -38,6 +41,10 @@ class SourcePinsTest(unittest.TestCase):
         stub = binary / "stub"
         stub.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys
 command = [pathlib.Path(sys.argv[0]).name, *sys.argv[1:]]
+if command[:2] == ["git", "clone"]:
+    command[-1] = "HISTORY"
+elif command[:2] == ["git", "-C"]:
+    command[2] = "HISTORY"
 if pathlib.Path.cwd() != pathlib.Path(os.environ["PIN_TEST_RESPONSES"]).parent:
     print("command ran outside the source checkout", file=sys.stderr)
     sys.exit(98)
@@ -53,7 +60,7 @@ if isinstance(response, int):
 sys.stdout.write(response)
 ''')
         stub.chmod(0o755)
-        for name in ("nix", "gh", "skopeo", "curl"):
+        for name in ("nix", "gh", "skopeo", "curl", "git"):
             (binary / name).symlink_to(stub)
         self.responses = {}
         self.env = {**os.environ, "PATH": str(binary) + os.pathsep + os.environ["PATH"], "PIN_TEST_RESPONSES": str(self.root / "responses.json"), "PIN_TEST_CALLS": str(self.root / "calls.jsonl")}
@@ -71,6 +78,10 @@ sys.stdout.write(response)
         return (self.root / filename).read_text()
 
     def tags(self, repo, tags):
+        if repo.startswith("https://"):
+            refs = "".join(f"{REVISION}\trefs/tags/{tag}\n" for tag in tags)
+            self.respond(["git", "ls-remote", "--tags", "--refs", repo], refs)
+            return
         self.respond(["gh", "api", f"repos/{repo}/tags?per_page=100&page=1"], [{"name": tag} for tag in tags])
 
     def prefetch(self, url, result=None):
@@ -83,15 +94,20 @@ sys.stdout.write(response)
                 self.flake_source(f"github:{repo}/{REVISION}")
             else:
                 self.tags(repo, ["v9.1.1", "v9.10.0", "v10.0.0-beta.1", "not-a-version"])
-                prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/" if repo.endswith("homelab-mcp") else f"github:{repo}/"
+                if repo.startswith("https://"):
+                    prefix = f"git+{repo}?ref=refs/tags/"
+                elif repo.endswith("homelab-mcp"):
+                    prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/"
+                else:
+                    prefix = f"github:{repo}/"
                 self.flake_source(prefix + "v9.10.0")
                 # Commit-pinned release inputs: the fixture release contains the commit.
                 for commit in re.findall(rf'"{re.escape(prefix)}([0-9a-f]{{40}})"', self.read("flake.nix")):
                     self.respond(["gh", "api", f"repos/{repo}/compare/v9.10.0...{commit}"], {"status": "behind"})
 
-    def pin_fleet_to_commit(self):
+    def pin_herdr_to_commit(self):
         path = self.root / "flake.nix"
-        text, count = re.subn(r'(\bfleet = \{\n)(?:\s*#[^\n]*\n)*(\s*url = ")[^"]+', rf'\1      # Waiting on an unreleased fix.\n\2github:maximilianpw/fleet/{REVISION}', path.read_text())
+        text, count = re.subn(r'(\bherdr = \{\n)(?:\s*#[^\n]*\n)*(\s*url = ")[^"]+', rf'\1      # Waiting on an unreleased fix.\n\2github:ogulcancelik/herdr/{REVISION}', path.read_text())
         self.assertEqual(count, 1)
         path.write_text(text)
 
@@ -104,40 +120,42 @@ sys.stdout.write(response)
             (source / "flake.nix").unlink(missing_ok=True)
         self.respond(["nix", "flake", "prefetch", "--json", url], {"storePath": str(source)})
 
+    def pin_loggle(self):
+        path = self.root / "flake.nix"
+        path.write_text(re.sub(re.escape(LOGGLE_TAG) + r'[^"]+', LOGGLE_TAG + "v0.2.0", path.read_text()))
+
     def test_release_without_flake_is_not_written_to_input(self):
         self.prepare_inputs()
-        path = self.root / "flake.nix"
-        path.write_text(re.sub(r'github:maximilianpw/loggle/[^\"]+', "github:maximilianpw/loggle/v0.2.0", path.read_text()))
-        self.tags("maximilianpw/loggle", ["v1.0.0", "v0.2.0"])
-        self.flake_source("github:maximilianpw/loggle/v1.0.0", available=False)
-        self.flake_source("github:maximilianpw/loggle/v0.2.0")
+        self.pin_loggle()
+        self.tags(LOGGLE, ["v1.0.0", "v0.2.0"])
+        self.flake_source(f"{LOGGLE_TAG}v1.0.0", available=False)
+        self.flake_source(f"{LOGGLE_TAG}v0.2.0")
         result = self.run_group("flake-inputs")
-        self.assertIn("loggle v1.0.0 has no flake.nix", result.stdout)
-        selected = re.search(r'github:maximilianpw/loggle/[^\"]+', self.read("flake.nix"))[0]
-        self.assertEqual(selected, "github:maximilianpw/loggle/v0.2.0")
+        self.assertIn(f"{LOGGLE} v1.0.0 has no flake.nix", result.stdout)
+        selected = re.search(re.escape(LOGGLE_TAG) + r'[^\"]+', self.read("flake.nix"))[0]
+        self.assertEqual(selected, f"{LOGGLE_TAG}v0.2.0")
 
     def test_no_compatible_release_preserves_pin_without_downgrading(self):
         self.prepare_inputs()
-        path = self.root / "flake.nix"
-        path.write_text(re.sub(r'github:maximilianpw/loggle/[^\"]+', "github:maximilianpw/loggle/v0.2.0", path.read_text()))
-        self.tags("maximilianpw/loggle", ["v1.0.0", "v0.1.3"])
-        self.flake_source("github:maximilianpw/loggle/v1.0.0", available=False)
+        self.pin_loggle()
+        self.tags(LOGGLE, ["v1.0.0", "v0.1.3"])
+        self.flake_source(f"{LOGGLE_TAG}v1.0.0", available=False)
         result = self.run_group("flake-inputs", success=False)
         self.assertIn("no flake-compatible stable tag at or above v0.2.0", result.stderr)
-        self.assertIn('"github:maximilianpw/loggle/v0.2.0"', self.read("flake.nix"))
+        self.assertIn(f'"{LOGGLE_TAG}v0.2.0"', self.read("flake.nix"))
         self.assertIn("portfolio-tracker/v9.10.0", self.read("flake.nix"))
 
     def test_flake_fetch_failure_is_not_treated_as_a_missing_file(self):
         self.prepare_inputs()
-        before = re.search(r'github:maximilianpw/loggle/[^\"]+', self.read("flake.nix"))[0]
-        self.respond(["nix", "flake", "prefetch", "--json", "github:maximilianpw/loggle/v9.10.0"], 1)
-        self.flake_source("github:maximilianpw/loggle/v9.1.1")
+        before = re.search(re.escape(LOGGLE_TAG) + r'[^\"]+', self.read("flake.nix"))[0]
+        self.respond(["nix", "flake", "prefetch", "--json", f"{LOGGLE_TAG}v9.10.0"], 1)
+        self.flake_source(f"{LOGGLE_TAG}v9.1.1")
         result = self.run_group("flake-inputs", success=False)
         self.assertIn("Source pin update failed: loggle:", result.stderr)
-        self.assertNotIn("Skipping flake release: maximilianpw/loggle", result.stdout)
+        self.assertNotIn(f"Skipping flake release: {LOGGLE}", result.stdout)
         self.assertIn('"' + before + '"', self.read("flake.nix"))
         calls = (self.root / "calls.jsonl").read_text()
-        self.assertNotIn("github:maximilianpw/loggle/v9.1.1", calls)
+        self.assertNotIn(f"{LOGGLE_TAG}v9.1.1", calls)
 
     def test_commit_without_flake_preserves_pin(self):
         self.prepare_inputs()
@@ -154,7 +172,7 @@ sys.stdout.write(response)
         updated = self.read("flake.nix")
         for repo, policy in pins.FLAKE_INPUTS.values():
             revision = REVISION if policy == "commit" else "v9.10.0"
-            self.assertIn(repo + ("?ref=refs/tags/" if repo.endswith("homelab-mcp") else "/") + revision, updated)
+            self.assertIn(repo + ("?ref=refs/tags/" if repo.startswith("https://") or repo.endswith("homelab-mcp") else "/") + revision, updated)
         for line in original.splitlines():
             if re.search(r"/(?:nixos|release|nix-darwin)-\d{2}\.\d{2}", line):
                 self.assertIn(line, updated)
@@ -162,16 +180,31 @@ sys.stdout.write(response)
         self.assertEqual(updated, self.read("flake.nix"))
 
     def test_unreleased_commit_pin_waits_for_a_release_containing_it(self):
-        self.pin_fleet_to_commit()
+        self.pin_herdr_to_commit()
         self.prepare_inputs()
-        compare = ["gh", "api", f"repos/maximilianpw/fleet/compare/v9.10.0...{REVISION}"]
+        compare = ["gh", "api", f"repos/ogulcancelik/herdr/compare/v9.10.0...{REVISION}"]
         self.respond(compare, {"status": "ahead"})
         result = self.run_group("flake-inputs")
-        self.assertIn(f"github:maximilianpw/fleet/{REVISION}", self.read("flake.nix"))
+        self.assertIn(f"github:ogulcancelik/herdr/{REVISION}", self.read("flake.nix"))
         self.assertIn("keeping unreleased commit", result.stdout)
         self.respond(compare, {"status": "behind"})
         self.run_group("flake-inputs")
-        self.assertIn("# Waiting on an unreleased fix.\n      url = \"github:maximilianpw/fleet/v9.10.0\"", self.read("flake.nix"))
+        self.assertIn("# Waiting on an unreleased fix.\n      url = \"github:ogulcancelik/herdr/v9.10.0\"", self.read("flake.nix"))
+
+    def test_tangled_commit_pin_requires_a_stable_tag_containing_the_fix(self):
+        self.prepare_inputs()
+        path = self.root / "flake.nix"
+        prefix = f"git+{FLEET}?ref=refs/tags/"
+        pin = f"git+{FLEET}?ref=main&rev={REVISION}"
+        path.write_text(re.sub(re.escape(prefix) + r'[^"]+', pin, path.read_text()))
+        self.respond(["git", "clone", "--quiet", "--bare", FLEET, "HISTORY"], 0)
+        contains = ["git", "-C", "HISTORY", "tag", "--contains", REVISION]
+        self.respond(contains, "v10.0.0-beta.1\n")
+        self.run_group("flake-inputs")
+        self.assertIn(pin, self.read("flake.nix"))
+        self.respond(contains, "v9.1.1\nv9.10.0\nv10.0.0-beta.1\n")
+        self.run_group("flake-inputs")
+        self.assertIn(prefix + "v9.10.0", self.read("flake.nix"))
 
     def test_skipped_inputs_keep_their_pins_without_lookups(self):
         self.prepare_inputs()
@@ -181,7 +214,7 @@ sys.stdout.write(response)
         for line in original.splitlines():
             if "portfolio-tracker" in line or "homelab-mcp" in line:
                 self.assertIn(line, updated)
-        self.assertIn("maximilianpw/fleet/v9.10.0", updated)
+        self.assertIn(f"git+{FLEET}?ref=refs/tags/v9.10.0", updated)
         calls = (self.root / "calls.jsonl").read_text()
         self.assertNotIn("portfolio-tracker", calls)
         self.assertNotIn("homelab-mcp", calls)
@@ -347,6 +380,7 @@ class UpdateInventoryTest(unittest.TestCase):
         text = (REPO / "flake.nix").read_text()
         repos = set(re.findall(r'github:([^/" ]+/[^/" ]+)/(?:[0-9a-f]{40}|v\d+\.\d+\.\d+)"', text))
         repos.update(re.findall(r'git\+ssh://git@github.com/([^?]+)\?ref=refs/tags/v[^"]+', text))
+        repos.update(re.findall(r'git\+(https://[^?" ]+)\?(?:ref=refs/tags/[^" ]+|(?:ref=main&)?rev=[0-9a-f]{40})"', text))
         self.assertEqual(repos, {repo for repo, _ in pins.FLAKE_INPUTS.values()})
 
     def test_every_container_digest_has_an_update_policy(self):

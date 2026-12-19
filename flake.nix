@@ -17,7 +17,7 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     fleet = {
-      url = "github:maximilianpw/fleet/v1.0.0";
+      url = "git+https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu?ref=refs/tags/v1.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
@@ -25,13 +25,13 @@
     # Own terminal log viewer; pinned to a release tag so every host gets the
     # same binary without depending on the Homebrew tap.
     loggle = {
-      url = "github:maximilianpw/loggle/v0.2.0";
+      url = "git+https://tangled.org/did:plc:vulohidzhivifsyvmp3qltbb?ref=refs/tags/v0.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # Own Linear TUI that opens a Rex session per issue; pinned to a release tag.
     linrex = {
-      url = "github:maximilianpw/linrex/v0.4.1";
+      url = "git+https://tangled.org/did:plc:sak5r5lb73ifchj3ivye42ob?ref=refs/tags/v0.4.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -53,7 +53,7 @@
 
     # Own music server; consume its package rather than vendoring its source.
     leerr = {
-      url = "github:maximilianpw/leerr";
+      url = "git+https://tangled.org/did:plc:n6z2hrfiynsjhazdcx2nbkd2?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -87,14 +87,14 @@
     # Own Herdr plugin for jj-first workspaces; config.toml binds its actions.
     # Bun >= 1.3.14 and JJ >= 0.46 need unstable.
     herdr-jj = {
-      url = "github:maximilianpw/herdr-jj/v0.1.1";
+      url = "git+https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg?ref=refs/tags/v0.1.1";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
     # Own Herdr client for Rex servers; keeps Kim's and joyce's Herdr in step
     # with their Rex servers in both directions.
     herdr-rex = {
-      url = "github:maximilianpw/herdr-rex";
+      url = "git+https://tangled.org/did:plc:vgmixouwlqnnmqfhxqobxul6?ref=main";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.herdr.follows = "herdr";
     };
@@ -108,7 +108,7 @@
     # Pi's configuration and extensions; linked from ~/pi-config where it is
     # cloned, and from this pin everywhere else.
     pi-config = {
-      url = "github:maximilianpw/pi-config";
+      url = "git+https://tangled.org/did:plc:ctnoxyxfxpwyvqjbd6a6decz?ref=main";
       flake = false;
     };
 
@@ -134,7 +134,7 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
 
     agent-tools = {
-      url = "github:maximilianpw/agent-tools";
+      url = "git+https://tangled.org/did:plc:dkpjkib6jrhou7ycsqwwbc6g?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.llm-agents.follows = "llm-agents";
     };

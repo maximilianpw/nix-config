@@ -16,13 +16,13 @@ ROOT = Path(__file__).resolve().parents[2]
 # Commit-pinned projects track their default branch; release pins stay on stable tags.
 FLAKE_INPUTS = {
     "jj-stack": ("bos/jj-stack", "commit"),
-    "fleet": ("maximilianpw/fleet", "release"),
-    "loggle": ("maximilianpw/loggle", "release"),
-    "linrex": ("maximilianpw/linrex", "release"),
+    "fleet": ("https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu", "release"),
+    "loggle": ("https://tangled.org/did:plc:vulohidzhivifsyvmp3qltbb", "release"),
+    "linrex": ("https://tangled.org/did:plc:sak5r5lb73ifchj3ivye42ob", "release"),
     "lanzaboote": ("nix-community/lanzaboote", "release"),
     "rex-rune": ("shuv1337/rex-rune", "release"),
     "herdr": ("ogulcancelik/herdr", "release"),
-    "herdr-jj": ("maximilianpw/herdr-jj", "release"),
+    "herdr-jj": ("https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg", "release"),
     "homelab-mcp": ("maximilianpw/homelab-mcp", "release"),
     "portfolio-tracker": ("maximilianpw/portfolio-tracker", "release"),
 }
@@ -83,18 +83,26 @@ def stable_version(value):
     return tuple(map(int, match[1].split(".")))
 
 
-def stable_tags(repo):
-    tags = []
+def github_tags(repo):
     for page in range(1, 11):
         batch = github(f"repos/{repo}/tags?per_page=100&page={page}")
         if not isinstance(batch, list):
             raise ValueError("expected GitHub tags")
-        tags.extend(tag["name"] for tag in batch if STABLE_VERSION.fullmatch(tag["name"]))
+        yield from (tag["name"] for tag in batch)
         if len(batch) < 100:
             break
+
+
+def stable_tags(repo):
+    if repo.startswith("https://"):
+        refs = command("git", "ls-remote", "--tags", "--refs", repo, timeout=60)
+        names = (line.partition(b"\trefs/tags/")[2].decode("ascii", errors="replace") for line in refs.splitlines())
+    else:
+        names = github_tags(repo)
+    tags = {tag for tag in names if STABLE_VERSION.fullmatch(tag)}
     if not tags:
         raise ValueError(f"no stable tags found for {repo}")
-    return sorted(set(tags), key=stable_version, reverse=True)
+    return sorted(tags, key=stable_version, reverse=True)
 
 
 def has_flake_file(url):
@@ -117,16 +125,43 @@ def latest_flake_tag(repo, prefix, current):
     raise ValueError(f"no flake-compatible stable tag at or above {current} for {repo}; keeping the current pin")
 
 
-def release_containing(repo, prefix, commit):
-    # Newest first: once a tag lacks the commit, older tags lack it too.
+def tags_containing(repo, commit):
+    if repo.startswith("https://"):
+        # ls-remote lists refs but can't prove ancestry. Only fetch history
+        # while waiting for a release that includes an unreleased fix.
+        with tempfile.TemporaryDirectory() as history:
+            command("git", "clone", "--quiet", "--bare", repo, history)
+            tags = command("git", "-C", history, "tag", "--contains", commit).decode("ascii", errors="replace")
+        yield from sorted(filter(STABLE_VERSION.fullmatch, tags.splitlines()), key=stable_version, reverse=True)
+        return
     for tag in stable_tags(repo):
         status = github(f"repos/{repo}/compare/{tag}...{commit}").get("status")
         if status not in ("behind", "identical"):
-            return None
+            return
+        yield tag
+
+
+def release_containing(repo, prefix, commit):
+    for tag in tags_containing(repo, commit):
         if has_flake_file(prefix + tag):
             return tag
         print(f"Skipping flake release: {repo} {tag} has no flake.nix in its fetched source")
     return None
+
+
+def release_pin(repo, url):
+    if repo.startswith("https://"):
+        prefix = f"git+{repo}?ref=refs/tags/"
+        commit = re.fullmatch(re.escape(f"git+{repo}?") + r"(?:ref=main&)?rev=([0-9a-f]{40})", url)
+        if commit:
+            return prefix, commit[1]
+    elif url.startswith("git+ssh:"):
+        prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/"
+    else:
+        prefix = f"github:{repo}/"
+    if not url.startswith(prefix):
+        raise ValueError("release input URL does not match its configured repository")
+    return prefix, url[len(prefix):]
 
 
 def update_flake_input(name):
@@ -145,10 +180,7 @@ def update_flake_input(name):
         if not has_flake_file(prefix + revision):
             raise ValueError(f"upstream commit for {repo} has no flake.nix; keeping the current pin")
     else:
-        prefix = f"git+ssh://git@github.com/{repo}?ref=refs/tags/" if url.startswith("git+ssh:") else f"github:{repo}/"
-        if not url.startswith(prefix):
-            raise ValueError("release input URL does not match its configured repository")
-        current = url[len(prefix):]
+        prefix, current = release_pin(repo, url)
         if re.fullmatch(r"[0-9a-f]{40}", current):
             # A release-tracked input may wait on an unreleased fix; return to
             # releases once one contains that commit.

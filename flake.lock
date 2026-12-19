@@ -12,15 +12,16 @@
       "locked": {
         "lastModified": 1795366600,
         "narHash": "sha256-JsGhDPo73Ktn0y8+T6HYj+1yxb2duvQHZjBGePYwA5o=",
-        "owner": "maximilianpw",
-        "repo": "agent-tools",
+        "ref": "main",
         "rev": "14f41438a4fda56bc7523a3ec7e7f7ef74e4eddb",
-        "type": "github"
+        "revCount": 6,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:dkpjkib6jrhou7ycsqwwbc6g"
       },
       "original": {
-        "owner": "maximilianpw",
-        "repo": "agent-tools",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:dkpjkib6jrhou7ycsqwwbc6g"
       }
     },
     "aquamarine": {
@@ -274,20 +275,18 @@
     "flake-compat_4": {
       "flake": false,
       "locked": {
-        "lastModified": 1696426674,
-        "narHash": "sha256-kvjfFW7WAETZlt09AgDn1MrtKzP7t90Vf7vypd3OL1U=",
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "rev": "0f9255e01c2351cc7d116c072cb317785dd33b33",
-        "type": "github"
+        "lastModified": 1751685974,
+        "narHash": "sha256-NKw96t+BgHIYzHUjkTK95FqYRVKB8DHpVhefWSz/kTw=",
+        "rev": "549f2762aebeff29a2e5ece7a7dc0f955281a1d1",
+        "type": "tarball",
+        "url": "https://git.lix.systems/api/v1/repos/lix-project/flake-compat/archive/549f2762aebeff29a2e5ece7a7dc0f955281a1d1.tar.gz?rev=549f2762aebeff29a2e5ece7a7dc0f955281a1d1"
       },
       "original": {
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://git.lix.systems/lix-project/flake-compat/archive/main.tar.gz"
       }
     },
-    "flake-compat_4": {
+    "flake-compat_5": {
       "flake": false,
       "locked": {
         "lastModified": 1751685974,
@@ -406,7 +405,7 @@
     },
     "flake-utils_2": {
       "inputs": {
-        "systems": "systems_6"
+        "systems": "systems_7"
       },
       "locked": {
         "lastModified": 1731533236,
@@ -434,16 +433,16 @@
       "locked": {
         "lastModified": 1797185911,
         "narHash": "sha256-P5bVrXDoADu+IijGnLY8l8SuY7fa79MxlQOWbTb5iTM=",
-        "owner": "maximilianpw",
-        "repo": "fleet",
+        "ref": "refs/tags/v1.0.0",
         "rev": "a901a6b516a200bc8c5f310c4e2fe11aa824a75d",
-        "type": "github"
+        "revCount": 71,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu"
       },
       "original": {
-        "owner": "maximilianpw",
-        "ref": "v1.0.0",
-        "repo": "fleet",
-        "type": "github"
+        "ref": "refs/tags/v1.0.0",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu"
       }
     },
     "food-tracker-src": {
@@ -538,16 +537,16 @@
       "locked": {
         "lastModified": 1792756063,
         "narHash": "sha256-drdkBvcr91kxIqxWOStKS+VtfPg259EhcnzbdjvfQt8=",
-        "owner": "maximilianpw",
-        "repo": "herdr-jj",
+        "ref": "refs/tags/v0.1.1",
         "rev": "8e54120438ab8040aa82cc60ff0cc53a6b6dceb7",
-        "type": "github"
+        "revCount": 3,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg"
       },
       "original": {
-        "owner": "maximilianpw",
-        "ref": "v0.1.1",
-        "repo": "herdr-jj",
-        "type": "github"
+        "ref": "refs/tags/v0.1.1",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg"
       }
     },
     "herdr-rex": {
@@ -562,15 +561,16 @@
       "locked": {
         "lastModified": 1797196780,
         "narHash": "sha256-lo6wH1QpFaykLGq4TeZXvg0sL2EYQsbT6TBhFZGGu4E=",
-        "owner": "maximilianpw",
-        "repo": "herdr-rex",
+        "ref": "main",
         "rev": "8c5406f7ee35422df0b338fd4a0d0f6c70940481",
-        "type": "github"
+        "revCount": 7,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:vgmixouwlqnnmqfhxqobxul6"
       },
       "original": {
-        "owner": "maximilianpw",
-        "repo": "herdr-rex",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:vgmixouwlqnnmqfhxqobxul6"
       }
     },
     "hex": {
@@ -1137,15 +1137,16 @@
       "locked": {
         "lastModified": 1795387636,
         "narHash": "sha256-E158TV9Bi78a26nTFimKWLXECGpp8Lp5/kBAauCRydI=",
-        "owner": "maximilianpw",
-        "repo": "leerr",
+        "ref": "main",
         "rev": "78e2c8a658f37727bf478fed011143d391b73089",
-        "type": "github"
+        "revCount": 34,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:n6z2hrfiynsjhazdcx2nbkd2"
       },
       "original": {
-        "owner": "maximilianpw",
-        "repo": "leerr",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:n6z2hrfiynsjhazdcx2nbkd2"
       }
     },
     "linrex": {
@@ -1157,16 +1158,16 @@
       "locked": {
         "lastModified": 1797243163,
         "narHash": "sha256-OzE3HAoCX9rViuiRcG+9fX8F/F2yzRa86Knkh2jxxz4=",
-        "owner": "maximilianpw",
-        "repo": "linrex",
+        "ref": "refs/tags/v0.4.1",
         "rev": "50534644a05803146bb78e438c000b6b6aec2783",
-        "type": "github"
+        "revCount": 36,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:sak5r5lb73ifchj3ivye42ob"
       },
       "original": {
-        "owner": "maximilianpw",
-        "ref": "v0.4.1",
-        "repo": "linrex",
-        "type": "github"
+        "ref": "refs/tags/v0.4.1",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:sak5r5lb73ifchj3ivye42ob"
       }
     },
     "llm-agents": {
@@ -1199,16 +1200,16 @@
       "locked": {
         "lastModified": 1791047748,
         "narHash": "sha256-PM6FrDoKt3imra97Vo/MIBNqSXoGK4TJDyzpO0kdBiQ=",
-        "owner": "maximilianpw",
-        "repo": "loggle",
+        "ref": "refs/tags/v0.2.0",
         "rev": "5766e489a4f6e6f68525eb73d0eadba47b107ad3",
-        "type": "github"
+        "revCount": 101,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:vulohidzhivifsyvmp3qltbb"
       },
       "original": {
-        "owner": "maximilianpw",
-        "ref": "v0.2.0",
-        "repo": "loggle",
-        "type": "github"
+        "ref": "refs/tags/v0.2.0",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:vulohidzhivifsyvmp3qltbb"
       }
     },
     "microvm": {
@@ -1538,15 +1539,16 @@
       "locked": {
         "lastModified": 1797266791,
         "narHash": "sha256-O+kCAyZRyR7efv6WX052HV8szkHUlY1pmb2WNMTInpc=",
-        "owner": "maximilianpw",
-        "repo": "pi-config",
+        "ref": "main",
         "rev": "f059d6bda3fa70c52364171d6229fa9e5bbc00d0",
-        "type": "github"
+        "revCount": 111,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:ctnoxyxfxpwyvqjbd6a6decz"
       },
       "original": {
-        "owner": "maximilianpw",
-        "repo": "pi-config",
-        "type": "github"
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:ctnoxyxfxpwyvqjbd6a6decz"
       }
     },
     "portfolio-tracker": {
@@ -1895,6 +1897,23 @@
       }
     },
     "systems_6": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_7": {
+      "flake": false,
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
@@ -1913,7 +1932,7 @@
       "inputs": {
         "fenix": "fenix_2",
         "fetch-tangled": "fetch-tangled",
-        "flake-compat": "flake-compat_4",
+        "flake-compat": "flake-compat_5",
         "gomod2nix": "gomod2nix",
         "hydrant": "hydrant",
         "hydrant-dev": "hydrant-dev",
@@ -1958,22 +1977,6 @@
       "original": {
         "type": "tarball",
         "url": "https://media.timeless.co/type/Timeless-Type-Family-1.094.zip"
-      }
-    },
-    "systems_6": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
       }
     },
     "treefmt-nix": {
