@@ -45,6 +45,7 @@ cat >"$tmpdir/bin/noctalia" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$TEST_LOG"
 EOF
+ln -s noctalia "$tmpdir/bin/qs"
 chmod +x "$tmpdir/bin/"*
 
 export DESKTOP_SHELL=waybar
@@ -86,6 +87,11 @@ DESKTOP_SHELL=noctalia bash "$script" idle
 grep -qx "noctalia msg plugin maxpw/desktop:idle all refresh" "$log" || fail "idle widget not refreshed"
 grep -qx 'systemctl --user stop stay-awake.service' "$log" || fail "inhibitor not stopped"
 [[ ! -f $tmpdir/awake ]] || fail "still awake"
+
+for feature in nightlight idle; do
+  DESKTOP_SHELL=quickshell bash "$script" "$feature"
+  grep -qx "qs ipc -c desktop call bar refresh $feature" "$log" || fail "Quickshell $feature not refreshed"
+done
 
 if bash "$script" bogus 2>/dev/null; then fail "bogus feature accepted"; fi
 if bash "$script" idle bogus 2>/dev/null; then fail "bogus action accepted"; fi

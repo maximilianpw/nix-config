@@ -11,9 +11,9 @@ in {
   options.custom.hyprland = {
     enable = lib.mkEnableOption "Hyprland with greetd";
     shell = lib.mkOption {
-      type = lib.types.enum ["waybar" "noctalia"];
+      type = lib.types.enum ["waybar" "noctalia" "quickshell"];
       default = "waybar";
-      description = "Desktop stack.";
+      description = "Desktop stack. Quickshell replaces only the Noctalia bar, keeping its panels and services.";
     };
   };
 

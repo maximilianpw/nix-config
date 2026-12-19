@@ -46,6 +46,7 @@ cat >"$tmpdir/noctalia" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$LOG"
 EOF
+ln -s noctalia "$tmpdir/qs"
 chmod +x "$tmpdir"/*
 
 screen-record status | jq -e '.text == ""' >/dev/null
@@ -61,6 +62,8 @@ grep -q 'Recording saved' "$LOG"
 DESKTOP_SHELL=noctalia screen-record mic
 [[ $(grep -cx 'noctalia msg plugin maxpw/desktop:recording all refresh' "$LOG") == 2 ]]
 grep -qx -- '--audio' "$LOG.args"
+DESKTOP_SHELL=quickshell screen-record
+[[ $(grep -cx 'qs ipc -c desktop call bar refresh recording' "$LOG") == 2 ]]
 
 touch "$LOG.active"
 screen-record

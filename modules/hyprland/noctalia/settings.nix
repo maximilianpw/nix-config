@@ -1,4 +1,8 @@
-{sessionActions}: let
+{
+  lib,
+  sessionActions,
+  quickshell,
+}: let
   glyphs = {
     lock = "lock";
     logout = "logout";
@@ -14,9 +18,15 @@ in {
     # Vicinae owns clipboard history. Don't retain a second copy.
     clipboard_enabled = false;
     panel = {
-      open_near_click_control_center = true;
-      control_center_placement = "attached";
-      control_center_position = "auto";
+      open_near_click_control_center = !quickshell;
+      control_center_placement =
+        if quickshell
+        then "floating"
+        else "attached";
+      control_center_position =
+        if quickshell
+        then "top_right"
+        else "auto";
       session_placement = "floating";
       session_position = "center";
     };
@@ -60,36 +70,45 @@ in {
     mode = "dark";
     source = "wallpaper";
     wallpaper_scheme = "m3-tonal-spot";
+    templates.user = lib.optionalAttrs quickshell {
+      desktop_bar = {
+        input_path = "${./bar-colors.template}";
+        output_path = "$XDG_CACHE_HOME/noctalia/bar-colors.json";
+      };
+    };
   };
 
-  bar.default = {
-    position = "top";
-    thickness = 34;
-    margin_ends = 6;
-    margin_edge = 6;
-    radius = 12;
-    padding = 10;
-    widget_spacing = 6;
-    background_opacity = 0.96;
-    start = ["workspaces" "active_window"];
-    center = ["clock"];
-    end = [
-      "media"
-      "recording"
-      "privacy"
-      "tray"
-      "nightlight"
-      "idle"
-      "tailscale"
-      "network"
-      "bluetooth"
-      "volume"
-      "battery"
-      "notifications"
-      "control-center"
-    ];
-  };
-  widget = {
+  bar.default =
+    if quickshell
+    then {enabled = false;}
+    else {
+      position = "top";
+      thickness = 34;
+      margin_ends = 6;
+      margin_edge = 6;
+      radius = 12;
+      padding = 10;
+      widget_spacing = 6;
+      background_opacity = 0.96;
+      start = ["workspaces" "active_window"];
+      center = ["clock"];
+      end = [
+        "media"
+        "recording"
+        "privacy"
+        "tray"
+        "nightlight"
+        "idle"
+        "tailscale"
+        "network"
+        "bluetooth"
+        "volume"
+        "battery"
+        "notifications"
+        "control-center"
+      ];
+    };
+  widget = lib.optionalAttrs (!quickshell) {
     workspaces = {
       active_pill_size = 1.8;
       pill_scale = 0.85;
@@ -129,8 +148,8 @@ in {
   control_center.shortcuts = map (type: {inherit type;}) ["wifi" "bluetooth" "mic_mute" "notification" "power_profile" "system"];
   plugins = {
     auto_update = "none";
-    enabled = ["maxpw/desktop"];
-    source = [
+    enabled = lib.optional (!quickshell) "maxpw/desktop";
+    source = lib.optionals (!quickshell) [
       {
         name = "nix-config";
         kind = "path";

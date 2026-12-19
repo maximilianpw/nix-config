@@ -6,7 +6,10 @@ _: {
     ../modules/linux-desktop/nixos.nix
   ];
 
-  custom.hyprland.enable = true;
+  custom.hyprland = {
+    enable = true;
+    shell = "quickshell";
+  };
 
   home-manager.sharedModules = [
     ./desktop.nix

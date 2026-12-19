@@ -18,6 +18,7 @@
 
   inherit (osConfig.custom.hyprland) shell;
   noctalia = shell != "waybar";
+  quickshell = shell == "quickshell";
   sessionActions = builtins.fromJSON (builtins.readFile ./session-actions.json);
   nightlightTemperature = 3700;
   palette = builtins.readFile ./waybar/themes/mechabar.css;
@@ -99,6 +100,7 @@ in {
       })
     ]
     ++ lib.optional (!noctalia) pkgs.wlogout
+    ++ lib.optional quickshell (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
     ++ lib.optional noctalia (pkgs.writeShellScriptBin "desktop-tailscale" ''
       export DESKTOP_SHELL=${shell}
       ${builtins.readFile ./waybar/scripts/tailscale}
@@ -112,9 +114,15 @@ in {
       enable = true;
       package = pkgs.unstable.noctalia;
       systemd.enable = true;
-      settings = import ./noctalia/settings.nix {inherit sessionActions;};
+      settings = import ./noctalia/settings.nix {inherit lib sessionActions quickshell;};
     };
 
+    quickshell = lib.mkIf quickshell {
+      enable = true;
+      configs.desktop = ./quickshell;
+      activeConfig = "desktop";
+      systemd.enable = true;
+    };
     waybar = lib.mkIf (!noctalia) {
       enable = true;
       # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
@@ -124,9 +132,17 @@ in {
     };
   };
 
-  systemd.user.services = lib.mkIf (!noctalia) {
-    waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
-  };
+  systemd.user.services = lib.mkMerge [
+    (lib.mkIf quickshell {
+      quickshell.Unit = {
+        PartOf = [config.wayland.systemd.target];
+        X-Restart-Triggers = ["${./quickshell}"];
+      };
+    })
+    (lib.mkIf (!noctalia) {
+      waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
+    })
+  ];
 
   services = {
     hyprpaper.enable = !noctalia;

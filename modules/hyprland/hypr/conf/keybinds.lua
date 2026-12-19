@@ -8,7 +8,7 @@ local mod = hypr.mod
 local hyper = hypr.hyper
 local dsp = hl.dsp
 local shell = require("host")
-local noctalia = shell == "noctalia"
+local noctalia = shell == "noctalia" or shell == "quickshell"
 
 -- Window management
 hypr.combo_binds(mod, {

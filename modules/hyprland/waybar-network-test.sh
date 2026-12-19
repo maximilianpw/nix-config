@@ -20,7 +20,7 @@ cat >"$tmpdir/wl-copy" <<'EOF'
 #!/usr/bin/env bash
 cat >"$LOG.clipboard"
 EOF
-for command in systemctl noctalia tui-popup nmcli nm-connection-editor ghostty notify-send; do
+for command in systemctl qs noctalia tui-popup nmcli nm-connection-editor ghostty notify-send; do
   cat >"$tmpdir/$command" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$LOG"
@@ -47,7 +47,9 @@ grep -qx 'nm-connection-editor ' "$LOG"
 for status in 0 1 5; do
   : >"$LOG"
   DESKTOP_SHELL=waybar EXIT_CODE=$status "$scripts/tailscale" refresh
+  DESKTOP_SHELL=quickshell EXIT_CODE=$status "$scripts/tailscale" refresh
   DESKTOP_SHELL=noctalia EXIT_CODE=$status "$scripts/tailscale" refresh
+  grep -qx 'qs ipc -c desktop call bar refresh tailscale' "$LOG"
   grep -qx 'noctalia msg plugin maxpw/desktop:tailscale all refresh' "$LOG"
   grep -qx 'systemctl --user kill --kill-whom=main --signal=RTMIN+8 waybar.service' "$LOG"
 done
