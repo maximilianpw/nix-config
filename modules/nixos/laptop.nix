@@ -11,6 +11,23 @@
 
   refreshProfile = "${lib.getExe' config.systemd.package "systemctl"} --no-block restart power-profile-for-source.timer";
 
+  # Framework can register the threshold after the battery's udev add event.
+  setChargeLimit = target: ''
+    target=${target}
+    for attempt in {1..10}; do
+      for threshold in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+        [[ -w $threshold ]] || continue
+        echo "Setting battery charge limit to $target% (was $(<"$threshold")%)"
+        if echo "$target" > "$threshold" && [[ $(<"$threshold") == "$target" ]]; then
+          exit 0
+        fi
+      done
+      sleep 1
+    done
+    echo "Could not set the battery charge limit to $target%" >&2
+    exit 1
+  '';
+
   # Services whose fingerprint prompt would otherwise wait on a reader that a
   # closed lid covers (docked, clamshell).
   # greetd runs the login PAM substack on NixOS 26.11.
@@ -44,8 +61,6 @@ in {
 
   systemd = {
     services = {
-      # Framework can register the threshold after the battery's udev add event.
-      # Set it once per boot so a manual full-charge override lasts until reboot.
       battery-charge-limit = {
         description = "Set the laptop battery charge limit";
         wantedBy = ["multi-user.target"];
@@ -55,19 +70,31 @@ in {
           Type = "oneshot";
           RemainAfterExit = true;
         };
+        script = setChargeLimit "80";
+      };
+
+      # Hibernation can lose the limit without rerunning the boot service.
+      # Restore the pre-sleep value so a manual full charge lasts until reboot.
+      battery-charge-limit-sleep = {
+        description = "Preserve the battery charge limit across sleep";
+        wantedBy = ["sleep.target"];
+        before = ["sleep.target"];
+        unitConfig.StopWhenUnneeded = true;
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          RuntimeDirectory = "battery-charge-limit";
+        };
         script = ''
-          target=80
-          for attempt in {1..10}; do
-            for threshold in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
-              [[ -w $threshold ]] || continue
-              echo "$target" > "$threshold"
-              [[ $(<"$threshold") == "$target" ]] && exit 0
-            done
-            sleep 1
+          for threshold in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+            [[ -w $threshold ]] || continue
+            cat "$threshold" > "$RUNTIME_DIRECTORY/threshold"
+            exit 0
           done
-          echo "Could not set the battery charge limit to $target%" >&2
+          echo "Could not read the battery charge limit before sleep" >&2
           exit 1
         '';
+        preStop = setChargeLimit ''$(<"$RUNTIME_DIRECTORY/threshold")'';
       };
 
       # Leave performance opt-in. Normal battery updates should not undo a
