@@ -41,6 +41,32 @@ rex.action({
   end,
 })
 
+-- Rune has no native pane.move_to_new_tab. A new window must start a
+-- program, so move the live pane beside a short-lived placeholder. Close
+-- only that block, even if the move failed or the focus changed.
+rex.action({
+  name = "move_pane_to_new_tab",
+  title = "Move Pane to New Tab",
+  run = function(ctx)
+    if not ctx.block_id then
+      error("focus a pane first", 0)
+    end
+    local window, err = rex.session.new_window({
+      focus = false,
+      layout = panes.shell_block(nil, { command = { "sleep", "30" }, shell = "none" }),
+    })
+    if not window then
+      error(err, 0)
+    end
+    local anchor = window.block_ids[1]
+    local _, move_err = rex.session.move_block({ block_id = ctx.block_id, anchor_block_id = anchor })
+    local _, close_err = rex.call("block.close", { session_id = ctx.session_id, block_id = anchor })
+    if move_err or close_err then
+      error(move_err or close_err, 0)
+    end
+  end,
+})
+
 local directions = { h = "left", j = "down", k = "up", l = "right" }
 
 for key, direction in pairs(directions) do

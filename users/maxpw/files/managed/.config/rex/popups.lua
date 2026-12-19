@@ -33,6 +33,23 @@ local function set_state(layer, state, focus)
   end
 end
 
+rex.action({
+  name = "minimize_floating_panes",
+  title = "Minimize All Floating Panes",
+  run = function()
+    local view, err = rex.session.view({})
+    if not view then
+      error(err, 0)
+    end
+    local window = panes.active_window(view)
+    for _, layer in ipairs(window.layers) do
+      if layer.kind == "floating" and layer.state ~= "minimized" then
+        set_state(layer, "minimized")
+      end
+    end
+  end,
+})
+
 -- An action that shows, hides (minimized, so the program keeps its state) and
 -- restores one floating program in the active window. The pane's label is its
 -- identity: a per_dir tool carries its directory, so it is reused only from

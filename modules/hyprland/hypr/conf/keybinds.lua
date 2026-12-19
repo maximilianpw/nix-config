@@ -10,6 +10,22 @@ local dsp = hl.dsp
 local shell = require("host")
 local noctalia = shell == "noctalia" or shell == "quickshell"
 
+-- Rune manages tabs and panes, but native windows belong to Hyprland.
+local function in_rune(action)
+	return function()
+		local window = hl.get_active_window()
+		if window and window.class == "dev.shuv.rex-rune" then
+			return hl.dispatch(action)
+		end
+		return { pass_event = true }
+	end
+end
+
+hypr.combo_binds("ALT + SHIFT", {
+	{ "N", in_rune(dsp.exec_cmd("rex-rune")), "New Rune window" },
+	{ "W", in_rune(dsp.window.close()), "Close Rune window" },
+})
+
 -- Window management
 hypr.combo_binds(mod, {
 	{ "Return", dsp.exec_cmd("ghostty"), "Terminal" },

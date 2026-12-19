@@ -20,6 +20,10 @@ in {
   # configured, reuses this personal server through its local socket.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
 
+  xdg.configFile."rex-rune/shortcuts.json" = lib.mkIf isLinuxDesktop {
+    text = builtins.toJSON (import ./rune-shortcuts.nix);
+  };
+
   # Rune stores hosts and session history in the same writable file as its UI.
   home.activation.rexRuneAppearance = lib.mkIf isLinuxDesktop (lib.hm.dag.entryAfter ["writeBoundary"] ''
     run ${lib.getExe applyAppearance} ${lib.escapeShellArg "${config.xdg.configHome}/rex-rune/workspace.json"} ${runeAppearance}
