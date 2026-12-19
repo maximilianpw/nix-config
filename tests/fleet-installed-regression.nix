@@ -1,5 +1,7 @@
 {
+  cuno,
   fleetPackages,
+  harry,
   joyce,
   kim,
   lib,
@@ -22,6 +24,12 @@
     joyce.launchd.agents;
   agent3000 = fleetAgents."fleet-tunnel-3000";
   agent5173 = fleetAgents."fleet-tunnel-5173";
+  mockFleet = pkgs.writeShellScriptBin "fleet" ''
+    echo "$*:''${CUA_DRIVER_RS_ENABLE_WAYLAND:-}:''${WAYLAND_DISPLAY:-}"
+  '';
+  mockSystemctl = pkgs.writeShellScriptBin "systemctl" ''
+    echo '{"WAYLAND_DISPLAY":"wayland-7"}'
+  '';
   kimConfig = pkgs.writeText "fleet-kim-config.toml" kim.xdg.configFile."fleet/config.toml".text;
   joyceConfig = pkgs.writeText "fleet-joyce-config.toml" joyce.xdg.configFile."fleet/config.toml".text;
 in
@@ -52,8 +60,7 @@ in
   assert expect.all "Fleet desktop tools belong to interactive clients only" [
     (!(kim.agents.defaults.mcpServers ? computer))
     (!(kim.agents.pi.mcpServers ? computer))
-    (joyce.agents.defaults.mcpServers ? computer)
-    (joyce.agents.pi.mcpServers ? computer)
+    (lib.all (home: home.agents.pi.mcpServers.computer.command == home.agents.defaults.mcpServers.computer.command) [harry joyce cuno])
     (kim.agents.defaults.skills.sources ? remote-development)
     (joyce.agents.defaults.skills.sources ? remote-development)
   ];
@@ -69,8 +76,20 @@ in
     pkgs.runCommand "fleet-installed-regression" {
       nativeBuildInputs = [kimPackage];
       inherit joyceConfig kimConfig;
+      localComputer = harry.agents.pi.mcpServers.computer.command;
+      remoteComputer = cuno.agents.pi.mcpServers.computer.command;
     } ''
       fleet --config "$kimConfig" config validate
       fleet --config "$joyceConfig" config validate
+
+      # Exercise the installed wrappers without connecting to a desktop.
+      export PATH="${lib.makeBinPath [mockFleet mockSystemctl]}:$PATH"
+      test "$("$localComputer")" = 'computer harry:1:wayland-7'
+      test "$(WAYLAND_DISPLAY=wayland-2 "$localComputer")" = 'computer harry:1:wayland-2'
+      test "$("$remoteComputer")" = 'computer joyce::'
+      if FLEET_UNATTENDED=1 "$localComputer"; then
+        echo "Unattended work must not reach the desktop" >&2
+        exit 1
+      fi
       touch "$out"
     ''

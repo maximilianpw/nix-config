@@ -83,6 +83,8 @@
       inherit lib;
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       fleetPackages = inputs.fleet.packages;
+      harry = self.nixosConfigurations.harry.config.home-manager.users.maxpw;
+      cuno = self.nixosConfigurations.cuno.config.home-manager.users.maxpw;
       kim = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
       joyce = self.darwinConfigurations.joyce.config.home-manager.users.max-vev;
     };

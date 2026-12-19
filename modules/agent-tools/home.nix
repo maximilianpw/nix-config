@@ -1,5 +1,6 @@
 {
   config,
+  currentSystemName,
   homeFiles,
   hostRecord,
   inputs,
@@ -22,13 +23,28 @@
 
   # Hosts used for unattended agents omit desktop tools entirely. Also
   # protect background launches on interactive clients with older Fleet.
+  computerHost =
+    if hostRecord.gui
+    then currentSystemName
+    else "joyce";
   computer = {
     command = toString (pkgs.writeShellScript "fleet-interactive-computer" ''
       if [ "''${FLEET_UNATTENDED:-}" = 1 ]; then
         echo "Desktop access is disabled for unattended work" >&2
         exit 1
       fi
-      exec fleet computer joyce
+      ${lib.optionalString hostRecord.linuxDesktop ''
+        # Cua defaults to X11. Rex shells may lack the desktop's Wayland socket.
+        export CUA_DRIVER_RS_ENABLE_WAYLAND=1
+        if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
+          WAYLAND_DISPLAY=$(systemctl --user show-environment -o json | ${lib.getExe pkgs.jq} -er '.WAYLAND_DISPLAY // empty') || {
+            echo "No Wayland display in the user session" >&2
+            exit 1
+          }
+          export WAYLAND_DISPLAY
+        fi
+      ''}
+      exec fleet computer ${lib.escapeShellArg computerHost}
     '');
   };
   interactive = !hostRecord.longRunningAgents;
