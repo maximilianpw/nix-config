@@ -12,6 +12,7 @@ hl.config({
 		focus_on_close = 2,
 		touchpad = {
 			natural_scroll = false,
+			scroll_factor = 0.35,
 			drag_lock = 1,
 			middle_button_emulation = true,
 			clickfinger_behavior = true,
