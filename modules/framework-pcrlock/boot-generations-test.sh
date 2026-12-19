@@ -4,7 +4,9 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
-mkdir profiles
+export BOOT_COMPONENTS="$tmp/components"
+images=$BOOT_COMPONENTS/635-lanzaboote.pcrlock.d
+mkdir -p profiles "$images"
 select_links() {
     bash "$here/boot-generations.sh" profiles booted selected "${1:-4}"
 }
@@ -53,4 +55,26 @@ rm selected
 reject
 entry nixos-generation-21-cdef.efi
 rm profiles/system-21-link
+reject
+
+# Hibernation restores /run/booted-system from 21 after EFI starts 25.
+ln -s ../system-21 profiles/system-21-link
+for n in 25 26 27 28 29; do
+    mkdir "system-$n"
+    ln -s "../system-$n" "profiles/system-$n-link"
+done
+entry nixos-generation-25-deadbeef.efi
+echo '{"records":[{"pcr":4}]}' > "$images/21.pcrlock"
+reject
+cp "$images/21.pcrlock" "$images/25.pcrlock"
+expect 29 28 25 21
+reject 2
+ln -s ../system-21 profiles/system-30-link
+expect 30 29 25 21
+cp "$images/21.pcrlock" "$images/30.pcrlock"
+reject
+rm "$images/21.pcrlock" "$images/30.pcrlock"
+reject
+cp "$images/25.pcrlock" "$images/21.pcrlock"
+rm profiles/system-25-link
 reject

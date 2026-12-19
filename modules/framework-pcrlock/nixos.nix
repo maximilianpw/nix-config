@@ -31,6 +31,7 @@
   generations = pkgs.writeShellApplication {
     name = "boot-generations";
     runtimeInputs = [pkgs.coreutils];
+    runtimeEnv.BOOT_COMPONENTS = measured.pcrlockDirectory;
     text = builtins.readFile ./boot-generations.sh;
   };
   install = esp: let
