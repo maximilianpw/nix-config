@@ -315,60 +315,6 @@
     };
   };
 
-  forgejo = {
-    endpoint = {
-      authorizationOwner = "tailscale";
-      exposure = "tailnet";
-      port = 19010;
-      monitorPath = "/api/healthz";
-      tailnetName = "git";
-    };
-    state = {
-      paths = [
-        "/srv/forgejo"
-        "/var/lib/forgejo-runner-registration"
-      ];
-      database = "forgejo";
-    };
-    backup.quiesce = [
-      {
-        unit = "forgejo-runner.service";
-        until = "archive";
-      }
-      {
-        unit = "forgejo.service";
-        until = "archive";
-      }
-    ];
-    storage.units = [
-      "forgejo.service"
-      "forgejo-runner.service"
-    ];
-    operations.units = [
-      "forgejo.service"
-      "forgejo-runner.service"
-    ];
-    recovery = {
-      versionPolicy = "restore-archived-version-first";
-      runbook = "docs/homelab-recovery.md#forgejo";
-      acceptance = [
-        "owner-login-and-private-repository-clone-pass"
-        "actions-runner-completes-a-container-job"
-      ];
-      secretOwners = [
-        "mutable-state:/srv/forgejo"
-        "mutable-state:/var/lib/forgejo-runner-registration"
-      ];
-    };
-    presentation = {
-      group = "applications";
-      title = "Forgejo";
-      icon = "forgejo.png";
-      description = "Private Git and CI";
-      order = 55;
-    };
-  };
-
   grafana = {
     endpoint = {
       authorizationOwner = "tailscale";
@@ -1081,6 +1027,55 @@
       icon = "tunarr.png";
       description = "Custom live channels from the media library";
       order = 75;
+    };
+  };
+
+  knot = {
+    endpoint = {
+      authorizationOwner = "application";
+      exposure = "public";
+      hostname = "knot.maximilian.pw";
+      port = 5555;
+      monitorPath = "/xrpc/_health";
+    };
+    state.paths = ["/srv/tangled/knot"];
+    backup.quiesce = [
+      {
+        unit = "knot-rs.service";
+        until = "archive";
+      }
+    ];
+    storage.units = ["knot-rs.service"];
+    operations.units = ["knot-rs.service"];
+    recovery = {
+      versionPolicy = "restore-archived-version-first";
+      runbook = "docs/homelab-recovery.md#tangled";
+      acceptance = ["knot-identity-repository-access-and-lfs-verified"];
+      secretOwners = ["sops:knot-master-key" "mutable-state:/srv/tangled/knot"];
+    };
+  };
+
+  spindle = {
+    endpoint = {
+      authorizationOwner = "application";
+      exposure = "public";
+      hostname = "spindle.maximilian.pw";
+      port = 6555;
+      monitorPath = "/_health";
+    };
+    state.paths = ["/var/lib/spindle"];
+    backup.quiesce = [
+      {
+        unit = "spindle.service";
+        until = "archive";
+      }
+    ];
+    operations.units = ["spindle.service"];
+    recovery = {
+      versionPolicy = "restore-archived-version-first";
+      runbook = "docs/homelab-recovery.md#tangled";
+      acceptance = ["owner-only-ci-and-nixos-microvm-job-verified"];
+      secretOwners = ["sops:spindle-signing-key" "mutable-state:/var/lib/spindle"];
     };
   };
 

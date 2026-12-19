@@ -9,7 +9,6 @@
     ./container-hygiene
     ./executor.nix
     ./food-tracker.nix
-    ./forgejo.nix
     ./home-assistant
     ./homepage
     ./immich.nix
@@ -23,6 +22,7 @@
     ./portfolio-tracker.nix
     ./storage.nix
     ./tailscale-serve
+    ./tangled.nix
     ./uptime-kuma.nix
     ./vaultwarden.nix
   ];

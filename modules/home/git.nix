@@ -1,4 +1,5 @@
 {
+  inputs,
   pkgs,
   isDarwin,
   isLinuxDesktop,
@@ -9,9 +10,12 @@
   # Hosts without the 1Password desktop agent (Kim, WSL) keep GPG signing.
   useOnePassword = isDarwin || isLinuxDesktop;
 in {
+  imports = [inputs.tangled.homeManagerModules.cli];
+
   home.packages = [pkgs.hunkdiff];
   programs = {
     gh.enable = true;
+    tangled.enable = true;
     lazygit.enable = true;
     mergiraf = {
       enable = true;

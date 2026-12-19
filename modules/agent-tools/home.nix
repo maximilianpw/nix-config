@@ -11,6 +11,15 @@
 }: let
   source = path: homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/${path}";
 
+  # Skill discovery reads directories during evaluation. Discover the source
+  # template, then render it at build time so Linux can evaluate Darwin.
+  tangledTemplate = "${inputs.tangled}/cli/skill";
+  tangledLinks = lib.filterAttrs (_: path: path == tangledTemplate) config.agents.resolved.homeSkillLinks;
+  tangledSkill = pkgs.runCommand "tangled-skill" {} ''
+    mkdir -p "$out"
+    HOME="$TMPDIR" ${lib.getExe config.programs.tangled.package} skill show > "$out/SKILL.md"
+  '';
+
   # Hosts used for unattended agents omit desktop tools entirely. Also
   # protect background launches on interactive clients with older Fleet.
   computer = {
@@ -45,6 +54,7 @@ in {
         // {
           # Ships with the CLI so the skill matches the installed version.
           terminal-browser = "${pkgs.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
+          tangled = tangledTemplate;
           remote-development = "${inputs.fleet}/skills/remote-development";
           herdr = "${inputs.herdr}/skills/herdr";
         };
@@ -160,10 +170,12 @@ in {
       CFPASTE_PUBLIC_ORIGIN = "https://p.maximilian.pw";
     };
 
-    file = {
-      # Claude's CLAUDE.md imports the shared policy from here.
-      ".config/agent-policy/AGENTS.md".source = source "shared/AGENTS.md";
-    };
+    file =
+      lib.mapAttrs (_: _: {source = lib.mkForce tangledSkill;}) tangledLinks
+      // {
+        # Claude's CLAUDE.md imports the shared policy from here.
+        ".config/agent-policy/AGENTS.md".source = source "shared/AGENTS.md";
+      };
   };
 
   # terminal-browser relinks its skill into ~/.agents/skills and each agent's

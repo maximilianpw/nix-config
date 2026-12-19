@@ -60,7 +60,7 @@ sudo systemctl mask --runtime \
   tailscale-serve.service borgbackup-job-main.service \
   actual.service atuin.service autobrr.service cross-seed.service \
   food-tracker.service home-assistant.service homelab-mcp.service nextcloud-cron.service nextcloud-cron.timer \
-  forgejo-runner.service forgejo-runner-register.service forgejo.service \
+  knot-rs.service spindle.service \
   nextcloud-setup.service nextcloud-update-db.service \
   nextcloud-update-store-apps.service nextcloud-update-store-apps.timer \
   phpfpm-nextcloud.service paperless-consumer.service \
@@ -125,9 +125,9 @@ sudo -u postgres zstdcat \
 
 If the archive contains per-database custom dumps instead, create the recorded
 roles/databases and use `pg_restore --exit-on-error`. Do not guess the format.
-Confirm that `atuin`, `forgejo`, `hass`, `immich`, `miniflux`, `nextcloud`,
-`paperless`, and `vaultwarden` exist with their expected owners. Restore files before starting
-applications.
+Confirm that `atuin`, `hass`, `immich`, `miniflux`, `nextcloud`, `paperless`,
+and `vaultwarden` exist with their expected owners. Restore files before
+starting applications.
 
 Choose the Paperless route immediately after this restore:
 
@@ -348,16 +348,21 @@ version first; a newer one applies its own migrations on start and cannot be
 rolled back onto the same file. Kitchen, Recipes and Today must load with their
 entries. Assistant tokens survive the restore; revoke any that should not.
 
-### Forgejo
+### Tangled
 
-Restore the `forgejo` PostgreSQL database together with `/srv/forgejo` and
-`/var/lib/forgejo-runner-registration` from the same archive, keeping ownership
-and modes. Use the archived Forgejo version before allowing its migrations.
-Keep the runner stopped until Forgejo is healthy on tailnet ingress, the
-administrator can sign in, and a private repository clones over HTTPS and SSH.
-Then start the registration service and runner, confirm the runner UUID matches
-the archive, and run a harmless container job. A lost registration produces a
-new runner identity; remove the stale entry in Forgejo.
+Keep both units and the tunnel stopped. Restore `/srv/tangled/knot` and
+`/var/lib/spindle` with ownership and modes from the same archive. Use the
+archived Tangled revision and its encrypted `secrets/tangled.yaml`. The knot
+master key must match the sealed keys in the knot directory. Do not start
+with an empty directory or generate replacement keys. Preserve both public
+hostnames: they are the services' identities.
+
+Start `knot-rs.service` first. Check `/xrpc/_health` and compare the public
+keys in `/.well-known/did.json` with the pre-restore identity. Verify an
+owner HTTPS clone and LFS download, and that anonymous access to a private
+repository fails. Check Spindle's signing key, owner and allow-list before
+resuming CI. Verify `/_health` and run a harmless NixOS microVM workflow on
+a test repository. Keep drills isolated from production identities and events.
 
 ### Miniflux
 

@@ -48,6 +48,10 @@ in
       ++ lib.optional (host.role == "nixos-laptop") inputs.lanzaboote.nixosModules.lanzaboote
       ++ lib.optional isHomelab inputs.portfolio-tracker.nixosModules.default
       ++ lib.optional (!darwin) inputs.rex.nixosModules.default
+      ++ lib.optionals isHomelab [
+        inputs.tangled.nixosModules.knot-rs
+        inputs.tangled.nixosModules.spindle
+      ]
       ++ [
         (
           if darwin

@@ -45,6 +45,12 @@
       url = "git+ssh://git@github.com/maximilianpw/homelab-mcp?ref=refs/tags/v0.1.1";
     };
 
+    tangled = {
+      url = "git+https://tangled.org/did:plc:j5hmlfdrwkvtxm7cjmu7j2is?ref=master&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-go.follows = "nixpkgs-unstable";
+    };
+
     # Own music server; consume its package rather than vendoring its source.
     leerr = {
       url = "github:maximilianpw/leerr";
