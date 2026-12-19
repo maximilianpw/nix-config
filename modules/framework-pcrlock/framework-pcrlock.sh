@@ -7,7 +7,7 @@ components=$(mktemp -d)
 trap 'rm -rf "$components"' EXIT
 
 # Leave the originals intact: firmware measurements are regenerated at boot
-# and Lanzaboote rotates current/previous loaders independently on upgrades.
+# and Lanzaboote keeps the installed and booted loaders by systemd version.
 early="$BOOT_COMPONENTS/250-firmware-code-early.pcrlock.d/generated.pcrlock"
 action="$STATIC_COMPONENTS/350-action-efi-application.pcrlock"
 separator="$STATIC_COMPONENTS/500-separator.pcrlock.d/300-0x00000000.pcrlock"
@@ -26,14 +26,18 @@ jq -e '
 ' "$early" > "$components/250-firmware-code-early.pcrlock"
 jq -e '.records |= map(select(.pcr != 4))' "$separator" > "$components/500-separator.pcrlock"
 mkdir "$components/$loaders"
-for name in current previous; do
-    loader="$BOOT_COMPONENTS/$loaders/$name.pcrlock"
-    if [[ $name == previous && ! -e $loader ]]; then continue; fi
+shopt -s nullglob
+measurements=("$BOOT_COMPONENTS/$loaders"/[0-9]*.pcrlock)
+if ((${#measurements[@]} < 1 || ${#measurements[@]} > 2)); then
+    echo "Expected one or two versioned bootloader measurements in $BOOT_COMPONENTS/$loaders, found ${#measurements[@]}" >&2
+    exit 1
+fi
+for loader in "${measurements[@]}"; do
     jq -es '
         def pcr4: .records | map(select(.pcr == 4))
             | if length == 1 then . else error("expected one PCR 4 record") end;
         map(pcr4) | {records: (.[0] + .[1] + .[2] + .[0])}
-    ' "$loader" "$action" "$separator" > "$components/$loaders/$name.pcrlock"
+    ' "$loader" "$action" "$separator" > "$components/$loaders/${loader##*/}"
 done
 
 "$@" --components="$components" --strict=yes
