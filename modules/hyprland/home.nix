@@ -16,6 +16,7 @@
     export XCURSOR_SIZE=24
   '';
 
+  sessionActions = builtins.fromJSON (builtins.readFile ./wlogout/layout);
   nightlightTemperature = 3700;
   palette = builtins.readFile ./waybar/themes/mechabar.css;
 
@@ -165,7 +166,7 @@ in {
       "uwsm/env".text = uwsmEnv;
       "waybar".source = ./waybar;
       "waybar".recursive = true;
-      "wlogout/layout".source = ./wlogout/layout;
+      "wlogout/layout".text = lib.concatMapStringsSep "\n" builtins.toJSON sessionActions;
       "wlogout/colors.css".text = palette + builtins.readFile ./wlogout/colors.css;
       "wlogout/style.css".text =
         builtins.replaceStrings

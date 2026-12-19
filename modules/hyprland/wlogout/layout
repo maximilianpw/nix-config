@@ -1,36 +1,38 @@
+[
 {
 	"label" : "lock",
 	"action" : "hyprlock",
 	"text" : "Lock",
 	"keybind" : "l"
-}
+},
 {
 	"label" : "logout",
 	"action" : "systemd-run --user --scope hyprshutdown -t 'Logging out...'",
 	"text" : "Log Out",
 	"keybind" : "e"
-}
+},
 {
 	"label" : "hibernate",
 	"action" : "systemctl hibernate",
 	"text" : "Hibernate",
 	"keybind" : "h"
-}
+},
 {
 	"label" : "reboot",
 	"action" : "systemd-run --user --scope hyprshutdown -t 'Restarting...' -p 'systemctl reboot'",
 	"text" : "Restart",
 	"keybind" : "r"
-}
+},
 {
 	"label" : "shutdown",
 	"action" : "systemd-run --user --scope hyprshutdown -t 'Shutting down...' -p 'systemctl poweroff'",
 	"text" : "Power Off",
 	"keybind" : "s"
-}
+},
 {
 	"label" : "suspend",
 	"action" : "systemctl suspend",
 	"text" : "Suspend",
 	"keybind" : "z"
 }
+]
