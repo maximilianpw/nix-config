@@ -71,6 +71,11 @@
       };
       role = mkOption {type = types.enum ["nixos-homelab" "nixos-laptop" "nixos-wsl" "darwin-workstation"];};
       longRunningAgents = mkOption {type = types.bool;};
+      repoRoots = mkOption {
+        type = types.listOf types.str;
+        default = ["~/src"];
+        description = "Checkout roots for fleet repos on this host.";
+      };
       client = mkOption {
         type = types.nullOr clientType;
         description = "Outbound Fleet identity, or null until this host is enrolled.";

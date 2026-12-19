@@ -43,6 +43,12 @@ in
     (kim.xdg.configFile ? "fleet/config.toml")
     (joyce.xdg.configFile ? "fleet/config.toml")
   ];
+  assert expect.all "Fleet checkout roots follow the target host, not the client" [
+    (kimFleet.settings.hosts.kim.repo_roots == ["~/src"])
+    (kimFleet.settings.hosts.joyce.repo_roots == ["~/local"])
+    (joyceFleet.settings.hosts.kim.repo_roots == ["~/src"])
+    (joyceFleet.settings.hosts.joyce.repo_roots == ["~/local"])
+  ];
   assert expect.all "Fleet desktop tools belong to interactive clients only" [
     (!(kim.agents.defaults.mcpServers ? computer))
     (!(kim.agents.pi.mcpServers ? computer))

@@ -75,6 +75,7 @@
     user = "max-vev";
     os = "darwin";
     role = "darwin-workstation";
+    repoRoots = ["~/local"];
     longRunningAgents = false;
     client = {
       key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB3qKWMhvPDxIo8U2S7VpC7eGtF5LATuGQ05gSlXmu+4 Kim SSH";

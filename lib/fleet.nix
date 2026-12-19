@@ -188,6 +188,7 @@
       long_running_agents = host.longRunningAgents;
       tmux_command = host.tmuxCommand;
       tmux_session = host.tmuxSession;
+      repo_roots = inventory.${name}.repoRoots;
     }
     // optionalAttrs (host ? t3codePort) {t3code_port = host.t3codePort;}
     // optionalAttrs remote {
