@@ -20,6 +20,5 @@ _: {
     ../modules/home/aikido.nix
     ../modules/home/darwin-apps.nix
     ../modules/home/spaceman.nix
-    {custom.herdr.rexWatch.enable = true;}
   ];
 }

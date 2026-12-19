@@ -72,7 +72,7 @@ end
 -- Keys with a chosen owner, identified by the description that owner sets.
 local owned = {
   { "n", "-", "Open Parent Directory (oil)" },
-  { "n", "<C-l>", "Navigate right (tmux/Rex/Herdr/nvim)" },
+  { "n", "<C-l>", "Navigate right (tmux/Rex/nvim)" },
   { "n", "cx", "Exchange" },
   { "n", "cr", "Replace" },
   { "n", "]t", "Next TODO Comment" },

@@ -56,7 +56,6 @@ in {
           terminal-browser = "${pkgs.terminal-browser}/lib/terminal-browser/skills/default/terminal-browser";
           tangled = tangledTemplate;
           remote-development = "${inputs.fleet}/skills/remote-development";
-          herdr = "${inputs.herdr}/skills/herdr";
         };
       inherit mcpServers;
     };
