@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 : "${NIGHTLIGHT_TEMPERATURE:?NIGHTLIGHT_TEMPERATURE must be set}"
 
 # hyprsunset's identity temperature; anything warmer means the filter is on.
@@ -18,7 +19,11 @@ action="${2:-toggle}"
 [[ $action == toggle || $action == status ]] || usage
 
 refresh_bar() {
-  systemctl --user kill --kill-whom=main --signal="RTMIN+$1" waybar.service 2>/dev/null || true
+  if [[ $DESKTOP_SHELL == noctalia ]]; then
+    noctalia msg plugin "maxpw/desktop:$feature" all refresh >/dev/null 2>&1 || true
+  else
+    systemctl --user kill --kill-whom=main --signal="RTMIN+$1" waybar.service 2>/dev/null || true
+  fi
 }
 
 announce() {

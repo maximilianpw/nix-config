@@ -16,6 +16,8 @@
     export XCURSOR_SIZE=24
   '';
 
+  inherit (osConfig.custom.hyprland) shell;
+  noctalia = shell != "waybar";
   sessionActions = builtins.fromJSON (builtins.readFile ./session-actions.json);
   nightlightTemperature = 3700;
   palette = builtins.readFile ./waybar/themes/mechabar.css;
@@ -27,11 +29,12 @@
     };
 
   hostLua =
-    if hostRecord.lockScreen
-    then ''
+    lib.optionalString hostRecord.lockScreen ''
       hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
     ''
-    else "";
+    + ''
+      return "${shell}"
+    '';
 
   # Query system power, ignoring discharging Bluetooth peripherals.
   onBattery = "busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery";
@@ -46,9 +49,8 @@ in {
     [
       pkgs.grim
       pkgs.slurp
-      pkgs.wlogout
       pkgs.hyprshutdown
-      # nm-connection-editor, opened from the Waybar network module.
+      # nm-connection-editor, opened from the network menu.
       pkgs.networkmanagerapplet
 
       # Focus existing window or launch app (used by hyper key bindings)
@@ -67,7 +69,14 @@ in {
         pkgs.libnotify
       ])
       (script "keybinds-menu" [pkgs.jq])
-      (script "screen-record" [pkgs.wf-recorder pkgs.slurp pkgs.libnotify pkgs.systemd])
+      (pkgs.writeShellApplication {
+        name = "screen-record";
+        runtimeInputs = [pkgs.wf-recorder pkgs.slurp pkgs.libnotify pkgs.systemd];
+        text = ''
+          export DESKTOP_SHELL=${shell}
+          exec ${lib.getExe pkgs.bash} ${./screen-record.sh} "$@"
+        '';
+      })
 
       # Open a TUI in its own Ghostty window, or focus the one already open.
       # windowrules.lua floats the com.maxpw.tui.* classes.
@@ -83,34 +92,52 @@ in {
         name = "desktop-toggle";
         runtimeInputs = [pkgs.libnotify pkgs.systemd];
         text = ''
+          export DESKTOP_SHELL=${shell}
           export NIGHTLIGHT_TEMPERATURE=${toString nightlightTemperature}
           exec ${lib.getExe pkgs.bash} ${./desktop-toggle.sh} "$@"
         '';
       })
     ]
+    ++ lib.optional (!noctalia) pkgs.wlogout
+    ++ lib.optional noctalia (pkgs.writeShellScriptBin "desktop-tailscale" ''
+      export DESKTOP_SHELL=${shell}
+      ${builtins.readFile ./waybar/scripts/tailscale}
+    '')
     ++ lib.optionals hostRecord.lockScreen [
       pkgs.hyprlock
     ];
 
-  programs.waybar = {
-    enable = true;
-    # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
-    # workspace buttons still send the legacy dispatch protocol.
-    package = pkgs.unstable.waybar;
-    systemd.enable = true;
+  programs = {
+    noctalia = lib.mkIf noctalia {
+      enable = true;
+      package = pkgs.unstable.noctalia;
+      systemd.enable = true;
+      settings = import ./noctalia/settings.nix {inherit sessionActions;};
+    };
+
+    waybar = lib.mkIf (!noctalia) {
+      enable = true;
+      # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
+      # workspace buttons still send the legacy dispatch protocol.
+      package = pkgs.unstable.waybar;
+      systemd.enable = true;
+    };
   };
-  systemd.user.services.waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
+
+  systemd.user.services = lib.mkIf (!noctalia) {
+    waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
+  };
 
   services = {
-    hyprpaper.enable = true;
+    hyprpaper.enable = !noctalia;
 
-    swaync = {
+    swaync = lib.mkIf (!noctalia) {
       enable = true;
       settings = builtins.fromJSON (builtins.readFile ./swaync/config.json);
       style = palette + builtins.readFile ./swaync/style.css;
     };
 
-    swayosd.enable = true;
+    swayosd.enable = !noctalia;
 
     # Fixed times rather than gammastep's solar elevation; SUPER + CTRL + N
     # overrides until the next profile change.
@@ -162,8 +189,7 @@ in {
   };
 
   xdg.configFile =
-    {
-      "uwsm/env".text = uwsmEnv;
+    lib.optionalAttrs (!noctalia) {
       "waybar".source = ./waybar;
       "waybar".recursive = true;
       "wlogout/layout".text = lib.concatMapStringsSep "\n" builtins.toJSON sessionActions;
@@ -180,6 +206,7 @@ in {
       prefix = "hypr";
     })
     // {
+      "uwsm/env".text = uwsmEnv;
       "hypr/host.lua".text = hostLua;
     };
 }

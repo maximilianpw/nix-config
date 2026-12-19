@@ -1,0 +1,34 @@
+id = "maxpw/desktop"
+name = "Desktop status"
+version = "1.0.0"
+plugin_api = 24
+
+[[widget]]
+id = "recording"
+entry = "recording.luau"
+
+[widget.actions]
+left = "exec systemctl --user stop screen-record.service"
+
+[[widget]]
+id = "tailscale"
+entry = "tailscale.luau"
+
+[widget.actions]
+left = "exec desktop-tailscale menu"
+right = "exec desktop-tailscale toggle"
+middle = "exec desktop-tailscale refresh"
+
+[[widget]]
+id = "idle"
+entry = "idle.luau"
+
+[widget.actions]
+left = "exec desktop-toggle idle"
+
+[[widget]]
+id = "nightlight"
+entry = "nightlight.luau"
+
+[widget.actions]
+left = "exec desktop-toggle nightlight"

@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 unit=screen-record.service
 refresh() {
-  systemctl --user kill --kill-whom=main --signal=RTMIN+12 waybar.service 2>/dev/null || true
+  if [[ $DESKTOP_SHELL == noctalia ]]; then
+    noctalia msg plugin maxpw/desktop:recording all refresh >/dev/null 2>&1 || true
+  else
+    systemctl --user kill --kill-whom=main --signal=RTMIN+12 waybar.service 2>/dev/null || true
+  fi
 }
 
 case "${1:-toggle}" in

@@ -3,6 +3,7 @@ set -euo pipefail
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
+export DESKTOP_SHELL=waybar
 export PATH="$tmpdir:$PATH" HOME="$tmpdir/home with spaces" LOG="$tmpdir/log"
 cp "$(dirname "${BASH_SOURCE[0]}")/screen-record.sh" "$tmpdir/screen-record"
 cat >"$tmpdir/slurp" <<'EOF'
@@ -41,6 +42,10 @@ cat >"$tmpdir/notify-send" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$LOG"
 EOF
+cat >"$tmpdir/noctalia" <<'EOF'
+#!/usr/bin/env bash
+echo "${0##*/} $*" >>"$LOG"
+EOF
 chmod +x "$tmpdir"/*
 
 screen-record status | jq -e '.text == ""' >/dev/null
@@ -53,7 +58,8 @@ grep -qx -- '--property=PartOf=graphical-session.target' "$LOG.unit"
 [[ $(wc -l <"$LOG.args") == 4 ]] # no microphone by default
 [[ $(grep -cx refresh "$LOG") == 2 ]]
 grep -q 'Recording saved' "$LOG"
-screen-record mic
+DESKTOP_SHELL=noctalia screen-record mic
+[[ $(grep -cx 'noctalia msg plugin maxpw/desktop:recording all refresh' "$LOG") == 2 ]]
 grep -qx -- '--audio' "$LOG.args"
 
 touch "$LOG.active"

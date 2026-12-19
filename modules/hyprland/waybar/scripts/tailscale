@@ -13,8 +13,12 @@ notify() {
   fi
 }
 
-refresh_waybar() {
-  systemctl --user kill --kill-whom=main --signal="RTMIN+$waybar_signal" waybar.service 2>/dev/null || true
+refresh_bar() {
+  if [ "${DESKTOP_SHELL:-}" = noctalia ]; then
+    noctalia msg plugin maxpw/desktop:tailscale all refresh >/dev/null 2>&1 || true
+  else
+    systemctl --user kill --kill-whom=main --signal="RTMIN+$waybar_signal" waybar.service 2>/dev/null || true
+  fi
 }
 
 status_json() {
@@ -220,7 +224,7 @@ toggle() {
       ;;
   esac
 
-  refresh_waybar
+  refresh_bar
 }
 
 pick_index() {
@@ -265,7 +269,7 @@ switch_account() {
   )"
   if [ -n "$account_id" ]; then
     run_action tailscale switch "$account_id" || true
-    refresh_waybar
+    refresh_bar
   fi
 }
 
@@ -387,7 +391,7 @@ authorize_operator() {
   fi
 
   run_action pkexec tailscale set "--operator=$user_name" || true
-  refresh_waybar
+  refresh_bar
 }
 
 show_menu() {
@@ -443,7 +447,7 @@ show_menu() {
       authorize_operator
       ;;
     "Refresh")
-      refresh_waybar
+      refresh_bar
       ;;
   esac
 }
@@ -459,7 +463,7 @@ case "${1:-status}" in
     show_menu
     ;;
   refresh)
-    refresh_waybar
+    refresh_bar
     ;;
   *)
     printf 'Usage: %s {status|toggle|menu|refresh}\n' "$0" >&2

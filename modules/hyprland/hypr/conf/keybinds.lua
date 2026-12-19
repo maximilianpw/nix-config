@@ -7,6 +7,8 @@ local toggles = require("conf.toggles")
 local mod = hypr.mod
 local hyper = hypr.hyper
 local dsp = hl.dsp
+local shell = require("host")
+local noctalia = shell == "noctalia"
 
 -- Window management
 hypr.combo_binds(mod, {
@@ -135,7 +137,6 @@ hypr.combo_binds(mod, {
 -- Utilities
 hypr.exec_combo_binds(mod, {
 	{ "V", [[vicinae 'vicinae://launch/clipboard/history?toggle=true']], "Clipboard history" },
-	{ "SHIFT + ESCAPE", "wlogout -p layer-shell", "Power menu" },
 })
 
 hypr.exec_combo_binds(mod .. " + CTRL", {
@@ -143,14 +144,27 @@ hypr.exec_combo_binds(mod .. " + CTRL", {
 	{ "I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
 })
 
--- Notifications (swaync)
-hypr.exec_combo_binds(mod, {
-	{ "N", "swaync-client -t -sw", "Notification centre" },
-	{ "Comma", "swaync-client --close-latest -sw", "Dismiss latest notification" },
-	{ "SHIFT + Comma", "swaync-client -C -sw", "Dismiss all notifications" },
-	{ "CTRL + Comma", "swaync-client -d -sw", "Toggle do not disturb" },
-	{ "ALT + Comma", "swaync-client -a 0 -sw", "Run latest notification's action" },
-})
+if noctalia then
+	hypr.exec_combo_binds(mod, {
+		{ "X", "noctalia msg panel-toggle control-center", "Control centre" },
+		{ "Z", "noctalia msg settings-toggle", "Desktop settings" },
+		{ "SHIFT + ESCAPE", "noctalia msg panel-toggle session", "Power menu" },
+		{ "N", "noctalia msg panel-toggle control-center notifications", "Notification centre" },
+		{ "Comma", "noctalia msg notification-clear-active", "Dismiss visible notifications" },
+		{ "SHIFT + Comma", "noctalia msg notification-clear-history", "Clear notification history" },
+		{ "CTRL + Comma", "noctalia msg notification-dnd-toggle", "Toggle do not disturb" },
+		{ "ALT + Comma", "noctalia msg notification-invoke-latest", "Run latest notification's action" },
+	})
+else
+	hypr.exec_combo_binds(mod, {
+		{ "SHIFT + ESCAPE", "wlogout -p layer-shell", "Power menu" },
+		{ "N", "swaync-client -t -sw", "Notification centre" },
+		{ "Comma", "swaync-client --close-latest -sw", "Dismiss latest notification" },
+		{ "SHIFT + Comma", "swaync-client -C -sw", "Dismiss all notifications" },
+		{ "CTRL + Comma", "swaync-client -d -sw", "Toggle do not disturb" },
+		{ "ALT + Comma", "swaync-client -a 0 -sw", "Run latest notification's action" },
+	})
+end
 
 -- Screenshots
 hypr.exec_combo_binds(mod, {
@@ -164,36 +178,30 @@ hypr.bind("Print", dsp.exec_cmd("screenshot region"), "Screenshot region or wind
 
 -- Media Keys
 -- ==========
--- swayosd-client changes the value and shows the on-screen indicator; ALT
--- steps volume by 1% instead of 5%.
-
-local function osd(args)
-	return dsp.exec_cmd("swayosd-client " .. args)
+-- ALT steps volume by 1% instead of 5%.
+local function osd(message, args)
+	return dsp.exec_cmd(noctalia and ("noctalia msg " .. message) or ("swayosd-client " .. args))
 end
 
+local repeatable = { locked = true, repeating = true }
 hypr.binds({
-	{
-		"XF86AudioRaiseVolume",
-		osd("--output-volume +5 --max-volume 100"),
-		"Volume up",
-		{ locked = true, repeating = true },
-	},
-	{ "XF86AudioLowerVolume", osd("--output-volume -5"), "Volume down", { locked = true, repeating = true } },
+	{ "XF86AudioRaiseVolume", osd("volume-up", "--output-volume +5 --max-volume 100"), "Volume up", repeatable },
+	{ "XF86AudioLowerVolume", osd("volume-down", "--output-volume -5"), "Volume down", repeatable },
 	{
 		"ALT + XF86AudioRaiseVolume",
-		osd("--output-volume +1 --max-volume 100"),
+		osd("volume-up 1%", "--output-volume +1 --max-volume 100"),
 		"Volume up 1%",
-		{ locked = true, repeating = true },
+		repeatable,
 	},
-	{ "ALT + XF86AudioLowerVolume", osd("--output-volume -1"), "Volume down 1%", { locked = true, repeating = true } },
-	{ "XF86AudioMute", osd("--output-volume mute-toggle"), "Mute", { locked = true } },
-	{ "XF86AudioMicMute", osd("--input-volume mute-toggle"), "Mute microphone", { locked = true } },
-	{ "XF86MonBrightnessUp", osd("--brightness +5"), "Brightness up", { locked = true, repeating = true } },
+	{ "ALT + XF86AudioLowerVolume", osd("volume-down 1%", "--output-volume -1"), "Volume down 1%", repeatable },
+	{ "XF86AudioMute", osd("volume-mute", "--output-volume mute-toggle"), "Mute", { locked = true } },
+	{ "XF86AudioMicMute", osd("mic-mute", "--input-volume mute-toggle"), "Mute microphone", { locked = true } },
+	{ "XF86MonBrightnessUp", osd("brightness-up", "--brightness +5"), "Brightness up", repeatable },
 	{
 		"XF86MonBrightnessDown",
-		osd("--brightness -5 --min-brightness 1"),
+		osd("brightness-down", "--brightness -5 --min-brightness 1"),
 		"Brightness down",
-		{ locked = true, repeating = true },
+		repeatable,
 	},
 })
 

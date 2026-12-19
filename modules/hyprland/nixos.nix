@@ -10,6 +10,11 @@
 in {
   options.custom.hyprland = {
     enable = lib.mkEnableOption "Hyprland with greetd";
+    shell = lib.mkOption {
+      type = lib.types.enum ["waybar" "noctalia"];
+      default = "waybar";
+      description = "Desktop stack.";
+    };
   };
 
   config = lib.mkIf cfg.enable {
