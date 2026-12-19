@@ -92,6 +92,14 @@ in {
             --replace-fail 'vim.F.if_nil(' 'vim.nonnil('
         '';
       };
+      # Drop this when nvim-lspconfig's ESLint hooks use vim.uri directly.
+      "nvim-lspconfig" = pinned."nvim-lspconfig".overrideAttrs {
+        postPatch = ''
+          substituteInPlace lsp/eslint.lua \
+            --replace-fail 'vim.uri_from_fname(' 'vim.uri.from_fname(' \
+            --replace-fail 'vim.uri_from_bufnr(' 'vim.uri.from_buf('
+        '';
+      };
       # Native Rust matcher / library built by nixpkgs.
       "blink.cmp" = withoutDeps vimPlugins.blink-cmp;
       "codediff.nvim" = withoutDeps vimPlugins.codediff-nvim;

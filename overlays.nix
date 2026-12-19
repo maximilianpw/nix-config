@@ -184,6 +184,7 @@ inputs: [
     # stable FHS wrapper and NixOS module stay as they are.
     inherit (unstable) plexRaw;
     t3code = final.callPackage ./packages/t3code.nix {};
+    elyx = final.callPackage ./packages/elyx.nix {};
     obsidian = final.callPackage ./packages/obsidian.nix {};
     cua-driver = final.callPackage ./packages/cua-driver.nix {};
     deadbolt = final.callPackage ./packages/deadbolt.nix {};

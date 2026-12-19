@@ -10,7 +10,7 @@
 
 ## VEV projects
 
-When implementing or reviewing code under `~/Local/vev/`, consult the `vev-standards` MCP server. Use the repository name from the Git origin so worktrees match. Call `list_statements` for that repo or `search_statements` for the topic. Use `get_rfc` for examples. Cite statement IDs in findings. Skip proposals, treat approved rules as recommendations and block merges only for an unmet enforced MUST. If the server is unavailable or the repo is unlisted, continue with the local project guidance.
+For work under `~/Local/vev/`, follow the workspace `AGENTS.md` guidance on the `vev-standards` MCP. Use `get_standards` with the Git origin repository name and task before implementation or review. If unavailable, follow the local project guidance.
 
 ## Implementation and verification
 

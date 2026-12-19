@@ -6,7 +6,7 @@
 # import_catppuccin_mocha action in theme.lua fills.
 _: {
   system.defaults.CustomUserPreferences."com.superlogical.rex" = {
-    "Workspace.terminalFontName" = "OpenMono Nerd Font Mono";
+    "Workspace.terminalFontName" = "Maple Mono NF";
     "Workspace.terminalFontStyle" = "Medium";
     "Workspace.terminalFontPointSize" = 14.5;
     "Workspace.terminalOptionKeyBehavior" = "leftActsAsAlt";

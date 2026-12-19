@@ -53,7 +53,7 @@
     # infers the wrong hostname on darwin, so pass the flake attr explicitly.
     nhs =
       if isDarwin
-      then "nh darwin switch --no-nom -H joyce ~/nix-config"
+      then "nh darwin switch --no-rom -H joyce ~/nix-config"
       else "nh os switch ~/nix-config";
 
     # Shortcut to setup a nix-shell with fish. This lets you do something like
