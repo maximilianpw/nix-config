@@ -117,7 +117,8 @@
     };
 
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
+      # Keep the booted generation installed (protectedSystem, upstream #667).
+      url = "github:nix-community/lanzaboote/69c7f74b872aae4f360bdd0050106e0fddfed7aa";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pre-commit.follows = "git-hooks";
     };
