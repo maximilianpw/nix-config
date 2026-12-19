@@ -1055,6 +1055,23 @@
     };
   };
 
+  atticd = {
+    endpoint = {
+      authorizationOwner = "application";
+      exposure = "local";
+      port = 8264;
+      monitorPath = "/";
+    };
+    state.disposable = true;
+    operations.units = ["atticd.service"];
+    recovery = {
+      versionPolicy = "rebuild-from-archived-revision";
+      runbook = "docs/homelab-recovery.md#tangled";
+      acceptance = ["spindle-can-populate-and-reuse-a-private-cache"];
+      secretOwners = ["sops:atticd-environment" "sops:spindle-attic-key"];
+    };
+  };
+
   spindle = {
     endpoint = {
       authorizationOwner = "application";

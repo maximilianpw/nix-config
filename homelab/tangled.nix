@@ -10,6 +10,10 @@
   owner = "did:plc:jitjer2ho4zi3kjm7efqtdwv";
   email = "tangled@maximilian.pw";
   sopsFile = ../secrets/tangled.yaml;
+  atticSecrets = ../secrets/spindle-attic.yaml;
+  atticPort = homelab.services.atticd.endpoint.port;
+  atticAddress = "127.0.0.1:${toString atticPort}";
+  atticUrl = homelab.loopbackUrl atticPort;
   packages = inputs.tangled.packages.${pkgs.stdenv.hostPlatform.system};
 
   runners = 2;
@@ -35,6 +39,7 @@
   });
 in {
   custom.backup.applicationVersions = {
+    atticd = config.services.atticd.package.version;
     knot = inputs.tangled.rev;
     spindle = inputs.tangled.rev;
   };
@@ -46,10 +51,34 @@ in {
         inherit sopsFile;
         restartUnits = ["spindle.service"];
       };
+      spindle-attic-key = {
+        sopsFile = atticSecrets;
+        restartUnits = ["spindle.service"];
+      };
+      # Only the public half of Spindle's JWT signing key goes to Attic.
+      atticd-environment = {
+        sopsFile = atticSecrets;
+        restartUnits = ["atticd.service"];
+      };
     };
     templates."knot.env" = {
       content = "KNOT_MASTER_KEY=${config.sops.placeholder.knot-master-key}";
       restartUnits = ["knot-rs.service"];
+    };
+  };
+
+  services.atticd = {
+    enable = true;
+    # Spindle's eviction worker needs Tangled's delete-paths endpoint.
+    package = packages.attic-server;
+    environmentFile = config.sops.secrets.atticd-environment.path;
+    settings = {
+      listen = atticAddress;
+      allowed-hosts = [atticAddress];
+      api-endpoint = "${atticUrl}/";
+      require-proof-of-possession = true;
+      # Spindle evicts paths; Attic reclaims the unreferenced chunks.
+      garbage-collection.interval = "1 hour";
     };
   };
 
@@ -93,15 +122,34 @@ in {
         disk.dir = "/var/lib/spindle/artifacts";
         s3.bucket = "";
       };
-      pipelines.workflowTimeout = "30m";
-      pipelines.microvm = {
-        imageDir = "${pkgs.linkFarm "spindle-images" {nixos = image;}}";
-        limits.workflow = slot;
-        limits.total = lib.mapAttrs (_: amount: runners * amount) slot;
+      # Use the pool budget rather than the default 5 GiB per-user quota.
+      quota.user.cacheStorageMiB = 0;
+      pipelines = {
+        nixCache = {
+          # Enabling the guest proxy replaces Nix's default substituters.
+          readUrls = ["https://cache.nixos.org"];
+          attic = {
+            url = atticUrl;
+            keyPath = config.sops.secrets.spindle-attic-key.path;
+            maxMiB = 100 * 1024;
+            runUploadMiB = 8 * 1024;
+          };
+        };
+        workflowTimeout = "30m";
+        microvm = {
+          imageDir = "${pkgs.linkFarm "spindle-images" {nixos = image;}}";
+          limits.workflow = slot;
+          limits.total = lib.mapAttrs (_: amount: runners * amount) slot;
+        };
       };
     };
   };
 
-  # Spindle keeps workflow secrets in SQLite alongside the job history.
-  systemd.services.spindle.serviceConfig.StateDirectoryMode = "0700";
+  systemd.services.atticd.serviceConfig.StateDirectoryMode = "0700";
+  systemd.services.spindle = {
+    wants = ["atticd.service"];
+    after = ["atticd.service"];
+    # Spindle keeps workflow secrets in SQLite alongside the job history.
+    serviceConfig.StateDirectoryMode = "0700";
+  };
 }

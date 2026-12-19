@@ -361,8 +361,15 @@ Start `knot-rs.service` first. Check `/xrpc/_health` and compare the public
 keys in `/.well-known/did.json` with the pre-restore identity. Verify an
 owner HTTPS clone and LFS download, and that anonymous access to a private
 repository fails. Check Spindle's signing key, owner and allow-list before
-resuming CI. Verify `/_health` and run a harmless NixOS microVM workflow on
-a test repository. Keep drills isolated from production identities and events.
+resuming CI.
+
+Attic's per-repository caches are disposable and excluded from Borg. Restore
+`secrets/spindle-attic.yaml` from the same revision: Spindle signs short-lived
+tokens and Attic receives only the matching public key. Start `atticd.service`
+before Spindle and check `http://127.0.0.1:8264/`. Verify Spindle's `/_health`,
+then run a harmless NixOS microVM build twice on a trusted test branch. Check
+that the second run substitutes the first run's output and anonymous cache
+reads fail. Keep drills isolated from production identities and events.
 
 ### Miniflux
 

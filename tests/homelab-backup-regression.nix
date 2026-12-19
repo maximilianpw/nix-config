@@ -145,6 +145,11 @@ in
   "Paperless ingestion must remain quiesced until pending consume files are copied";
   assert lib.assertMsg quiescesImmichWrites
   "Immich must remain quiesced while its matching database and media are backed up";
+  assert expect.all "Attic caches must not be required for recovery" [
+    (builtins.elem "atticd" manifest.disposableState)
+    (!(builtins.elem "/var/lib/atticd" manifest.expectedArchivePaths))
+    (!(builtins.elem "atticd.service" homelab.backup.archiveUnits))
+  ];
   assert expect.all "Tangled state must be archived with both writers stopped" [
     (builtins.elem config.services.tangled.knot-rs.stateDir manifest.expectedArchivePaths)
     (builtins.elem "/var/lib/spindle" manifest.expectedArchivePaths)

@@ -25,6 +25,10 @@
   (lib.filterAttrs (_: service: builtins.elem service.endpoint.exposure ["tailnet" "local"]) homelab.services));
 
   inherit (config.services.tangled) knot-rs spindle;
+  inherit (config.services) atticd;
+  atticEndpoint = homelab.services.atticd.endpoint;
+  atticUrl = homelab.loopbackUrl atticEndpoint.port;
+  inherit (spindle.pipelines) nixCache;
   firewall = config.networking.firewall;
   openTCPPorts = firewall.allowedTCPPorts ++ lib.concatMap (interface: interface.allowedTCPPorts) (builtins.attrValues firewall.interfaces);
   exposedLoopbackPorts = lib.concatMap (service:
@@ -89,6 +93,19 @@ in
     (knot-rs.settings.server.listen_addr == "127.0.0.1:${toString homelab.publicEndpoints.knot.port}")
     (spindle.server.listenAddr == "127.0.0.1:${toString homelab.publicEndpoints.spindle.port}")
     (!knot-rs.openFirewall && lib.hasPrefix "127.0.0.1:" knot-rs.settings.server.ssh_listen_addr)
+  ];
+  assert expect.all "Attic must stay local to Spindle with repository-scoped writes and no host trust" [
+    atticd.enable
+    (atticEndpoint.exposure == "local")
+    ("http://${atticd.settings.listen}" == atticUrl)
+    (atticd.settings.allowed-hosts == [atticd.settings.listen])
+    (atticd.environmentFile == config.sops.secrets.atticd-environment.path)
+    (nixCache.attic.keyPath == config.sops.secrets.spindle-attic-key.path)
+    (nixCache.attic.url == atticUrl)
+    (nixCache.attic.maxMiB == 100 * 1024)
+    (nixCache.uploadUrl == "" && !nixCache.sharePrivateBuilds)
+    (builtins.elem "https://cache.nixos.org" nixCache.readUrls)
+    (lib.all (url: !lib.hasPrefix atticUrl url) config.nix.settings.substituters)
   ];
   assert expect.all "Spindle must fit two concurrent guests including both runner buffers" [
     (spindle.server.maxJobCount == 2)
