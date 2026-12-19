@@ -1,16 +1,29 @@
 {
   config,
   inputs,
+  isLinuxDesktop,
   lib,
   pkgs,
   ...
-}: {
+}: let
+  runeAppearance = pkgs.writeText "rex-rune-appearance.json" (builtins.toJSON (import ./appearance.nix).rune);
+  applyAppearance = pkgs.writeShellApplication {
+    name = "rex-rune-appearance";
+    runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.util-linux];
+    text = builtins.readFile ./rune-appearance.sh;
+  };
+in {
   imports = [inputs.rex.homeManagerModules.default];
 
   programs.rex.enable = true;
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
+
+  # Rune stores hosts and session history in the same writable file as its UI.
+  home.activation.rexRuneAppearance = lib.mkIf isLinuxDesktop (lib.hm.dag.entryAfter ["writeBoundary"] ''
+    run ${lib.getExe applyAppearance} ${lib.escapeShellArg "${config.xdg.configHome}/rex-rune/workspace.json"} ${runeAppearance}
+  '');
 
   # The JJ/Git workspace picker behind the workspace_* and agents_fanout
   # actions in ~/.config/rex/projects.lua.

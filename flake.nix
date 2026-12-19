@@ -58,6 +58,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Keep Rex Rune's nixpkgs and Zig pins to match its tested toolchain.
+    rex-rune.url = "github:shuv1337/rex-rune/v0.23.0";
+
     # Anomaly's Hex dictation, built from source; replaces its self-updating
     # curl installer. Upstream tracks nixos-unstable. Home Manager is only used
     # by its checks.

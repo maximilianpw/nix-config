@@ -2,6 +2,7 @@
 # the terminal emulator and the cursor. Hyprland itself is
 # modules/hyprland/home.nix.
 {
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -9,6 +10,7 @@
 }: {
   home.packages = [
     pkgs.ghostty
+    inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # Wayland desktop essentials
     pkgs.wl-clipboard

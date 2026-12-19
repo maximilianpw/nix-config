@@ -4,15 +4,17 @@
 # and a renamed key is silently ignored. darkThemeID is left to the app: it
 # names an entry in the app-written Workspace.customThemes blob, which the
 # import_catppuccin_mocha action in theme.lua fills.
-_: {
+_: let
+  appearance = import ./appearance.nix;
+in {
   system.defaults.CustomUserPreferences."com.superlogical.rex" = {
-    "Workspace.terminalFontName" = "Maple Mono NF";
+    "Workspace.terminalFontName" = appearance.fontFamily;
     "Workspace.terminalFontStyle" = "Medium";
-    "Workspace.terminalFontPointSize" = 14.5;
+    "Workspace.terminalFontPointSize" = appearance.fontSize;
     "Workspace.terminalOptionKeyBehavior" = "leftActsAsAlt";
     "Workspace.appearance" = "system";
     "Workspace.interfaceStyle" = "useTheme";
-    "Workspace.lightThemeID" = "merino-light";
+    "Workspace.lightThemeID" = appearance.lightTheme;
     "Workspace.tabStyle" = "vertical";
     "Workspace.tabIconTintMode" = "off";
     "Workspace.sidebarPosition" = "left";
@@ -22,7 +24,7 @@ _: {
     # background, and counts on the Dock icon until its tab is seen.
     "Workspace.showsProgramActivityNotifications" = true;
     "Workspace.showsProgramActivityDockBadge" = true;
-    "Workspace.paneDensity" = "compact";
+    "Workspace.paneDensity" = appearance.paneDensity;
     "Workspace.inactivePaneFadeMode" = "both";
     "Workspace.terminalPaddingColor" = "background";
     "Workspace.usesPaneGlass" = false;
