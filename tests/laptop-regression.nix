@@ -33,6 +33,8 @@ in
   assert timer.unitConfig.StartLimitIntervalSec == 0 && timer.timerConfig.OnActiveSec == "3s";
   assert chargeLimit.serviceConfig.RemainAfterExit && lib.elem "upower.service" chargeLimit.after;
   assert config.nix.settings.max-jobs == 2 && config.nix.settings.cores == 4;
+  assert config.boot.lanzaboote.enable && !config.boot.loader.systemd-boot.enable;
+  assert !config.boot.lanzaboote.allowUnsigned && !config.boot.lanzaboote.autoEnrollKeys.enable;
   assert config.boot.initrd.luks.devices ? cryptroot;
   assert config.boot.resumeDevice == "/dev/pool/swap" && lib.any (swap: swap.device == config.boot.resumeDevice) config.swapDevices;
   assert config.services.logind.settings.Login.HandleLidSwitch == "suspend-then-hibernate";

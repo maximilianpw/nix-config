@@ -11,6 +11,8 @@
 
   networking.hostName = "harry";
 
+  environment.systemPackages = [pkgs.sbctl];
+
   boot = {
     # Framework's NixOS guide asks for the newest kernel rather than the LTS:
     # Panther Lake graphics and power-management fixes land there first.
@@ -19,9 +21,14 @@
     # volumes on it, so a passphrase typed after 90 s failed /dev/pool/root and
     # dropped into the emergency shell (and would skip hibernation resume).
     initrd.systemd.settings.Manager.DefaultDeviceTimeoutSec = "infinity";
-    loader = {
-      systemd-boot.enable = true;
-      efi.canTouchEfiVariables = true;
+    loader.efi.canTouchEfiVariables = true;
+    # Lanzaboote owns systemd-boot. Run sbctl create-keys before the first
+    # switch; firmware enrollment is a separate step after verifying signatures.
+    lanzaboote = {
+      enable = true;
+      pkiBundle = "/var/lib/sbctl";
+      settings.editor = false;
+      configurationLimit = 4; # Leave room on the 1 GiB ESP for the next install.
     };
   };
 

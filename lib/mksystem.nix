@@ -45,6 +45,7 @@ in
       ++ lib.optional (!darwin) inputs.fleet.nixosModules.cliproxy-quota
       # Imported here because modules receive inputs through _module.args,
       # which cannot feed `imports`.
+      ++ lib.optional (host.role == "nixos-laptop") inputs.lanzaboote.nixosModules.lanzaboote
       ++ lib.optional isHomelab inputs.portfolio-tracker.nixosModules.default
       ++ lib.optional isHomelab inputs.rex.nixosModules.default
       ++ [
