@@ -8,11 +8,19 @@
   ...
 }: let
   githubAuthenticationKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSE4irNaEh8R1RxL0/839aKlA9KgdKIZl/uKgGCvMzs GitHub Authentication Key";
-  # Darwin and the Linux desktop authenticate through the 1Password agent;
-  # headless NixOS through the sops key modules/ssh/nixos.nix declares. WSL
-  # uses neither.
-  useOnePasswordGithubSshKey = isDarwin || isLinuxDesktop;
-  useSopsGithubSshKey = !useOnePasswordGithubSshKey && !isWSL;
+  tangledAuthenticationKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4xy5IWt14veDapI6xSp3vjTHnDFl7yG1Ml5AwZU8+k Tangled Authentication Key";
+  useOnePasswordGitKeys = isDarwin || isLinuxDesktop;
+  # Headless NixOS only has the GitHub key declared in modules/ssh/nixos.nix.
+  useSopsGithubSshKey = !useOnePasswordGitKeys && !isWSL;
+  onePasswordGitHost = host: key: {
+    HostName = host;
+    User = "git";
+    # Linux 1Password serves this path natively; Darwin links it below.
+    IdentityAgent = "%d/.1password/agent.sock";
+    IdentityFile = "~/.ssh/${key}-authentication_ed25519.pub";
+    IdentitiesOnly = "yes";
+    AddKeysToAgent = "no";
+  };
 in {
   home = {
     activation.ensureOnePasswordAgentSymlink = lib.mkIf isDarwin (lib.hm.dag.entryBefore ["checkLinkTargets"] ''
@@ -24,8 +32,9 @@ in {
     '');
 
     file = lib.mkMerge [
-      (lib.mkIf useOnePasswordGithubSshKey {
+      (lib.mkIf useOnePasswordGitKeys {
         ".ssh/github-authentication_ed25519.pub".text = githubAuthenticationKey + "\n";
+        ".ssh/tangled-authentication_ed25519.pub".text = tangledAuthenticationKey + "\n";
       })
       (lib.mkIf isDarwin {
         ".ssh/fleet_1password_ed25519.pub".text = hostRecord.client.key + "\n";
@@ -45,16 +54,9 @@ in {
     enableDefaultConfig = false;
     includes = lib.optionals isDarwin ["~/.orbstack/ssh/config"];
     settings = lib.mkMerge [
-      (lib.mkIf useOnePasswordGithubSshKey {
-        # Linux 1Password serves this path natively; Darwin links it above.
-        "github.com" = {
-          HostName = "github.com";
-          User = "git";
-          IdentityAgent = "%d/.1password/agent.sock";
-          IdentityFile = "~/.ssh/github-authentication_ed25519.pub";
-          IdentitiesOnly = "yes";
-          AddKeysToAgent = "no";
-        };
+      (lib.mkIf useOnePasswordGitKeys {
+        "github.com" = onePasswordGitHost "github.com" "github";
+        "tangled.org" = onePasswordGitHost "tangled.org" "tangled";
       })
       (lib.mkIf useSopsGithubSshKey {
         "github.com" = {
