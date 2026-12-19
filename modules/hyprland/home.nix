@@ -16,7 +16,7 @@
     export XCURSOR_SIZE=24
   '';
 
-  sessionActions = builtins.fromJSON (builtins.readFile ./wlogout/layout);
+  sessionActions = builtins.fromJSON (builtins.readFile ./session-actions.json);
   nightlightTemperature = 3700;
   palette = builtins.readFile ./waybar/themes/mechabar.css;
 
