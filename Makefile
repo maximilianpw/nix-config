@@ -1,4 +1,4 @@
-.PHONY: help bootstrap rebuild rebuild-processes cleanup-rebuild check-scripts check-linux lint update update-all build generations rollback gc wsl info
+.PHONY: help bootstrap rebuild boot rebuild-processes cleanup-rebuild check-scripts check-linux lint update update-all build generations rollback gc wsl info
 
 # Default target
 .DEFAULT_GOAL := help
@@ -26,6 +26,9 @@ bootstrap: ## Bootstrap a new system (initial setup)
 
 rebuild: ## Build and switch this checkout's configuration (NixOS/Darwin)
 	@$(SCRIPT_DIR)/rebuild/nixos-rebuild.sh "$(CONFIG_DIR)"
+
+boot: ## Build and set the next boot default without switching now (native NixOS)
+	@$(SCRIPT_DIR)/rebuild/nixos-rebuild.sh "$(CONFIG_DIR)" boot
 
 rebuild-processes: ## Show the identity-checked active rebuild process tree
 	@$(SCRIPT_DIR)/rebuild/lib/rebuild-state.sh list

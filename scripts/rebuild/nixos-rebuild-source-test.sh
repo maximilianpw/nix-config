@@ -8,6 +8,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 config="$tmp/home/nix-config"
 mkdir -p "$tmp/bin" "$config/scripts/rebuild/lib"
+cp "$here/../../Makefile" "$config/"
 cp "$here/nixos-rebuild.sh" "$config/scripts/rebuild/"
 cp "$here/lib/host-detect.sh" "$here/lib/rebuild-state.sh" \
     "$here/lib/rebuild-log.sh" "$config/scripts/rebuild/lib/"
@@ -15,7 +16,7 @@ printf '.artifacts/\n' > "$config/.gitignore"
 printf '{ }\n' > "$config/flake.nix"
 git -C "$config" init -q
 git -C "$config" add .
-git -C "$config" -c user.name=test -c user.email=test@example.invalid commit -qm init
+git -C "$config" -c user.name=test -c user.email=test@example.invalid commit --no-gpg-sign -qm init
 printf '{ }\n' > "$config/new-module.nix"
 mkdir -p "$config/.artifacts"
 printf 'scratch\n' > "$config/.artifacts/image.wsl"
@@ -23,12 +24,12 @@ export TEST_COMMANDS=$tmp/commands
 
 cat > "$tmp/bin/uname" <<'EOF'
 #!/usr/bin/env bash
-printf 'Darwin\n'
+printf '%s\n' "${TEST_OS:-Darwin}"
 EOF
 cat > "$tmp/bin/nix" <<'EOF'
 #!/usr/bin/env bash
 [[ $1 == eval ]] || exit 90
-printf 'darwin'
+printf '%s' "${TEST_KIND:-darwin}"
 EOF
 cat > "$tmp/bin/alejandra" <<'EOF'
 #!/usr/bin/env bash
@@ -37,8 +38,8 @@ EOF
 cat > "$tmp/bin/nh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
-printf 'nh %s\n' "$1" >> "$TEST_COMMANDS"
-[[ $1 == darwin ]] || exit 0
+printf 'nh %s\n' "$*" >> "$TEST_COMMANDS"
+[[ $1 != clean ]] || exit 0
 source_dir=${!#}
 source_dir=${source_dir#path:}
 printf '%s\n' "$source_dir" > "$TEST_SNAPSHOT"
@@ -66,7 +67,8 @@ HOME="$tmp/home" PATH="$tmp/bin:$PATH" NIX_CONFIG_HOST=joyce \
 }
 
 grep -Fq 'alejandra --check --quiet .' "$TEST_COMMANDS"
-grep -Fxq 'nh clean' "$TEST_COMMANDS"
+grep -Fxq "nh darwin switch --no-rom -H joyce path:$(cat "$tmp/snapshot")" "$TEST_COMMANDS"
+grep -Fq 'nh clean ' "$TEST_COMMANDS"
 grep -Fq '+ new-module.nix' "$tmp/out"
 grep -Fxq 'build output' "$tmp/state/rebuild.log"
 [[ ! -e $config/nixos-switch.log ]]
@@ -96,5 +98,29 @@ grep -Fxq 'Error: nh trailer' "$log"
 refute grep -q $'\033' "$log"
 refute grep -Eq '^(⏱|┏|┃|┗)' "$log"
 [[ ! -e $log.tmp ]]
+
+export HOME="$tmp/home" PATH="$tmp/bin:$PATH" NIX_CONFIG_STATE_DIR="$tmp/state"
+export TEST_SNAPSHOT="$tmp/snapshot" TEST_OS=Linux TEST_KIND=nixos NIX_CONFIG_HOST=harry
+export NIX_CONFIG_TEST_WSL=0 SKIP_SOPS_CHECK=1 SKIP_ETC_NIXOS_LINK=1
+run_target() {
+    : > "$TEST_COMMANDS"
+    make --no-print-directory -C "$config" "$1" > "$tmp/out" 2> "$tmp/err"
+}
+
+run_target boot
+grep -Fxq "nh os boot -H harry path:$(cat "$TEST_SNAPSHOT")" "$TEST_COMMANDS"
+grep -Fq 'Next boot default set' "$tmp/out"
+refute grep -q '^nh os switch' "$TEST_COMMANDS"
+grep -Fxq 'build output' "$log"
+[[ ! -e $(cat "$TEST_SNAPSHOT") ]]
+TEST_NH_FAIL=1 refute run_target boot
+grep -Fq 'Rebuild failed:' "$tmp/out"
+
+run_target rebuild
+grep -Fxq "nh os switch -H harry path:$(cat "$TEST_SNAPSHOT")" "$TEST_COMMANDS"
+TEST_OS=Darwin TEST_KIND=darwin NIX_CONFIG_HOST=joyce refute run_target boot
+refute grep -q '^nh ' "$TEST_COMMANDS"
+TEST_KIND=nixos-wsl NIX_CONFIG_HOST=cuno refute run_target boot
+refute grep -q '^nh ' "$TEST_COMMANDS"
 
 echo "nixos rebuild source tests passed"

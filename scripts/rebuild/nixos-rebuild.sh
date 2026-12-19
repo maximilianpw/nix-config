@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # NixOS/Darwin rebuild script, auto-detecting host and platform.
-# Build and switch are delegated to nh (nix helper), which prints a
-# package-level generation diff after every switch. This script keeps the
+# Delegate switch and boot to nh (nix helper). This script keeps the
 # repo-specific parts: host mapping, preflight guards, /etc/nixos symlink
 # upkeep, the change summary, post-switch checks, and the log.
 #
-# Usage: nixos-rebuild.sh [config-dir]   (default: ~/nix-config)
+# Usage: nixos-rebuild.sh [config-dir] [switch|boot]
 set -euo pipefail
 
 # Configuration
@@ -24,6 +23,12 @@ info() { echo -e "${BLUE}[INFO]${NC} $1"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 error() { echo -e "${RED}[ERROR]${NC} $1"; }
 success() { echo -e "${GREEN}[SUCCESS]${NC} $1"; }
+
+action=${2-switch}
+if [[ $# -gt 2 || ( "$action" != switch && "$action" != boot ) ]]; then
+    error "Usage: nixos-rebuild.sh [config-dir] [switch|boot]"
+    exit 2
+fi
 
 if [[ ! -d "$CONFIG_DIR" ]]; then
     error "Config directory not found: $CONFIG_DIR"
@@ -48,6 +53,10 @@ fi
 # shellcheck source=lib/host-detect.sh
 source "$SCRIPT_DIR/lib/host-detect.sh"
 detect_host
+if [[ "$action" == boot ]] && { [[ "$PLATFORM" != nixos || "$HOSTNAME" == cuno ]] || detect_wsl; }; then
+    error "Boot requires native NixOS. Use make rebuild to switch on Darwin or WSL."
+    exit 1
+fi
 
 # Track only this rebuild root and its descendants. Make targets inspect or
 # stop this state instead of regex-matching unrelated Nix processes.
@@ -84,9 +93,9 @@ if [[ "$PLATFORM" == "darwin" ]]; then
     # Determinate Nix writes `lazy-trees = true` into /etc/nix/nix.conf.
     # nix-output-monitor links against upstream libnix, which does not know
     # that Determinate-specific setting and warns during Darwin builds.
-    NH_SWITCH=("${NH[@]}" darwin switch --no-rom)
+    NH_REBUILD=("${NH[@]}" darwin switch --no-rom)
 else
-    NH_SWITCH=("${NH[@]}" os switch)
+    NH_REBUILD=("${NH[@]}" os "$action")
     if [[ "$HOSTNAME" == "cuno" ]]; then
         info "WSL environment detected, using cuno config"
     fi
@@ -97,7 +106,7 @@ info "Selected host: $HOSTNAME"
 info "Platform: $PLATFORM"
 info "Config: $CONFIG_DIR"
 if [[ "$CONFIG_DIR" != "$CANONICAL_CONFIG_DIR" ]]; then
-    warn "Switching from a checkout other than $CANONICAL_CONFIG_DIR; /etc/nixos is left alone."
+    warn "Rebuilding from a checkout other than $CANONICAL_CONFIG_DIR; /etc/nixos is left alone."
 fi
 
 # Lockout guard: on full NixOS the user password comes from a sops secret
@@ -136,11 +145,11 @@ fi
 pushd "$CONFIG_DIR" >/dev/null
 
 # Keep failure summaries scoped to the current rebuild attempt.
-printf 'Rebuild of %s from %s at %s\n' "$HOSTNAME" "$CONFIG_DIR" "$(date '+%Y-%m-%d %H:%M:%S')" > "$LOG_FILE"
+printf 'Rebuild (%s) of %s from %s at %s\n' "$action" "$HOSTNAME" "$CONFIG_DIR" "$(date '+%Y-%m-%d %H:%M:%S')" > "$LOG_FILE"
 
 # Only NixOS uses /etc/nixos, and only the canonical checkout owns it
 # (optional override: set SKIP_ETC_NIXOS_LINK=1).
-if [[ "$PLATFORM" == "nixos" && "$CONFIG_DIR" == "$CANONICAL_CONFIG_DIR" && "${SKIP_ETC_NIXOS_LINK:-0}" != "1" ]]; then
+if [[ "$action" == switch && "$PLATFORM" == "nixos" && "$CONFIG_DIR" == "$CANONICAL_CONFIG_DIR" && "${SKIP_ETC_NIXOS_LINK:-0}" != "1" ]]; then
     TARGET_REAL=$(readlink -f /etc/nixos 2>/dev/null || echo "")
     if [[ -L /etc/nixos && "$TARGET_REAL" != "$CONFIG_DIR" ]]; then
         warn "/etc/nixos symlink points elsewhere ($TARGET_REAL). Updating to $CONFIG_DIR" && sudo ln -sfn "$CONFIG_DIR" /etc/nixos || warn "Failed to update symlink"
@@ -196,16 +205,21 @@ if [[ "$PLATFORM" == "nixos" && "$HOSTNAME" == "kim" ]]; then
     success "Nextcloud app ownership is unambiguous"
 fi
 
-# Build + switch via nh (elevates itself, prints an nvd generation diff).
+# nh handles privilege elevation and prints the generation diff.
 # Output is teed to the log; nh degrades to sequential lines when piped.
 previous_system_generation=$(readlink -f /run/current-system 2>/dev/null || printf unknown)
-info "Switching configuration via nh: $HOSTNAME ($PLATFORM)"
-if ! "${NH_SWITCH[@]}" -H "$HOSTNAME" "$FLAKE_REF" 2>&1 | tee -a "$LOG_FILE"; then
+info "Rebuilding via nh ($action): $HOSTNAME ($PLATFORM)"
+if ! "${NH_REBUILD[@]}" -H "$HOSTNAME" "$FLAKE_REF" 2>&1 | tee -a "$LOG_FILE"; then
     echo ""
     error "Rebuild failed:"
     clean_rebuild_log < "$LOG_FILE" | summarize_rebuild_failure
     error "Full log: $LOG_FILE"
     exit 1
+fi
+
+if [[ "$action" == boot ]]; then
+    success "Next boot default set for $HOSTNAME. The running configuration has not changed."
+    exit 0
 fi
 
 success "Rebuild completed successfully!"
