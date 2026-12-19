@@ -66,10 +66,10 @@ PanelWindow {
             model: 9
             BarButton {
                 required property int index
-                readonly property string number: String(index + 1)
-                readonly property var ws: Hyprland.workspaces.values.find(w => w.name === number)
+                readonly property int number: index + 1
+                readonly property var ws: Hyprland.workspaces.values.find(w => w.id === number)
                 readonly property bool occupied: (ws?.toplevels.values.length ?? 0) > 0
-                readonly property bool current: bar.workspace?.name === number
+                readonly property bool current: bar.workspace?.id === number
                 selected: !bar.focusLayout && current
                 visible: bar.focusLayout || !bar.compact || current || occupied
                 label: bar.focusLayout ? "" : number
