@@ -2,6 +2,7 @@
   config,
   homelab,
   inputs,
+  lib,
   pkgs,
   ...
 }: let
@@ -10,6 +11,28 @@
   email = "tangled@maximilian.pw";
   sopsFile = ../secrets/tangled.yaml;
   packages = inputs.tangled.packages.${pkgs.stdenv.hostPlatform.system};
+
+  runners = 2;
+  guest = {
+    vcpus = 4;
+    memoryMiB = 8 * 1024;
+    diskMiB = 32 * 1024;
+  };
+  # Spindle charges runnerBufferMiB for QEMU and slirp4netns per guest.
+  slot = guest // {memoryMiB = guest.memoryMiB + 96;};
+  image = packages.spindle-nixos-image.override (args: {
+    inherit (guest) vcpus memoryMiB;
+    # The image takes disk sizes from the guest's NixOS volume definitions.
+    nixosSystem = args.nixosSystem.extendModules {
+      modules = [
+        {
+          microvm.volumes = lib.mkForce (map (volume:
+            volume // lib.optionalAttrs (volume.mountPoint == "/persist") {size = guest.diskMiB;})
+          args.nixosSystem.config.microvm.volumes);
+        }
+      ];
+    };
+  });
 in {
   custom.backup.applicationVersions = {
     knot = inputs.tangled.rev;
@@ -62,7 +85,7 @@ in {
         hostname = spindle.host;
         listenAddr = "127.0.0.1:${toString spindle.port}";
         admission = "closed";
-        maxJobCount = 1;
+        maxJobCount = runners;
       };
       contact = {inherit email;};
       keyPath = config.sops.secrets.spindle-signing-key.path;
@@ -70,16 +93,11 @@ in {
         disk.dir = "/var/lib/spindle/artifacts";
         s3.bucket = "";
       };
-      # Cold guests fetch flake inputs before evaluating all four hosts.
-      pipelines.workflowTimeout = "15m";
+      pipelines.workflowTimeout = "30m";
       pipelines.microvm = {
-        imageDir = "${pkgs.linkFarm "spindle-images" {nixos = packages.spindle-nixos-image;}}";
-        limits.total = {
-          vcpus = 2;
-          # Spindle charges runnerBufferMiB for QEMU and slirp4netns on top of guest RAM.
-          memoryMiB = 4096 + 96;
-          diskMiB = 24576;
-        };
+        imageDir = "${pkgs.linkFarm "spindle-images" {nixos = image;}}";
+        limits.workflow = slot;
+        limits.total = lib.mapAttrs (_: amount: runners * amount) slot;
       };
     };
   };

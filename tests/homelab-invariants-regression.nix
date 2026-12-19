@@ -90,6 +90,22 @@ in
     (spindle.server.listenAddr == "127.0.0.1:${toString homelab.publicEndpoints.spindle.port}")
     (!knot-rs.openFirewall && lib.hasPrefix "127.0.0.1:" knot-rs.settings.server.ssh_listen_addr)
   ];
+  assert expect.all "Spindle must fit two concurrent guests including both runner buffers" [
+    (spindle.server.maxJobCount == 2)
+    (spindle.pipelines.workflowTimeout == "30m")
+    (spindle.pipelines.microvm.limits.workflow
+      == {
+        vcpus = 4;
+        memoryMiB = 8192 + 96;
+        diskMiB = 32768;
+      })
+    (spindle.pipelines.microvm.limits.total
+      == {
+        vcpus = 8;
+        memoryMiB = 2 * (8192 + 96);
+        diskMiB = 65536;
+      })
+  ];
   assert none "OCI containers must pin an immutable image digest" unpinnedContainers;
   assert none "homepage cards must monitor their loopback origin" unmonitoredCards;
   assert lib.assertMsg (lib.all (template: template.owner == config.services.nginx.user && template.mode == "0400") authTemplates)

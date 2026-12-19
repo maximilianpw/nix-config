@@ -31,7 +31,7 @@ steps:
       set -e
       bash packages/update-pi-config.sh
       git diff --exit-code -- packages/pi-config.nix
-  # Use separate Nix processes for regressions and hosts to fit the 4 GiB guest.
+  # Release Nix evaluator memory between regressions and host evaluations.
   - name: Build configuration regression checks
     command: scripts/ci/build-regression-checks.sh --serial
   - name: Evaluate NixOS and Darwin hosts
