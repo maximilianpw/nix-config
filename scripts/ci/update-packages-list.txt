@@ -3,6 +3,7 @@ obsidian
 crypt-mail
 cua-driver
 deadbolt
+elyx
 tunarr
 cloudflared
 tailscale

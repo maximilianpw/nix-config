@@ -20,6 +20,7 @@ FLAKE_INPUTS = {
     "loggle": ("maximilianpw/loggle", "release"),
     "linrex": ("maximilianpw/linrex", "release"),
     "lanzaboote": ("nix-community/lanzaboote", "release"),
+    "rex-rune": ("shuv1337/rex-rune", "release"),
     "herdr": ("ogulcancelik/herdr", "release"),
     "herdr-jj": ("maximilianpw/herdr-jj", "release"),
     "homelab-mcp": ("maximilianpw/homelab-mcp", "release"),
@@ -37,8 +38,8 @@ STABLE_VERSION = re.compile(r"v?(\d+(?:\.\d+){2,3})")
 SRI = re.compile(r"sha256-[A-Za-z0-9+/]{43}=")
 
 
-def command(*args, timeout=300):
-    return subprocess.run(args, cwd=ROOT, check=True, stdout=subprocess.PIPE, timeout=timeout).stdout
+def command(*args, timeout=300, stdin=None):
+    return subprocess.run(args, cwd=ROOT, check=True, input=stdin, stdout=subprocess.PIPE, timeout=timeout).stdout
 
 
 def github(endpoint):
@@ -256,6 +257,29 @@ def update_obsidian():
     print(f"obsidian: {version} (Linux and macOS)")
 
 
+def update_elyx():
+    path = ROOT / "packages/elyx.nix"
+    original = path.read_text()
+    feed = command("curl", "-fsS", "https://updates.elyx.design/public/890bfdbe18a861eae8eb8d2a3ec8323a/latest-mac.yml", timeout=60)
+    release = json.loads(command("nix", "shell", "--inputs-from", ".", "nixpkgs#yq-go", "--command", "yq", "-p", "yaml", "-o", "json", ".", "-", stdin=feed))
+    version = require_match(r"[0-9]+\.[0-9]+\.[0-9]+", release["version"], "Elyx version")
+    if stable_version(version) < stable_version(package_version(original)):
+        raise ValueError("Elyx release is older than current pin; refusing downgrade")
+    url = require_match(
+        r"https://updates\.elyx\.design/public/builds/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/"
+        + re.escape(f"Elyx-{version}-arm64-mac.zip"), release["path"], "Elyx download URL",
+    )
+    sri = "sha512-" + require_match(r"[A-Za-z0-9+/]{86}==", release["sha512"], "Elyx SHA-512")
+    template = url.replace(f"Elyx-{version}-", "Elyx-${version}-")
+    updated = replace_once(original, r'^  version = "[^"]+";', f'  version = "{version}";')
+    updated = replace_once(updated, r'^    url = "[^"]+";', f'    url = "{template}";')
+    updated = replace_once(updated, r'^    hash = "[^"]+";', f'    hash = "{sri}";')
+    if updated != original:
+        command("nix", "store", "prefetch-file", "--hash-type", "sha512", "--expected-hash", sri, url, timeout=1800)
+        save(path, original, updated)
+    print(f"elyx: {version}")
+
+
 def update_crypt_mail():
     path = ROOT / "packages/crypt-mail.nix"
     original = path.read_text()
@@ -287,7 +311,7 @@ def update_crypt_mail():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    standalone = {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian, "crypt-mail": update_crypt_mail}
+    standalone = {"agent-plugins": update_agent_plugins, "obsidian": update_obsidian, "crypt-mail": update_crypt_mail, "elyx": update_elyx}
     parser.add_argument("group", choices=["flake-inputs", "containers", "fish-plugins", *standalone])
     parser.add_argument("--skip", action="append", default=[], metavar="INPUT", help="flake input to leave pinned (repeatable)")
     args = parser.parse_args()

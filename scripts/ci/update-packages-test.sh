@@ -47,6 +47,7 @@ obsidian
 crypt-mail
 cua-driver
 deadbolt
+elyx
 tunarr
 cloudflared
 tailscale
@@ -60,8 +61,8 @@ for platform in Darwin Linux; do
   : >"$TEST_COMMANDS"
   TEST_UNAME=$platform "$update_script" --local >"$tmp/$platform.out"
   diff -u "$tmp/expected-defaults" "$TEST_ATTEMPTS"
-  if grep -q 'crypt-mail' "$TEST_COMMANDS"; then
-    echo "Crypt Mail must use its desktop release feed" >&2
+  if grep -Eq 'crypt-mail|elyx' "$TEST_COMMANDS"; then
+    echo "Crypt Mail and Elyx must use their desktop release feeds" >&2
     exit 1
   fi
   grep -Fxq 'run .#nix-update -- --flake --system x86_64-linux --use-update-script helium' "$TEST_COMMANDS"

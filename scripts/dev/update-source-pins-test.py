@@ -279,6 +279,33 @@ sys.stdout.write(response)
         self.assertIn("refusing downgrade", self.run_group("crypt-mail", success=False).stderr)
         self.assertEqual(updated, self.read(filename))
 
+    def test_elyx_updates_version_build_and_hash_only_after_verification(self):
+        filename = "packages/elyx.nix"
+        shutil.copyfile(REPO / filename, self.root / filename)
+        original = self.read(filename)
+        url = "https://updates.elyx.design/public/builds/00000000-1111-2222-3333-444444444444/Elyx-9.0.0-arm64-mac.zip"
+        digest = base64.b64encode(b"a" * 64).decode()
+        feed = {"version": "9.0.0", "path": url, "sha512": digest}
+        self.respond(["curl", "-fsS", "https://updates.elyx.design/public/890bfdbe18a861eae8eb8d2a3ec8323a/latest-mac.yml"], feed)
+        decode = ["nix", "shell", "--inputs-from", ".", "nixpkgs#yq-go", "--command", "yq", "-p", "yaml", "-o", "json", ".", "-"]
+        self.respond(decode, feed)
+        fetch = ["nix", "store", "prefetch-file", "--hash-type", "sha512", "--expected-hash", "sha512-" + digest, url]
+        self.respond(fetch, 1)
+        self.run_group("elyx", success=False)
+        self.assertEqual(self.read(filename), original)
+        self.respond(fetch, 0)
+        self.run_group("elyx")
+        updated = self.read(filename)
+        for value in ('version = "9.0.0"', url.replace("9.0.0", "${version}"), "sha512-" + digest):
+            self.assertIn(value, updated)
+        self.respond(fetch, 1)
+        self.run_group("elyx")
+        self.respond(decode, {**feed, "path": url.replace("arm64", "x64")})
+        self.assertIn("invalid Elyx download URL", self.run_group("elyx", success=False).stderr)
+        self.respond(decode, {**feed, "version": "1.0.0"})
+        self.assertIn("refusing downgrade", self.run_group("elyx", success=False).stderr)
+        self.assertEqual(self.read(filename), updated)
+
     def prepare_obsidian(self, tag="v9.0.0"):
         self.tags("obsidianmd/obsidian-releases", [tag])
         for extension in ("AppImage", "dmg"):
