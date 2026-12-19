@@ -1,4 +1,4 @@
-.PHONY: help bootstrap rebuild boot rebuild-processes cleanup-rebuild check-scripts check-linux lint update update-all build generations rollback gc wsl info
+.PHONY: help bootstrap rebuild boot rebuild-processes cleanup-rebuild check-scripts check-linux lint update update-all build plsfix generations rollback gc wsl info
 
 # Default target
 .DEFAULT_GOAL := help
@@ -58,6 +58,9 @@ build: ## Build system configuration without switching
 	@echo "Building system configuration..."
 	@$(SCRIPT_DIR)/rebuild/nixos-build.sh "$(CONFIG_DIR)"
 	@echo "Build complete!"
+
+plsfix: ## Ask Pi to fix the last logged Nix rebuild error
+	@$(SCRIPT_DIR)/bin/plsfix
 
 generations: ## List system generations
 	@echo "System generations:"
