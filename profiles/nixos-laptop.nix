@@ -5,6 +5,7 @@ _: {
   imports = [
     ./nixos-native.nix
     ../modules/nixos/laptop.nix
+    ../modules/tpm-keyring/nixos.nix
   ];
 
   # Leave CPU and memory headroom for interactive work during builds.
