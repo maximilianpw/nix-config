@@ -6,7 +6,7 @@
   patchelf,
   ffmpeg,
 }: let
-  version = "2026.12.0";
+  version = "2026.12.1";
 in
   stdenv.mkDerivation {
     pname = "tunarr";
@@ -14,7 +14,7 @@ in
 
     src = fetchurl {
       url = "https://github.com/chrisbenincasa/tunarr/releases/download/v${version}/tunarr-v${version}-linux-x64.tar.gz";
-      hash = "sha256-XlftnckgXj1KW5MqQLwzilwGX8/1dfGJ4t0EOlMRWUk=";
+      hash = "sha256-mOhxMD/bisoBIYQrLlFxSt7q9nN/H54R78/mDZqlIQM=";
     };
 
     sourceRoot = "tunarr-v${version}-linux-x64";

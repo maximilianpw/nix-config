@@ -130,14 +130,14 @@ inputs: [
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
     cloudflared = unstable.cloudflared.overrideAttrs (_: let
-      version = "2026.12.1";
+      version = "2026.12.2";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "cloudflare";
         repo = "cloudflared";
         tag = version;
-        hash = "sha256-TWTKb3hoUYVq98/abIlWfZl58ALByAYJ7hFWPjzI2N0=";
+        hash = "sha256-wupswtS0u24O02DHMFqgRUuPObNW1ZG3FKsM4WoE2bA=";
       };
       vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
     });

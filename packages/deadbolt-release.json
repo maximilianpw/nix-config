@@ -1,21 +1,21 @@
 {
-  "version": "0.0.0-dev-366",
+  "version": "0.0.0-dev-367",
   "sources": {
     "x86_64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/fcd1c37219455865d9a11e62d07561c0f220ccddcc0094b6a0bf057a2adaefd2/deadbolt-0.0.0-dev-366-linux-x64.tar.gz",
-      "hash": "sha256-/NHDchlFWGXZoR5i0HVhwPIgzN3MAJS2oL8Feira79I="
+      "url": "https://anoma.ly/release/deadbolt/files/9e41a942e999fb5e45898fe4ce5b334f31325bbaeb8c316214b862c78e1aa564/deadbolt-0.0.0-dev-367-linux-x64.tar.gz",
+      "hash": "sha256-nkGpQumZ+15FiY/kzlszTzEyW7rrjDFiFLhix44apWQ="
     },
     "aarch64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/92d5927f6184fe23f22793441d2e88aa7ff1757881b032ede95e55e4f74c013e/deadbolt-0.0.0-dev-366-linux-arm64.tar.gz",
-      "hash": "sha256-ktWSf2GE/iPyJ5NEHS6Iqn/xdXiBsDLt6V5V5PdMAT4="
+      "url": "https://anoma.ly/release/deadbolt/files/2437a2b65882a1e7ac0c68c2f1ef22f2f27a575af7a77dc628e47910b516198e/deadbolt-0.0.0-dev-367-linux-arm64.tar.gz",
+      "hash": "sha256-JDeitliCoeesDGjC8e8i8vJ6V1r3p33GKOR5ELUWGY4="
     },
     "aarch64-darwin": {
-      "url": "https://anoma.ly/release/deadbolt/files/d9ea1ff2340eac6bffe31c5f74274b07ff103ccf14a933a6ab77e12ad37f9d9a/Deadbolt-0.0.0-dev-366-macos-universal.zip",
-      "hash": "sha256-2eof8jQOrGv/4xxfdCdLB/8QPM8UqTOmq3fhKtN/nZo="
+      "url": "https://anoma.ly/release/deadbolt/files/f48154affa2f5d231505c024fbe17c0b58418907a86906f11ee2b867604c2b2c/Deadbolt-0.0.0-dev-367-macos-universal.zip",
+      "hash": "sha256-9IFUr/ovXSMVBcAk++F8C1hBiQeoaQbxHuK4Z2BMKyw="
     }
   },
   "extension": {
-    "url": "https://anoma.ly/release/deadbolt/files/a27b8f8aeef2784948c49be2e295a3881675f80a7c6e9a3590f6054861bb3aa7/deadbolt-extension-0.0.0-dev-366.zip",
-    "hash": "sha256-onuPiu7yeElIxJvi4pWjiBZ1+Ap8bpo1kPYFSGG7Oqc="
+    "url": "https://anoma.ly/release/deadbolt/files/eb7b3814fcef01d464d596896600398211337000b98519c5c36464c128ad41e4/deadbolt-extension-0.0.0-dev-367.zip",
+    "hash": "sha256-63s4FPzvAdRk1ZaJZgA5ghEzcAC5hRnFw2RkwSitQeQ="
   }
 }
