@@ -11,7 +11,7 @@ mkdir -p "$tmp/bin" "$config/scripts/rebuild/lib"
 cp "$here/../../Makefile" "$config/"
 cp "$here/nixos-rebuild.sh" "$config/scripts/rebuild/"
 cp "$here/lib/host-detect.sh" "$here/lib/rebuild-state.sh" \
-    "$here/lib/rebuild-log.sh" "$config/scripts/rebuild/lib/"
+    "$here/lib/rebuild-log.sh" "$here/lib/sops-key.sh" "$config/scripts/rebuild/lib/"
 printf '.artifacts/\n' > "$config/.gitignore"
 printf '{ }\n' > "$config/flake.nix"
 git -C "$config" init -q
@@ -28,8 +28,14 @@ printf '%s\n' "${TEST_OS:-Darwin}"
 EOF
 cat > "$tmp/bin/nix" <<'EOF'
 #!/usr/bin/env bash
-[[ $1 == eval ]] || exit 90
-printf '%s' "${TEST_KIND:-darwin}"
+case "$1" in
+    eval) printf '%s' "${TEST_KIND:-darwin}" ;;
+    build)
+        [[ ${!#} == path:*#nixosConfigurations.harry.pkgs.sops ]] || exit 90
+        echo "$TEST_SOPS_PACKAGE"
+        ;;
+    *) exit 90 ;;
+esac
 EOF
 cat > "$tmp/bin/alejandra" <<'EOF'
 #!/usr/bin/env bash
@@ -116,8 +122,36 @@ grep -Fxq 'build output' "$log"
 TEST_NH_FAIL=1 refute run_target boot
 grep -Fq 'Rebuild failed:' "$tmp/out"
 
+# A PATH shim can fail under the empty environment used for the root identity.
+export TEST_SOPS_PACKAGE="$tmp/pinned" SKIP_SOPS_CHECK=0
+mkdir -p "$TEST_SOPS_PACKAGE/bin" "$config/secrets"
+echo fixture > "$config/secrets/secrets.yaml"
+cat > "$tmp/bin/sudo" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+    test) [[ $2 != -L ]] ;;
+    stat) echo 0:0:600 ;;
+    env) exec "$@" ;;
+    *) exit 91 ;;
+esac
+EOF
+cat > "$tmp/bin/sops" <<'EOF'
+#!/bin/sh
+exit 92
+EOF
+cat > "$TEST_SOPS_PACKAGE/bin/sops" <<'EOF'
+#!/bin/sh
+[ "$SOPS_AGE_KEY_FILE" = /var/lib/sops-nix/key.txt ] && [ "$HOME" = /var/empty ] &&
+    [ "$1" = decrypt ] && read -r value < "$2" && [ "$value" = fixture ]
+EOF
+chmod +x "$tmp/bin/sudo" "$tmp/bin/sops" "$TEST_SOPS_PACKAGE/bin/sops"
 run_target rebuild
 grep -Fxq "nh os switch -H harry path:$(cat "$TEST_SNAPSHOT")" "$TEST_COMMANDS"
+echo refused > "$config/secrets/secrets.yaml"
+refute run_target rebuild
+refute grep -q '^nh ' "$TEST_COMMANDS"
+TEST_SOPS_PACKAGE="$tmp/missing" refute run_target boot
+refute grep -q '^nh ' "$TEST_COMMANDS"
 TEST_OS=Darwin TEST_KIND=darwin NIX_CONFIG_HOST=joyce refute run_target boot
 refute grep -q '^nh ' "$TEST_COMMANDS"
 TEST_KIND=nixos-wsl NIX_CONFIG_HOST=cuno refute run_target boot

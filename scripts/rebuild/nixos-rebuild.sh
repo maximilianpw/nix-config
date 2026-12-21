@@ -127,18 +127,17 @@ if [[ "$PLATFORM" == "nixos" && "$HOSTNAME" != "cuno" && "${SKIP_SOPS_CHECK:-0}"
         echo "Set SKIP_SOPS_CHECK=1 to bypass this check - NOT recommended."
         exit 1
     fi
-    # sops lives in the user profile, which sudo's PATH does not include.
-    if sops_bin=$(command -v sops); then
-        if ! sops_key_decrypts /var/lib/sops-nix/key.txt "$CONFIG_DIR/secrets/secrets.yaml" "$sops_bin"; then
-            error "/var/lib/sops-nix/key.txt cannot decrypt secrets/secrets.yaml."
-            error "Rebuilding now would leave user '$auto_username' with NO password (lockout)."
-            echo ""
-            echo "Add an identity for a current .sops.yaml recipient (post-quantum since"
-            echo "2026-12); see secrets/README.md. Set SKIP_SOPS_CHECK=1 to bypass - NOT recommended."
-            exit 1
-        fi
-    else
-        warn "sops is not on PATH; cannot prove the age key decrypts secrets/secrets.yaml."
+    # PATH may resolve to a Mise shim that cannot start under sudo env -i.
+    if ! sops_package=$(nix build --no-link --print-out-paths "$FLAKE_REF#nixosConfigurations.${HOSTNAME}.pkgs.sops") ||
+        [[ ! -x "$sops_package/bin/sops" ]]; then
+        error "Cannot run the pinned SOPS package. Refusing to rebuild without the password check."
+        exit 1
+    fi
+    if ! sops_key_decrypts /var/lib/sops-nix/key.txt "$CONFIG_SOURCE_DIR/secrets/secrets.yaml" "$sops_package/bin/sops"; then
+        error "SOPS could not verify secrets/secrets.yaml with /var/lib/sops-nix/key.txt."
+        error "Refusing to rebuild: user '$auto_username' could be locked out."
+        echo "Check the file and host identity against the current recipients; see secrets/README.md."
+        exit 1
     fi
 fi
 
