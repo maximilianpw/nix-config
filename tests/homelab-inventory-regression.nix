@@ -34,9 +34,10 @@
   in
     unitExists unit && (service.serviceConfig.ExecStart or null) != null;
 in
-  assert expect.all "Provision Roam before advertising it and preserve service aliases" [
+  assert expect.all "Advertise Roam over HTTPS and preserve service aliases" [
     (homelab.tailnetServices."svc:roam".port == 8799)
-    (homelab.tailnetServices."svc:roam".provisionOnly == !(homelab.privateServices ? roam))
+    (homelab.privateServices.roam.tailscaleServiceName == "svc:roam")
+    (homelab.endpoints.roam.url == "https://roam.${homelab.tailnetDomain}")
     (homelab.tailnetServices."svc:otlp".port == raw.tempo.endpoint.port)
     (!(homelab.tailnetServices ? "svc:tempo"))
     (rejects (withService "nextcloud" {endpoint.provisionOnly = true;}))

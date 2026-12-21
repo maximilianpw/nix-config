@@ -65,13 +65,9 @@ SOPS credentials.
    before confirming. Avoid concurrent admin edits. The provider writes the
    whole policy. Keep state, plans and terminal logs out of Git.
 
-For Roam, first confirm `svc:roam` is unused. The service API can overwrite a
-name that already exists. Run `nix run .#tailnet -- stage-roam`, review and
-apply the service, then run `nix run .#tailnet -- grant-roam` and review and
-apply the policy. Each staging command requires a clean starting plan.
-
-Add `roam.liger-shilling.ts.net` in Roam's Public address settings. Remove
-`provisionOnly` from the Roam inventory entry when the service is ready for
-Kim to advertise. After the next authorized activation, verify sign-in at
-`https://roam.liger-shilling.ts.net/` from another device before retiring
-the Fleet forward and the temporary node HTTPS route.
+Kim advertises `svc:roam` over HTTPS to the tailnet. Roam must list
+`roam.liger-shilling.ts.net` under Settings → Public address. Keep the
+Fleet SSH forward available until sign-in works from another device.
+A NixOS rebuild configures Serve. It does not apply OpenTofu changes.
+The service API can overwrite a name, so verify that new names are unused
+before provisioning them.
