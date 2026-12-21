@@ -11,6 +11,8 @@ PanelWindow {
     property real progress: 0
     readonly property bool centered: ["session", "windows", "overview", "shortcuts"].includes(page)
     readonly property bool dockedRight: !centered && page !== "calendar"
+    // Let the toast overlap the curved neck until the dropdown has straightened.
+    readonly property int dockedWidth: visible && dockedRight ? Math.round(sheet.width * liquid.ramp(0.1, 0.62)) : 0
     readonly property var titles: ({overview: "Workspaces", shortcuts: "Keyboard shortcuts", fleet: "Fleet & terminals",
         controls: "Quick controls", calendar: "Calendar", audio: "Sound", network: "Network",
         bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",

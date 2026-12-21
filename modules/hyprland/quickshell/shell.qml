@@ -42,7 +42,7 @@ ShellRoot {
         }
     }
 
-    DesktopPanel {}
-    Feedback {}
+    DesktopPanel { id: desktopPanel }
+    Feedback { panelInset: desktopPanel.screen === Desktop.focusedScreen ? desktopPanel.dockedWidth : 0 }
     CapturePreview { id: preview }
 }

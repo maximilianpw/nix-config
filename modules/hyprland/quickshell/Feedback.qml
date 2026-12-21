@@ -3,25 +3,62 @@ import Quickshell
 import Quickshell.Wayland
 
 Scope {
+    required property int panelInset
+
     PanelWindow {
+        id: toast
         screen: Desktop.focusedScreen
-        visible: Notices.popups.length > 0
+        readonly property bool open: Notices.popups.length > 0
+        property real progress: open ? 1 : 0
+        Behavior on progress { NumberAnimation { duration: toast.open ? 270 : 185 } }
+        visible: open || progress > 0
         anchors { right: true; top: true }
-        margins { top: 10; right: 10 }
+        margins.right: Math.min(panelInset, Math.max(0, (screen?.width ?? 0) - implicitWidth))
         exclusionMode: ExclusionMode.Normal
         WlrLayershell.namespace: "desktop-toast"
         WlrLayershell.layer: WlrLayer.Overlay
         color: "transparent"
-        implicitWidth: Math.min(365, (screen?.width ?? 400) - 20)
-        implicitHeight: stack.height
+        // Leave room for the concave joins, but only the cards take clicks.
+        implicitWidth: Math.min(370, screen?.width ?? 370)
+        implicitHeight: Math.ceil(drop.height) + 56
+        mask: Region {
+            x: stack.x; y: stack.y; width: stack.width
+            height: toast.open && drop.contentOpacity > 0.5 ? stack.height : 0
+        }
+        LiquidPanel {
+            id: drop
+            x: 56; width: parent.width - x
+            height: stack.implicitHeight + 10
+            progress: toast.progress; dockedRight: true
+            Behavior on height {
+                enabled: toast.progress === 1 && toast.open
+                NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+            }
+        }
         Column {
             id: stack
-            width: parent.width; spacing: 8
+            x: drop.x + 8; width: drop.width - 16; spacing: 5
+            y: drop.depth - drop.height + 2
+            opacity: drop.contentOpacity
+            move: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
+            add: Transition {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 145 }
+                NumberAnimation { property: "y"; from: -14; duration: 180; easing.type: Easing.OutCubic }
+            }
             Repeater {
-                model: Notices.popups
+                // Keep the last cards alive until the closing drop has retracted.
+                model: ScriptModel {
+                    comparisonMode: ObjectComparison.Identity
+                    Binding on values {
+                        when: toast.open || toast.progress === 0
+                        value: Notices.popups
+                        restoreMode: Binding.RestoreNone
+                    }
+                }
                 NoticeCard {
                     required property var modelData
-                    note: modelData; width: stack.width
+                    note: modelData; width: stack.width; popup: true
+                    RetainableLock { object: modelData; locked: true }
                 }
             }
         }
