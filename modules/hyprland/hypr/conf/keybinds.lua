@@ -90,7 +90,7 @@ hypr.combo_binds(mod .. " + CTRL + SHIFT", {
 -- Tab through windows
 hypr.combo_binds(mod, {
 	{ "Tab", dsp.window.cycle_next({}), "Next window" },
-	{ "SHIFT + Tab", dsp.window.cycle_next({ prev = true }), "Previous window" },
+	{ quickshell and "CTRL + Tab" or "SHIFT + Tab", dsp.window.cycle_next({ prev = true }), "Previous window" },
 })
 
 -- Grouped/tabbed windows
@@ -154,16 +154,13 @@ hypr.combo_binds(mod, {
 -- Utilities
 hypr.exec_combo_binds(mod, {
 	{ "V", [[vicinae 'vicinae://launch/clipboard/history?toggle=true']], "Clipboard history" },
-})
-
-hypr.exec_combo_binds(mod .. " + CTRL", {
-	{ "N", "desktop-toggle nightlight", "Toggle night light" },
-	{ "I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
+	{ "SHIFT + N", "desktop-toggle nightlight", "Toggle night light" },
+	{ "CTRL + I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
 })
 
 if quickshell then
 	hypr.exec_combo_binds(mod, {
-		{ "CTRL + Tab", desktop .. "panel overview", "Workspace overview" },
+		{ "SHIFT + Tab", desktop .. "panel overview", "Workspace overview" },
 		{ "X", desktop .. "panel controls", "Control centre" },
 		{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
 		{ "N", desktop .. "panel notifications", "Notification centre" },

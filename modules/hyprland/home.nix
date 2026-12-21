@@ -155,7 +155,7 @@ in {
 
     swayosd.enable = !quickshell;
 
-    # Fixed times rather than gammastep's solar elevation; SUPER + CTRL + N
+    # Fixed times rather than gammastep's solar elevation; SUPER + SHIFT + N
     # overrides until the next profile change.
     hyprsunset = {
       enable = true;
