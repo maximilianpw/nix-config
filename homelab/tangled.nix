@@ -100,6 +100,22 @@ in {
         contact = {inherit email;};
         # Allow existing Git checkouts to push without rewriting their history.
         git.object_format = "sha1";
+        # Tangled's web UI reads private repos through the mirror, including a copy of Git history.
+        sync.indexers = [
+          {
+            did = "did:web:mirror.tangled.network";
+            lxm = [
+              "com.atproto.repo.describeRepo"
+              "com.atproto.repo.getRecord"
+              "com.atproto.repo.listRecords"
+              "com.atproto.sync.getLatestCommit"
+              "com.atproto.sync.getRepo"
+              "org.tangled.space.listRepoOps"
+              "org.tangled.space.listSpaces"
+              "org.tangled.git.uploadPack"
+            ];
+          }
+        ];
         xrpc = {
           trusted_proxy_header = "cf-connecting-ip";
           trusted_proxies = ["127.0.0.1"];
