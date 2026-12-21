@@ -63,3 +63,20 @@ plans/
 
 # Python bytecode from repository tooling
 __pycache__/
+
+# OpenTofu state and plans stay local. Keep the provider lock file tracked.
+/infrastructure/tailscale/.terraform/
+/infrastructure/tailscale/*.tfstate*
+/infrastructure/tailscale/*.tfplan
+/infrastructure/tailscale/*.tfvars
+/infrastructure/tailscale/*.tfvars.json
+/infrastructure/tailscale/crash*.log
+
+# Local OAuth credentials and pre-SOPS exports must never enter the flake.
+/secrets/tailscale.yaml
+/infrastructure/tailscale/policy.hujson*
+/infrastructure/tailscale/services.json*
+/infrastructure/tailscale/terraform.tfstate.d/
+/infrastructure/tailscale/errored.tfstate
+/infrastructure/tailscale/tfplan
+/secrets/.tailscale-config-*

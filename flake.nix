@@ -206,6 +206,15 @@
         toolPkgs = mkPkgs system;
       };
 
+    tailnetApp = system: {
+      type = "app";
+      meta.description = "Import, plan and apply Tailscale policy and named services";
+      program = lib.getExe (import ./infrastructure/tailscale {
+        pkgs = nixpkgs.legacyPackages.${system};
+        homelab = import ./homelab/inventory {inherit lib;};
+      });
+    };
+
     mkPreCommitCheck = system:
       git-hooks.lib.${system}.run {
         src = ./.;
@@ -232,12 +241,19 @@
     nixosConfigurations = lib.mapAttrs mkSystem nixosHosts;
     darwinConfigurations = lib.mapAttrs mkSystem darwinHosts;
 
-    # Locked reprovisioning tool. The layout itself remains intentionally
-    # separate from live mounts and must only be run after a manual disk review.
-    apps.x86_64-linux.disko = {
-      meta.description = "Manage disk layouts with Disko";
-      type = "app";
-      program = "${inputs.disko.packages.x86_64-linux.disko}/bin/disko";
+    apps = {
+      aarch64-darwin.tailnet = tailnetApp "aarch64-darwin";
+      x86_64-linux = {
+        tailnet = tailnetApp "x86_64-linux";
+
+        # Locked reprovisioning tool. The layout itself remains intentionally
+        # separate from live mounts and must only be run after a manual disk review.
+        disko = {
+          meta.description = "Manage disk layouts with Disko";
+          type = "app";
+          program = "${inputs.disko.packages.x86_64-linux.disko}/bin/disko";
+        };
+      };
     };
 
     # Eval-only checks catch typos, missing modules, and type errors without building.

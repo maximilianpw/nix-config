@@ -1,5 +1,11 @@
 {lib}: let
-  services = import ./schema.nix {inherit lib;};
+  declared = import ./schema.nix {inherit lib;};
+  services = lib.filterAttrs (_: service: !service.endpoint.provisionOnly) declared;
+  tailnetServices = lib.mapAttrs' (_: service:
+    lib.nameValuePair service.tailscaleServiceName {
+      inherit (service.endpoint) port provisionOnly;
+    })
+  (lib.filterAttrs (_: service: service.tailscaleServiceName != null) declared);
   loopbackUrl = port: "http://127.0.0.1:${toString port}";
   # Shared infrastructure outside the service inventory. Every record's
   # `units` are important for monitoring and post-switch checks.
@@ -163,7 +169,7 @@
   expectedDatabases = lib.unique (lib.filter (database: database != null) (map (service: service.state.database) (builtins.attrValues services)));
   infrastructureUnits = lib.concatMap (record: record.units) (builtins.attrValues infrastructure);
 in {
-  inherit infrastructure loopbackUrl monitoredOrigins privateHost privateServices privateUrl publicEndpoints publicServices services tailnetDomain;
+  inherit infrastructure loopbackUrl monitoredOrigins privateHost privateServices privateUrl publicEndpoints publicServices services tailnetDomain tailnetServices;
 
   allowedHosts = host: "${host},localhost,127.0.0.1";
   endpoints = privateEndpoints;

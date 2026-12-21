@@ -34,6 +34,13 @@
   in
     unitExists unit && (service.serviceConfig.ExecStart or null) != null;
 in
+  assert expect.all "Provision Roam before advertising it and preserve service aliases" [
+    (homelab.tailnetServices."svc:roam".port == 8799)
+    (homelab.tailnetServices."svc:roam".provisionOnly == !(homelab.privateServices ? roam))
+    (homelab.tailnetServices."svc:otlp".port == raw.tempo.endpoint.port)
+    (!(homelab.tailnetServices ? "svc:tempo"))
+    (rejects (withService "nextcloud" {endpoint.provisionOnly = true;}))
+  ];
   assert lib.assertMsg (evaluate raw).success
   "the canonical homelab service inventory must validate";
   assert lib.assertMsg (rejects (withService "vaultwarden" {endpoint.port = raw.kuma.endpoint.port;}))

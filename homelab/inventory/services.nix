@@ -1096,6 +1096,17 @@
     };
   };
 
+  roam = {
+    endpoint = {
+      authorizationOwner = "tailscale";
+      exposure = "tailnet";
+      port = 8799;
+      # Enable Serve only after the control plane and Roam accept the name.
+      provisionOnly = true;
+    };
+    operations.monitorException = "Pi Roam runs under the user's supervisor.";
+  };
+
   t3code = {
     endpoint = {
       authorizationOwner = "tailscale";

@@ -35,3 +35,43 @@ A script lives beside the Nix file that uses it, and its test beside it as
 - `make help` lists targets. `make update-all` refreshes every pin without
   deploying; review the diff and build before `make rebuild`.
 - Which checks to run for a change: [AGENTS.md](AGENTS.md#local-workflow-and-checks).
+
+## Tailscale control plane
+
+Run these commands from the repository root. OpenTofu runs separately from
+NixOS activation. Use one operator machine and one checkout for changes.
+State and backups under `$XDG_STATE_HOME/nix-config/tailscale` contain the
+full policy. The default root is `~/.local/state`.
+
+`nix run .#tailnet -- validate` caches the locked provider and checks the
+configuration. Then `nix run .#tailnet -- test` exercises import, drift
+detection and both Roam changes against a local API fixture with temporary
+SOPS credentials.
+
+1. Set `TAILSCALE_OAUTH_CLIENT_ID` and `TAILSCALE_OAUTH_CLIENT_SECRET` with
+   `sops secrets/tailscale.yaml`. This credential file stays on the operator
+   machine and Git ignores it. Import needs `policy_file:read` and
+   `services:read`. For deployment use `policy_file` and `services`.
+2. Edit the tracked configuration with `sops secrets/tailscale-config.yaml`.
+   Keep `policy` and `services` as multiline strings so SOPS encrypts comments
+   and service names too. The Nix inventory still lists the service names.
+   To bootstrap a new configuration, start with only the stable tailnet ID
+   in `tailnet` and the Roam login in `roamUser`.
+3. Run `nix run .#tailnet -- import` to adopt existing services and policy.
+   Missing services and unexpected ports stop adoption. The first import
+   saves the encrypted documents after a clean plan. Reruns keep local edits.
+4. Review the action summary with `nix run .#tailnet -- plan`. Run
+   `nix run .#tailnet -- apply` in a private terminal to review the full diff
+   before confirming. Avoid concurrent admin edits. The provider writes the
+   whole policy. Keep state, plans and terminal logs out of Git.
+
+For Roam, first confirm `svc:roam` is unused. The service API can overwrite a
+name that already exists. Run `nix run .#tailnet -- stage-roam`, review and
+apply the service, then run `nix run .#tailnet -- grant-roam` and review and
+apply the policy. Each staging command requires a clean starting plan.
+
+Add `roam.liger-shilling.ts.net` in Roam's Public address settings. Remove
+`provisionOnly` from the Roam inventory entry when the service is ready for
+Kim to advertise. After the next authorized activation, verify sign-in at
+`https://roam.liger-shilling.ts.net/` from another device before retiring
+the Fleet forward and the temporary node HTTPS route.

@@ -51,6 +51,11 @@
         type = types.nullOr types.port;
         default = null;
       };
+      provisionOnly = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Reserve the Tailscale Service before enabling its host and monitoring.";
+      };
       tailnetName = mkOption {
         type = types.nullOr (types.strMatching "[a-z0-9]([-a-z0-9]*[a-z0-9])?");
         default = null;
@@ -276,6 +281,8 @@
     "homelab service ${name} must declare a port when it has an endpoint";
     assert lib.assertMsg (endpoint.exposure != "public" || (endpoint.hostname != null && endpoint.hostname != ""))
     "public homelab service ${name} must declare a hostname";
+    assert lib.assertMsg (!endpoint.provisionOnly || endpoint.exposure == "tailnet")
+    "only tailnet services can be provisioned before activation";
     assert lib.assertMsg (endpoint.tailnetName == null || endpoint.exposure == "tailnet")
     "only tailnet homelab service ${name} may declare a tailnet name";
     assert lib.assertMsg (!(builtins.elem endpoint.exposure ["public" "tailnet"])
