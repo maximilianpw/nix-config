@@ -167,6 +167,10 @@ in {
 
   allowedHosts = host: "${host},localhost,127.0.0.1";
   endpoints = privateEndpoints;
+  knotSsh = {
+    jumpHost = "kim";
+    port = 2222;
+  };
 
   backup = {
     archivePaths = lib.unique (

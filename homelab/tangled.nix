@@ -93,7 +93,7 @@ in {
           hostname = knot.host;
           admins = [owner];
           listen_addr = "127.0.0.1:${toString knot.port}";
-          ssh_listen_addr = "127.0.0.1:2222";
+          ssh_listen_addr = "127.0.0.1:${toString homelab.knotSsh.port}";
         };
         acl.admission = "closed";
         atproto.plc_directory = "https://plc.directory";

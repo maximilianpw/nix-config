@@ -1,5 +1,6 @@
 {
   config,
+  homelab,
   hostRecord,
   isDarwin,
   isLinuxDesktop,
@@ -10,17 +11,23 @@
   githubAuthenticationKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKSE4irNaEh8R1RxL0/839aKlA9KgdKIZl/uKgGCvMzs GitHub Authentication Key";
   tangledAuthenticationKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM4xy5IWt14veDapI6xSp3vjTHnDFl7yG1Ml5AwZU8+k Tangled Authentication Key";
   useOnePasswordGitKeys = isDarwin || isLinuxDesktop;
-  # Headless NixOS only has the GitHub key declared in modules/ssh/nixos.nix.
-  useSopsGithubSshKey = !useOnePasswordGitKeys && !isWSL;
-  onePasswordGitHost = host: key: {
-    HostName = host;
-    User = "git";
-    # Linux 1Password serves this path natively; Darwin links it below.
-    IdentityAgent = "%d/.1password/agent.sock";
-    IdentityFile = "~/.ssh/${key}-authentication_ed25519.pub";
-    IdentitiesOnly = "yes";
-    AddKeysToAgent = "no";
-  };
+  gitIdentity = key:
+    {
+      IdentitiesOnly = "yes";
+      AddKeysToAgent = "no";
+    }
+    // (
+      if useOnePasswordGitKeys
+      then {
+        IdentityAgent = "%d/.1password/agent.sock";
+        IdentityFile = "~/.ssh/${key}-authentication_ed25519.pub";
+      }
+      else {
+        IdentityFile = "/run/secrets/${key}-ssh-private-key";
+      }
+    );
+  tangled = gitIdentity "tangled" // {User = "maximilian.pw";};
+  knot = homelab.publicEndpoints.knot.host;
 in {
   home = {
     activation.ensureOnePasswordAgentSymlink = lib.mkIf isDarwin (lib.hm.dag.entryBefore ["checkLinkTargets"] ''
@@ -53,20 +60,17 @@ in {
     # Keep SSH defaults explicit as Home Manager changes its implicit defaults.
     enableDefaultConfig = false;
     includes = lib.optionals isDarwin ["~/.orbstack/ssh/config"];
-    settings = lib.mkMerge [
-      (lib.mkIf useOnePasswordGitKeys {
-        "github.com" = onePasswordGitHost "github.com" "github";
-        "tangled.org" = onePasswordGitHost "tangled.org" "tangled";
-      })
-      (lib.mkIf useSopsGithubSshKey {
-        "github.com" = {
-          HostName = "github.com";
-          User = "git";
-          IdentityFile = "/run/secrets/github-ssh-private-key";
-          IdentitiesOnly = "yes";
-          AddKeysToAgent = "no";
-        };
-      })
-    ];
+    settings = lib.mkIf (!isWSL) {
+      "github.com" = gitIdentity "github" // {User = "git";};
+      "tangled.org" = tangled;
+      ${knot} = lib.mkIf (!isDarwin) (tangled
+        // {
+          # The knot serves SSH on loopback only, not through the public HTTP tunnel.
+          HostName = "127.0.0.1";
+          HostKeyAlias = knot;
+          Port = homelab.knotSsh.port;
+        }
+        // lib.optionalAttrs isLinuxDesktop {ProxyJump = homelab.knotSsh.jumpHost;});
+    };
   };
 }

@@ -67,8 +67,9 @@ the old key is still available.
 
 NixOS secrets are decrypted by system sops-nix under `/run/secrets`. Darwin
 and WSL use the user age identity for the CLIProxyAPI client token and Home
-Manager user secrets. `github-ssh-private-key` is the GitHub authentication key used by
-non-desktop NixOS hosts; desktop hosts use the 1Password SSH agent instead.
+Manager user secrets. Headless NixOS uses `github-ssh-private-key` from `secrets.yaml` and
+`tangled-ssh-private-key` from `tangled-ssh.yaml`. Desktop hosts use the
+1Password SSH agent instead.
 
 ### Adding or rotating a single value
 
