@@ -168,7 +168,20 @@
               }
             ]
           },
-          "decimals": 1
+          "decimals": 1,
+          "noValue": "—",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "—",
+                  "color": "text"
+                }
+              }
+            }
+          ]
         },
         "overrides": []
       },
@@ -381,7 +394,8 @@
             "fillOpacity": 10,
             "lineWidth": 2,
             "showPoints": "never"
-          }
+          },
+          "max": 1
         },
         "overrides": []
       },
