@@ -3,120 +3,109 @@ import Quickshell.Io
 
 Column {
     id: root
-    spacing: 10
-    component Graph: Rectangle {
-        id: graph
-        required property string title
-        property string value: "—"
-        property var history: []
-        property real maximum: 100
-        width: root.width; height: 72; radius: 12; color: Desktop.card
-        function sample(amount, label) {
-            if (!Number.isFinite(amount)) return;
-            value = label;
-            history = [...history.slice(-59), amount];
-            chart.requestPaint();
-        }
-        Caption { x: 12; y: 8; text: graph.title }
-        Caption { anchors.right: parent.right; anchors.rightMargin: 12; y: 10; mono: true; color: Desktop.accent; text: graph.value }
-        Canvas {
-            id: chart
-            x: 12; y: 34; width: parent.width - 24; height: 30
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = Desktop.accent;
-                const data = graph.history;
-                const peak = Math.max(graph.maximum, ...data);
-                for (let i = 0; i < data.length; i++) {
-                    const h = Math.max(2, height * data[i] / peak);
-                    ctx.fillRect((60 - data.length + i) * width / 60, height - h, width / 60 - 2, h);
+    spacing: 9
+    readonly property var stats: Desktop.stats
+    property var selected: stats.processor
+
+    HistoryChart { width: root.width; metric: root.selected }
+    Row {
+        width: root.width; spacing: 8
+        Repeater {
+            model: root.stats.metrics.filter(m => m !== root.selected && (m !== root.stats.temperature || Number.isFinite(Desktop.cpuTemperature)))
+            id: gauges
+            Tile {
+                id: gauge
+                required property var modelData
+                readonly property real fraction: Math.min(1, (modelData.latest?.value ?? 0) / modelData.peak)
+                readonly property string value: modelData.format(modelData.latest?.value)
+                width: (root.width + 8) / Math.max(1, gauges.count) - 8; height: 110
+                Accessible.name: modelData.title + " · " + value
+                onClicked: {
+                    const metric = modelData;
+                    root.selected = metric;
+                }
+                contentItem: Item {
+                    Canvas {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 9; width: 76; height: 68
+                        id: dial
+                        Connections { target: gauge; function onFractionChanged() { dial.requestPaint(); } }
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.lineWidth = 6; ctx.lineCap = "round";
+                            const start = Math.PI * 0.77, sweep = Math.PI * 1.46;
+                            ctx.beginPath(); ctx.arc(38, 37, 30, start, start + sweep);
+                            ctx.strokeStyle = Desktop.track; ctx.stroke();
+                            ctx.beginPath(); ctx.arc(38, 37, 30, start, start + sweep * gauge.fraction);
+                            ctx.strokeStyle = Desktop.accent; ctx.stroke();
+                        }
+                    }
+                    Caption {
+                        width: parent.width; y: 34; height: 24; horizontalAlignment: Text.AlignHCenter
+                        text: gauge.value; font.pixelSize: text.length > 6 ? 10 : 15; font.weight: Font.DemiBold
+                    }
+                    Caption {
+                        width: parent.width; y: 77; horizontalAlignment: Text.AlignHCenter
+                        text: gauge.modelData.title; font.pixelSize: 13
+                    }
                 }
             }
         }
     }
-    Graph { id: cpu; title: "Processor" }
-    Graph { id: temp; title: "Temperature"; visible: Number.isFinite(Desktop.cpuTemperature) }
-    Graph { id: ram; title: "Memory" }
-    Graph { id: net; title: "Network"; maximum: 1 }
-    FileView {
-        path: "/proc/stat"; id: stat
-        property real total: 0
-        property real idle: 0
-        onLoaded: {
-            const fields = text().split("\n", 1)[0].split(/\s+/).slice(1, 9).map(Number);
-            const sum = fields.reduce((a,b) => a+b, 0);
-            const wait = fields[3] + fields[4];
-            if (total && sum > total) {
-                const load = Math.round(100 * (1 - (wait - idle) / (sum - total)));
-                cpu.sample(load, load + "%");
-            }
-            total = sum; idle = wait;
+    Squircle {
+        id: disk
+        width: root.width; height: 66
+        property real fraction: 0
+        property string usage: "—"
+        Caption { x: 16; y: 12; text: "Storage" }
+        Caption {
+            anchors.right: parent.right; anchors.rightMargin: 16; y: 13
+            text: disk.usage; font.pixelSize: 13; color: Desktop.muted
         }
-    }
-    FileView {
-        path: "/proc/meminfo"; id: memory
-        onLoaded: {
-            const total = Number(text().match(/MemTotal:\s+(\d+)/)?.[1]);
-            const used = total - Number(text().match(/MemAvailable:\s+(\d+)/)?.[1]);
-            ram.sample(100 * used / total, (used / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " GiB");
+        Rectangle {
+            x: 16; y: 43; width: parent.width - 32; height: 6; radius: 3; color: Desktop.track
+            Rectangle { width: parent.width * disk.fraction; height: parent.height; radius: 3; color: Desktop.accent }
         }
-    }
-    FileView {
-        path: "/proc/net/dev"; id: network
-        property real last: 0
-        property real rx: 0
-        property real tx: 0
-        onLoaded: {
-            let down = 0, up = 0;
-            for (const row of text().trim().split("\n")) {
-                const [name, data] = row.split(":");
-                if (!data || !/^(en|eth|wl|ww)/.test(name.trim())) continue;
-                const fields = data.trim().split(/\s+/);
-                down += Number(fields[0]); up += Number(fields[8]);
-            }
-            const now = Date.now();
-            if (last && now > last) {
-                const rate = bytes => Math.max(0, Math.round(bytes * 1000 / (now - last) / 1024));
-                const received = rate(down - rx), sent = rate(up - tx);
-                net.sample(received + sent, "↓ " + received + "   ↑ " + sent + " KiB/s");
-            }
-            rx = down; tx = up; last = now;
-        }
-    }
-    Timer {
-        interval: 1000; repeat: true; running: true
-        onTriggered: {
-            stat.reload(); memory.reload(); network.reload();
-            temp.sample(Desktop.cpuTemperature, Desktop.cpuTemperature + " °C");
-        }
-    }
-    Caption { id: disk; mono: true; width: root.width }
-    Process {
-        command: ["df", "-h", "--output=used,size,pcent", "/"]; running: true
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const fields = text.trim().split("\n").pop().trim().split(/\s+/);
-                if (fields.length === 3) disk.text = "ROOT   " + fields[0] + " / " + fields[1] + "   ·   " + fields[2];
+        Process {
+            command: ["df", "-h", "--output=used,size,pcent", "/"]; running: true
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const fields = text.trim().split("\n").pop().trim().split(/\s+/);
+                    if (fields.length !== 3 || !Number.isFinite(parseInt(fields[2]))) return;
+                    disk.usage = fields[0] + " of " + fields[1] + "  ·  " + fields[2];
+                    disk.fraction = Math.min(1, parseInt(fields[2]) / 100);
+                }
             }
         }
     }
-    Caption { mono: true; text: "TOP PROCESSES   /   RESIDENT MEMORY" }
+    Row {
+        spacing: 8
+        Tile {
+            id: expand
+            width: (root.width - 8) / 2; compact: true
+            text: "Top processes"; glyphName: active ? "󰅃" : "󰅀"
+            onClicked: active = !active
+        }
+        Tile {
+            width: (root.width - 8) / 2; compact: true
+            text: "System monitor"; glyphName: ""; onClicked: Desktop.launch(["tui-popup", "btop"])
+        }
+    }
     Process {
         id: processes
-        command: ["ps", "-eo", "rss=,comm=", "--sort=-rss"]; running: true
+        command: ["ps", "-eo", "rss=,comm=", "--sort=-rss"]
         stdout: StdioCollector {
             onStreamFinished: tasks.model = text.trim().split("\n").slice(0, 4).filter(Boolean)
         }
     }
-    Timer { interval: 4000; running: true; repeat: true; onTriggered: processes.running = true }
+    Timer { interval: 4000; running: expand.active; triggeredOnStart: true; repeat: true; onTriggered: processes.running = true }
     Repeater {
         id: tasks
         Caption {
             required property string modelData
-            width: root.width; mono: true; color: Desktop.text
+            visible: expand.active; width: root.width; leftPadding: 14
             text: Math.round(parseInt(modelData) / 1024) + " MiB   " + modelData.trim().replace(/^\d+\s+/, "")
         }
     }
-    Tile { width: root.width; text: "System monitor"; glyphName: ""; onClicked: Desktop.launch(["tui-popup", "btop"]) }
 }

@@ -1,13 +1,13 @@
 import QtQuick
 import Quickshell.Services.Notifications
 
-Rectangle {
+Squircle {
     id: card
     required property var note
     readonly property bool live: !!note?.tracked
     readonly property var primary: note?.actions?.find(a => a.identifier === "default")
     implicitHeight: content.height + 24
-    radius: 14
+    radius: 24
     color: Desktop.card
     MouseArea {
         anchors.fill: parent

@@ -1,7 +1,6 @@
 import QtQuick
-import QtQuick.Controls
 
-Rectangle {
+Squircle {
     id: button
 
     property string icon: ""
@@ -9,6 +8,8 @@ Rectangle {
     required property string hint
     property color foreground: Desktop.text
     property bool selected: false
+    property bool filled: false
+    readonly property bool hovered: pointer.containsMouse
     property int labelLimit: 160
     signal clicked
     signal middleClicked
@@ -17,8 +18,8 @@ Rectangle {
 
     implicitWidth: Math.max(26, content.width + 12)
     implicitHeight: 26
-    radius: 13
-    color: selected ? Qt.alpha(Desktop.accent, 0.18) : pointer.containsMouse ? Qt.alpha(Desktop.text, 0.12) : "transparent"
+    radius: 12
+    color: filled ? Desktop.accent : selected || hovered ? Desktop.hover : "transparent"
     Behavior on color { ColorAnimation { duration: 110 } }
     scale: pointer.pressed ? 0.94 : 1
     Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
@@ -44,7 +45,7 @@ Rectangle {
             font.family: "IBM Plex Sans"
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: button.selected ? Desktop.accent : button.foreground
+            color: button.filled ? Desktop.base : button.foreground
             anchors.verticalCenter: parent.verticalCenter
         }
     }
@@ -64,8 +65,4 @@ Rectangle {
             if (event.angleDelta.y) button.scrolled(Math.sign(event.angleDelta.y));
         }
     }
-
-    ToolTip.visible: pointer.containsMouse && hint !== "" && Desktop.page === ""
-    ToolTip.delay: 450
-    ToolTip.text: hint
 }

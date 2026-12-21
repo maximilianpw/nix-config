@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
@@ -7,15 +8,17 @@ PanelWindow {
     id: panel
     readonly property string page: Desktop.page
     readonly property bool centered: ["session", "windows", "overview", "shortcuts"].includes(page)
+    readonly property bool dockedRight: !centered && page !== "calendar"
     readonly property var titles: ({overview: "Workspaces", shortcuts: "Keyboard shortcuts", fleet: "Fleet & terminals",
-        controls: "Control centre", calendar: "Calendar", audio: "Sound", network: "Network",
+        controls: "Quick controls", calendar: "Calendar", audio: "Sound", network: "Network",
         bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",
         notifications: "Notifications", tray: "System tray", windows: "Windows", session: "Session"})
     visible: Object.keys(titles).includes(page) && !!Desktop.panelScreen
     onPageChanged: {
         scroll.contentY = 0;
         sheet.forceActiveFocus();
-        if (page) reveal.restart();
+        if (centered) reveal.restart();
+        else { reveal.stop(); sheet.scale = 1; }
     }
     screen: Desktop.panelScreen ?? Desktop.focusedScreen
     color: centered ? Qt.alpha(Desktop.base, 0.32) : "transparent"
@@ -30,17 +33,36 @@ PanelWindow {
         acceptedButtons: Qt.AllButtons
         onClicked: Desktop.page = ""
     }
-    Rectangle {
+    // Concave joins continue the bar into a dropdown without covering its hit targets.
+    component Join: Shape {
+        id: join
+        width: 30; height: width
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            fillColor: Desktop.base; strokeWidth: -1
+            startX: 0; startY: 0
+            PathLine { x: join.width; y: 0 }
+            PathCubic {
+                control1X: join.width * Desktop.cornerInset; control1Y: 0
+                control2X: 0; control2Y: join.height * Desktop.cornerInset
+                x: 0; y: join.height
+            }
+            PathLine { x: 0; y: 0 }
+        }
+    }
+    Squircle {
         id: sheet
-        width: Math.min(panel.page === "overview" ? 1100 : panel.page === "shortcuts" ? 740 : 420, parent.width - 20)
-        height: Math.min(parent.height - 20, body.implicitHeight + 86)
-        x: panel.centered || panel.page === "calendar" ? (parent.width - width) / 2 : parent.width - width - 10
-        y: panel.centered ? (parent.height - height) / 2 : 10
-        radius: 24
-        color: Qt.alpha(Desktop.base, 0.97)
-        border.color: Qt.alpha(Desktop.muted, 0.18)
+        width: Math.min(panel.page === "overview" ? 1100 : panel.page === "shortcuts" ? 740 : 388, parent.width - 12)
+        height: Math.min(parent.height - 12, body.implicitHeight + 72)
+        x: panel.dockedRight ? parent.width - width : Math.round((parent.width - width) / 2)
+        y: panel.centered ? Math.round((parent.height - height) / 2) : 0
+        radius: 38; color: Desktop.base
+        flushTop: !panel.centered
+        flushRight: panel.dockedRight
         focus: true
-        transformOrigin: panel.centered ? Item.Center : panel.page === "calendar" ? Item.Top : Item.TopRight
+        Join { visible: !panel.centered; x: -width; rotation: 90 }
+        Join { visible: panel.dockedRight; x: parent.width - width; y: parent.height; rotation: 90 }
+        Join { visible: panel.page === "calendar"; x: parent.width }
         NumberAnimation {
             id: reveal; target: sheet; property: "scale"; from: 0.96; to: 1
             duration: 180; easing.type: Easing.OutCubic
@@ -55,17 +77,19 @@ PanelWindow {
             }
         }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
-        Rectangle {
-            x: 18; y: 29; width: 4; height: 15; radius: 2
-            color: Desktop.stripe
-        }
         Caption {
-            x: 32; y: 16; height: 40; width: parent.width - 150
-            font.pixelSize: 20; font.weight: Font.DemiBold
+            x: 22; y: 8; height: 40; width: actions.x - x - 8
+            font.pixelSize: 21; font.weight: Font.DemiBold
             text: panel.titles[panel.page] ?? ""
         }
         Row {
-            anchors.right: parent.right; anchors.rightMargin: 16; y: 18; spacing: 6
+            id: actions
+            anchors.right: parent.right; anchors.rightMargin: 16; y: 11; spacing: 6
+            Caption {
+                visible: sheet.width > 330 && !panel.centered
+                height: 34; width: Math.min(92, implicitWidth + 8); font.pixelSize: 13
+                text: "•  " + Desktop.hostname; color: Desktop.muted
+            }
             Tile {
                 compact: true; width: 36
                 glyphName: panel.page === "controls" ? "󰌌" : "󰕮"
@@ -82,7 +106,7 @@ PanelWindow {
         }
         Flickable {
             id: scroll
-            x: 16; y: 66; width: parent.width - 32; height: parent.height - 84
+            x: 14; y: 56; width: parent.width - 28; height: parent.height - 70
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             contentHeight: body.implicitHeight

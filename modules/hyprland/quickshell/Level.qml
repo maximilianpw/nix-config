@@ -29,7 +29,7 @@ Row {
         background: Rectangle {
             x: slider.leftPadding; y: (slider.height - height) / 2
             width: slider.availableWidth; height: 8; radius: 4
-            color: "#3b4655"
+            color: Desktop.track
             Rectangle {
                 width: parent.width * slider.visualPosition; height: parent.height; radius: 4
                 color: level.muted ? Desktop.muted : Desktop.accent
@@ -39,7 +39,7 @@ Row {
             x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
             y: (slider.height - height) / 2
             width: 6; height: slider.pressed || slider.visualFocus ? 24 : 18; radius: 3
-            color: slider.visualFocus ? Desktop.stripe : Desktop.text
+            color: slider.visualFocus ? Desktop.text : Desktop.accent
         }
     }
     Caption {

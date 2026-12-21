@@ -29,13 +29,20 @@ Singleton {
         interval: 1000; repeat: true; triggeredOnStart: true
         onTriggered: root.elapsed = root.duration(Date.now() / 1000 - root.recording.status.started)
     }
-    readonly property color base: "#111b29"
-    readonly property color card: "#1e2d40"
-    readonly property color text: "#edf1f4"
-    readonly property color muted: "#aebccc"
-    readonly property color accent: "#adcdf3"
+    readonly property color base: "#0e0e10"
+    readonly property color card: "#19191c"
+    readonly property color hover: "#29292d"
+    readonly property color track: "#36363b"
+    readonly property color text: "#f1f1f4"
+    readonly property color muted: "#a3a3ab"
+    readonly property color accent: "#d3d6e0"
     readonly property color alert: "#ff9886"
-    readonly property color stripe: "#ea6655"
+    // Cubic control points measured from the corner; 0.45 would be circular.
+    readonly property real cornerInset: 0.23
+    readonly property int barHeight: 38
+    readonly property int frame: 6
+    readonly property string hostname: host.text().trim()
+    FileView { id: host; path: "/proc/sys/kernel/hostname" }
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     property var panelScreen
     property string page: ""
@@ -114,11 +121,15 @@ Singleton {
         onLoaded: celsius = Math.round(parseInt(text(), 10) / 1000)
         onLoadFailed: celsius = NaN
     }
+    // Keep a minute of history across panel openings on the existing sensor tick.
+    readonly property SystemStats stats: SystemStats {}
     Timer {
-        interval: 3000
-        repeat: true
-        running: sensor.path !== ""
-        onTriggered: sensor.reload()
+        interval: root.page === "system" ? 1000 : 3000
+        repeat: true; running: true
+        onTriggered: {
+            if (sensor.path) sensor.reload();
+            root.stats.refresh(root.cpuTemperature);
+        }
     }
 
     readonly property var audio: Pipewire.defaultAudioSink?.audio

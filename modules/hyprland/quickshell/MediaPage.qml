@@ -26,10 +26,10 @@ Column {
             readonly property bool timed: player.lengthSupported && player.positionSupported && player.length > 0
             readonly property bool visualizing: player === Desktop.player && player.isPlaying
             readonly property string art: /^(file|https):/.test(player.trackArtUrl) ? player.trackArtUrl : ""
-            Rectangle {
-                width: parent.width; height: 148; color: Desktop.card; radius: 14
+            Squircle {
+                width: parent.width; height: 148
                 Image {
-                    anchors.fill: parent; anchors.margins: 4; source: track.art; sourceSize: Qt.size(12, 8)
+                    anchors.fill: parent; source: track.art; sourceSize: Qt.size(12, 8)
                     asynchronous: true; smooth: true; opacity: 0.26
                 }
                 Image {
@@ -37,6 +37,7 @@ Column {
                     x: 12; y: 12; width: 124; height: 124; sourceSize: Qt.size(248, 248)
                     fillMode: Image.PreserveAspectFit; asynchronous: true; source: track.art
                 }
+                Squircle { anchors.fill: parent; inverted: true; color: Desktop.base }
                 Column {
                     x: cover.status === Image.Ready ? 150 : 16; y: 18; width: parent.width - x - 12; spacing: 4
                     Caption { width: parent.width; text: track.player.identity; mono: true; color: Desktop.accent }

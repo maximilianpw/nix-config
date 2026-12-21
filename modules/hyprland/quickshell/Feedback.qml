@@ -42,15 +42,15 @@ Scope {
         readonly property var audio: microphone ? Desktop.mic : Desktop.audio
         readonly property bool muted: !light && !!audio?.muted
         readonly property int percent: light ? Desktop.brightness : Math.round((audio?.volume ?? 0) * 100)
-        Rectangle {
-            anchors.fill: parent; radius: 18; color: Desktop.base
+        Squircle {
+            anchors.fill: parent; radius: 24; color: Desktop.base
             Caption {
                 x: 16; height: parent.height; glyph: true
                 text: osd.light ? "󰃠" : osd.microphone ? "󰍬" : osd.muted ? "󰝟" : "󰕾"
                 color: osd.muted ? Desktop.alert : Desktop.accent
             }
             Rectangle {
-                x: 48; y: 24; width: 164; height: 6; radius: 3; color: Desktop.card
+                x: 48; y: 24; width: 164; height: 6; radius: 3; color: Desktop.track
                 Rectangle {
                     width: parent.width * Math.min(1, Math.max(0, osd.percent / 100))
                     height: 6; radius: 3; color: osd.muted ? Desktop.muted : Desktop.accent

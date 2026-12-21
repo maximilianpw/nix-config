@@ -30,9 +30,12 @@ ShellRoot {
                 color: Desktop.base
                 Image {
                     anchors.fill: parent
+                    anchors.margins: Desktop.frame
+                    anchors.topMargin: Desktop.barHeight
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     source: Qt.resolvedUrl("wallpapers/futuristic-journey-simon-stalenhag" + (width > height * 1.9 ? "-wide" : "") + ".jpg")
+                    Squircle { anchors.fill: parent; inverted: true; color: Desktop.base; radius: 30 }
                 }
             }
             Bar { screen: output.modelData }

@@ -10,7 +10,7 @@ PanelWindow {
     id: bar
 
     anchors { left: true; top: true; right: true }
-    implicitHeight: 32
+    implicitHeight: Desktop.barHeight
     exclusiveZone: implicitHeight
     color: Desktop.base
     WlrLayershell.namespace: "desktop-bar"
@@ -21,12 +21,52 @@ PanelWindow {
     readonly property var battery: UPower.displayDevice
     function open(name: string) { Desktop.panel(name, screen); }
     readonly property bool compact: width < 1100
+    readonly property string openPage: Desktop.panelScreen === screen ? Desktop.page : ""
+
+    property BarButton hintTarget
+    component Button: BarButton {
+        onHoveredChanged: {
+            if (hovered) bar.hintTarget = this;
+            else if (bar.hintTarget === this) bar.hintTarget = null;
+        }
+    }
+    // A Qt tooltip is constrained to the bar and can steal the click it describes.
+    Timer {
+        id: delay
+        interval: 450
+        running: !!bar.hintTarget && Desktop.page === ""
+    }
+    PanelWindow {
+        screen: bar.screen
+        visible: !!bar.hintTarget && !delay.running && Desktop.page === ""
+        anchors { left: true; top: true }
+        margins.top: 6
+        margins.left: {
+            const item = bar.hintTarget;
+            if (!item) return 0;
+            const center = item.mapToItem(bar.contentItem, item.width / 2, 0).x;
+            return Math.round(Math.max(8, Math.min(center - implicitWidth / 2, bar.width - implicitWidth - 8)));
+        }
+        exclusionMode: ExclusionMode.Normal
+        WlrLayershell.namespace: "desktop-hint"
+        WlrLayershell.layer: WlrLayer.Overlay
+        color: "transparent"; mask: Region {}
+        implicitWidth: Math.min(bar.width - 16, hint.implicitWidth + 26)
+        implicitHeight: 34
+        Squircle { anchors.fill: parent; radius: 16; color: Desktop.base }
+        Caption {
+            id: hint
+            anchors.centerIn: parent; width: parent.width - 24
+            horizontalAlignment: Text.AlignHCenter; font.pixelSize: 13
+            text: bar.hintTarget?.hint ?? ""
+        }
+    }
 
     Row {
         id: workspaces
-        x: 8; spacing: 2
+        x: 10; spacing: 2
         anchors.verticalCenter: parent.verticalCenter
-        BarButton {
+        Button {
             icon: ""
             hint: "Vicinae · Right-click for keybindings"
             foreground: Desktop.accent
@@ -34,18 +74,23 @@ PanelWindow {
             onAlternate: bar.open("shortcuts")
         }
         Repeater {
-            id: tabs
             model: 9
-            BarButton {
+            Button {
                 required property int index
                 readonly property int number: index + 1
                 readonly property var ws: Hyprland.workspaces.values.find(w => w.id === number)
                 readonly property bool occupied: (ws?.toplevels.values.length ?? 0) > 0
                 readonly property bool current: bar.workspace?.id === number
-                selected: current
+                filled: current
                 visible: !bar.compact || current || occupied
-                label: number
-                implicitWidth: 26
+                label: current || hovered ? number : ""
+                implicitWidth: current ? 30 : 20
+                Behavior on implicitWidth { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                Rectangle {
+                    anchors.centerIn: parent
+                    visible: parent.label === ""; width: 7; height: 7; radius: 4
+                    color: parent.foreground
+                }
                 hint: "Workspace " + number + (ws?.monitor ? " · " + ws.monitor.name : "") + " · Right-click for overview"
                 foreground: ws?.urgent ? Desktop.alert : ws?.active ? Desktop.accent : occupied ? Desktop.text : Qt.alpha(Desktop.muted, 0.65)
                 onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
@@ -54,17 +99,7 @@ PanelWindow {
         }
     }
 
-    Rectangle {
-        readonly property var tab: tabs.count > 0 ? tabs.itemAt((bar.workspace?.id ?? 0) - 1) : null
-        visible: !!tab
-        x: workspaces.x + (tab?.x ?? 0) + 5
-        width: 16; height: 2; radius: 1
-        anchors.bottom: parent.bottom
-        color: Desktop.accent
-        Behavior on x { NumberAnimation { duration: 165; easing.type: Easing.OutCubic } }
-    }
-
-    BarButton {
+    Button {
         id: title
         anchors.left: workspaces.right
         anchors.verticalCenter: parent.verticalCenter
@@ -78,11 +113,12 @@ PanelWindow {
     }
 
     SystemClock { id: time; precision: SystemClock.Minutes }
-    BarButton {
+    Button {
         id: clock
         anchors.centerIn: parent
         visible: controls.x > x + width + 6 && workspaces.x + workspaces.width < x - 6
         label: Desktop.resizing ? (bar.compact ? "RESIZE" : "RESIZE   ·   H J K L   ·   Esc") : Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
+        selected: bar.openPage === "calendar"
         hint: "Calendar"
         onClicked: bar.open("calendar")
     }
@@ -94,7 +130,7 @@ PanelWindow {
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
 
-        BarButton {
+        Button {
             visible: !!Desktop.player?.isPlaying && !bar.compact
             icon: "󰎈"
             label: labelLimit ? Desktop.player?.trackTitle ?? "" : ""
@@ -103,66 +139,67 @@ PanelWindow {
             onClicked: bar.open("media")
             onAlternate: if (Desktop.player?.canTogglePlaying) Desktop.player.togglePlaying()
         }
-        BarButton {
+        Button {
             visible: !!Desktop.recording.status.text
             label: "● " + (Desktop.recording.status.mic ? "MIC " : "REC ") + Desktop.elapsed
             foreground: Desktop.alert
             hint: "Stop recording"
             onClicked: Quickshell.execDetached(["systemctl", "--user", "stop", "screen-record.service"])
         }
-        BarButton {
+        Button {
             visible: Number.isFinite(Desktop.cpuTemperature)
-            icon: ""
-            label: Desktop.cpuTemperature + "°C"
+            icon: "󰓅"
+            label: Desktop.cpuTemperature + "°"
+            selected: bar.openPage === "system"
             foreground: Desktop.cpuTemperature >= 90 ? Desktop.alert : Desktop.text
             hint: "System · Right-click for btop"
             onClicked: bar.open("system")
             onAlternate: Desktop.launch(["tui-popup", "btop"])
         }
-        BarButton {
+        Button {
             visible: Desktop.capturing
             icon: "󰍬"
             foreground: Desktop.alert
             hint: "PipeWire capture active"
             onClicked: bar.open("audio")
         }
-        BarButton {
+        Button {
             visible: Desktop.nightlight.status.class === "on"
             icon: "󰖔"
             hint: Desktop.nightlight.status.tooltip ?? ""
             onClicked: Quickshell.execDetached(["desktop-toggle", "nightlight"])
         }
-        BarButton {
+        Button {
             visible: Desktop.idle.status.class === "awake"
             icon: "󰅶"
             hint: Desktop.idle.status.tooltip ?? ""
             onClicked: Quickshell.execDetached(["desktop-toggle", "idle"])
         }
-        BarButton {
+        Button {
             icon: ""
             hint: "System tray"
             onClicked: bar.open("tray")
         }
-        BarButton {
+        Button {
             icon: "⠿"
             foreground: Desktop.tailscale.status.class === "connected" ? Desktop.accent : Desktop.muted
             hint: Desktop.tailscale.status.tooltip ?? "Tailscale"
             onClicked: Desktop.launch(["desktop-tailscale", "menu"])
             onAlternate: Desktop.launch(["desktop-tailscale", "toggle"])
         }
-        BarButton {
+        Button {
             icon: !bar.network ? "󰖪" : bar.network.type === DeviceType.Wifi ? "󰖩" : "󰈀"
             hint: "Network · Right-click for tools"
             onClicked: bar.open("network")
             onAlternate: Desktop.launch(["desktop-network", "menu"])
         }
-        BarButton {
+        Button {
             icon: Bluetooth.defaultAdapter?.enabled ? "󰂯" : "󰂲"
             hint: "Bluetooth"
             onClicked: bar.open("bluetooth")
             onAlternate: Desktop.launch(["tui-popup", "bluetui"])
         }
-        BarButton {
+        Button {
             icon: Desktop.audio?.muted || !Desktop.audio ? "󰖁" : "󰕾"
             hint: "Audio · Scroll for volume · Middle-click to mute · Right-click for mixer"
             onMiddleClicked: {
@@ -178,7 +215,7 @@ PanelWindow {
                 Desktop.showOsd("volume");
             }
         }
-        BarButton {
+        Button {
             visible: bar.battery.isPresent
             icon: UPower.onBattery ? "󰁹" : "󰂄"
             label: Math.round(bar.battery.percentage * 100) + "%"
@@ -187,16 +224,16 @@ PanelWindow {
             onClicked: bar.open("power")
             onAlternate: Quickshell.execDetached(["desktop-toggle", "idle"])
         }
-        BarButton {
+        Button {
             icon: Desktop.dnd ? "󰂛" : "󰂚"
             foreground: Notices.unread ? Desktop.accent : Desktop.text
             hint: "Notifications · Right-click for do not disturb"
             onClicked: bar.open("notifications")
             onAlternate: Desktop.dnd = !Desktop.dnd
         }
-        BarButton {
+        Button {
             icon: "󰒓"
-            selected: Desktop.page === "controls" && Desktop.panelScreen === bar.screen
+            selected: bar.openPage === "controls"
             foreground: Desktop.accent
             hint: "Control centre · Middle-click for night light · Right-click for power menu"
             onMiddleClicked: Quickshell.execDetached(["desktop-toggle", "nightlight"])

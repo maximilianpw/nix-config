@@ -53,12 +53,12 @@ Grid {
                         width: (previews.width + 4) / previews.columns - 4
                         height: (previews.height + 4) / Math.max(1, Math.ceil(windows.count / previews.columns)) - 4
                         z: pointer.drag.active ? 1 : 0
-                        Rectangle {
+                        Squircle {
                             id: preview
                             readonly property string windowAddress: slot.modelData.address
-                            width: slot.width; height: slot.height; radius: 8
+                            width: slot.width; height: slot.height; radius: 16
                             color: Desktop.base
-                            border.color: pointer.containsMouse ? Desktop.accent : "transparent"
+                            outline: pointer.containsMouse ? Desktop.accent : "transparent"
                             Drag.active: pointer.drag.active
                             Drag.hotSpot.x: width / 2; Drag.hotSpot.y: height / 2
                             ScreencopyView {

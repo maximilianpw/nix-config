@@ -28,7 +28,7 @@ Column {
         width: parent.width; height: 44; leftPadding: 14
         placeholderText: "Search actions or keys"; placeholderTextColor: Desktop.muted
         font.family: "IBM Plex Sans"; font.pixelSize: 16; color: Desktop.text
-        background: Rectangle { radius: 12; color: Desktop.card; border.color: Desktop.accent }
+        background: Squircle { radius: 18; outline: Desktop.accent }
         onTextChanged: list.positionViewAtBeginning()
     }
     ListView {

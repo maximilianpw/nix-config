@@ -28,8 +28,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     Timer { id: expire; interval: 6000; onTriggered: preview.path = "" }
     HoverHandler { onHoveredChanged: if (hovered) expire.stop(); else expire.restart() }
-    Rectangle {
-        anchors.fill: parent; radius: 18; color: Desktop.base
+    Squircle {
+        anchors.fill: parent; radius: 27; color: Desktop.base
         Caption { x: 14; y: 10; text: "Saved and copied"; color: Desktop.accent }
         Image {
             x: 12; y: 38; width: 306; height: 150; fillMode: Image.PreserveAspectFit

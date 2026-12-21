@@ -6,7 +6,7 @@ import Quickshell.Services.UPower
 
 Column {
     id: root
-    spacing: 12
+    spacing: 9
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi)
     readonly property var connected: wifi?.networks.values.find(n => n.connected)
@@ -14,14 +14,12 @@ Column {
 
     Tile {
         id: dateButton
-        width: root.width; height: 96
+        width: root.width; height: 84
         Accessible.name: "Calendar"
         onClicked: Desktop.page = "calendar"
-        background: Rectangle {
-            radius: 12; color: Desktop.card
+        background: Item {
             Image {
                 anchors.fill: parent
-                anchors.margins: 1
                 source: Qt.resolvedUrl("wallpapers/futuristic-journey-simon-stalenhag.jpg")
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.width: 800
@@ -35,18 +33,15 @@ Column {
                     }
                 }
             }
-            Rectangle {
-                anchors.fill: parent; anchors.margins: -6; radius: 18; color: "transparent"
-                border.width: 7; border.color: Desktop.base
-            }
-            Rectangle {
-                anchors.fill: parent; radius: 12; color: "transparent"
-                border.width: dateButton.visualFocus ? 2 : dateButton.hovered ? 1 : 0; border.color: Desktop.accent
+            Squircle { anchors.fill: parent; inverted: true; color: Desktop.base }
+            Squircle {
+                anchors.fill: parent; color: "transparent"
+                outline: dateButton.visualFocus || dateButton.hovered ? Desktop.accent : "transparent"
             }
         }
         contentItem: Column {
-            leftPadding: 16; topPadding: 12
-            Caption { mono: true; color: Desktop.text; font.pixelSize: 33; text: Qt.formatDateTime(clock.date, "HH:mm") }
+            leftPadding: 18; topPadding: 7
+            Caption { color: Desktop.text; font.pixelSize: 33; text: Qt.formatDateTime(clock.date, "HH:mm") }
             Caption { text: Qt.formatDateTime(clock.date, "dddd, d MMMM"); color: Desktop.text }
         }
     }
@@ -97,7 +92,10 @@ Column {
             onClicked: Desktop.page = "power"
         }
     }
-    Levels { width: parent.width }
+    Squircle {
+        width: parent.width; height: levels.implicitHeight + 16
+        Levels { id: levels; x: 8; y: 8; width: parent.width - 16 }
+    }
     Row {
         width: parent.width; spacing: 8; visible: !!Desktop.player
         Tile {

@@ -9,7 +9,8 @@ AbstractButton {
     property bool danger: false
     property bool compact: false
     padding: 0
-    property color tint: danger ? Desktop.alert : active ? Desktop.accent : Desktop.text
+    readonly property bool filled: active && !danger
+    property color tint: danger ? Desktop.alert : filled ? Desktop.base : Desktop.text
     implicitWidth: Math.max(36, content.implicitWidth + 24)
     implicitHeight: compact ? 34 : detail ? 58 : 44
     hoverEnabled: true
@@ -20,11 +21,10 @@ AbstractButton {
     Accessible.name: text || detail
     Keys.onReturnPressed: click()
     Keys.onEnterPressed: click()
-    background: Rectangle {
-        radius: tile.compact ? 9 : 12
-        color: tile.active ? Qt.alpha(tile.tint, tile.hovered ? 0.25 : 0.16) : tile.hovered ? "#2c415b" : Desktop.card
-        border.width: tile.visualFocus ? 2 : 0
-        border.color: Desktop.accent
+    background: Squircle {
+        radius: tile.compact ? 16 : 22
+        color: tile.filled ? (tile.hovered ? Desktop.text : Desktop.accent) : (tile.hovered ? Desktop.hover : Desktop.card)
+        outline: tile.visualFocus ? Desktop.text : "transparent"
         Behavior on color { ColorAnimation { duration: 100 } }
     }
     contentItem: Item {
@@ -57,7 +57,7 @@ AbstractButton {
                 width: parent.width
                 visible: text !== ""
                 text: tile.detail
-                color: Desktop.muted
+                color: tile.filled ? Desktop.track : Desktop.muted
                 font.pixelSize: 12
             }
         }

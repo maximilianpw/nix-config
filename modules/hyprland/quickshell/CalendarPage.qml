@@ -41,9 +41,9 @@ Column {
             required property var model
             readonly property bool today: model.date.toDateString() === clock.date.toDateString()
             opacity: model.month === days.month ? 1 : 0.38
-            Rectangle {
+            Squircle {
                 anchors.centerIn: parent
-                width: 32; height: 32; radius: 10
+                width: 32; height: 32; radius: 15
                 visible: parent.today; color: Desktop.accent
             }
             Caption {
