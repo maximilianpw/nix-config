@@ -292,7 +292,38 @@
             "showPoints": "never"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^success.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^failure.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -361,7 +392,7 @@
         {
           "refId": "A",
           "editorMode": "code",
-          "expr": "sum by (engine) (rate(spindle_workflow_duration_seconds_sum{job=\"spindle\"}[$__rate_interval])) / sum by (engine) (rate(spindle_workflow_duration_seconds_count{job=\"spindle\"}[$__rate_interval]))",
+          "expr": "sum by (engine) (rate(spindle_workflow_duration_seconds_sum{job=\"spindle\"}[$__rate_interval])) / (sum by (engine) (rate(spindle_workflow_duration_seconds_count{job=\"spindle\"}[$__rate_interval])) > 0)",
           "legendFormat": "{{engine}}",
           "instant": false,
           "range": true
@@ -414,7 +445,7 @@
         {
           "refId": "A",
           "editorMode": "code",
-          "expr": "sum(spindle_engine_pool_vcpus{job=\"spindle\",state=\"used\"}) / sum(spindle_engine_pool_vcpus{job=\"spindle\",state=\"limit\"})",
+          "expr": "sum(spindle_engine_pool_vcpus{job=\"spindle\",state=\"used\"}) / (sum(spindle_engine_pool_vcpus{job=\"spindle\",state=\"limit\"}) > 0)",
           "legendFormat": "vCPU",
           "instant": false,
           "range": true
@@ -422,7 +453,7 @@
         {
           "refId": "B",
           "editorMode": "code",
-          "expr": "sum(spindle_engine_pool_memory_mib{job=\"spindle\",state=\"used\"}) / sum(spindle_engine_pool_memory_mib{job=\"spindle\",state=\"limit\"})",
+          "expr": "sum(spindle_engine_pool_memory_mib{job=\"spindle\",state=\"used\"}) / (sum(spindle_engine_pool_memory_mib{job=\"spindle\",state=\"limit\"}) > 0)",
           "legendFormat": "Memory",
           "instant": false,
           "range": true
@@ -430,7 +461,7 @@
         {
           "refId": "C",
           "editorMode": "code",
-          "expr": "sum(spindle_engine_pool_disk_mib{job=\"spindle\",state=\"used\"}) / sum(spindle_engine_pool_disk_mib{job=\"spindle\",state=\"limit\"})",
+          "expr": "sum(spindle_engine_pool_disk_mib{job=\"spindle\",state=\"used\"}) / (sum(spindle_engine_pool_disk_mib{job=\"spindle\",state=\"limit\"}) > 0)",
           "legendFormat": "Disk",
           "instant": false,
           "range": true
@@ -577,7 +608,38 @@
             "showPoints": "never"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^success.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^failure.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
