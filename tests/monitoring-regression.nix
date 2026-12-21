@@ -184,6 +184,7 @@ in
     (lib.all (panel: panel.datasource.uid == "prometheus") (
       dashboardPanels ../homelab/monitoring/grafana/kim-overview.json
       ++ dashboardPanels ../homelab/monitoring/grafana/cliproxy-quota.json
+      ++ dashboardPanels ../homelab/monitoring/grafana/spindle.json
     ))
   ];
   assert expect.all "Opt-in alert delivery and heartbeat must read their URLs from runtime credentials, never the store" [
@@ -204,6 +205,7 @@ in
     (externalMonitoring.systemd.timers ? homelab-host-heartbeat)
   ];
   assert expect.all "Probe targets and the systemd allow-list must follow the homelab inventory" [
+    (scrapeTargets "spindle" == ["127.0.0.1:9091"])
     (scrapeTargets "local-backends" == map (endpoint: endpoint.monitorUrl) (builtins.attrValues homelab.monitoredOrigins))
     (scrapeTargets "public-ingress" == map (endpoint: endpoint.publicMonitorUrl) (builtins.attrValues homelab.publicEndpoints))
     (builtins.elem systemdIncludeFlag exporters.systemd.extraFlags)

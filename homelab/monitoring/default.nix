@@ -361,6 +361,10 @@ in {
           (scrape "prometheus" prometheus.port)
           (scrape "alertmanager" alertmanager.port)
           {
+            job_name = "spindle";
+            static_configs = [{targets = [config.services.tangled.spindle.server.metricsListenAddr];}];
+          }
+          {
             job_name = "cloudflared";
             static_configs = [{targets = [config.systemd.services."cloudflared-tunnel-${homelab.infrastructure.cloudflare.tunnelId}".environment.TUNNEL_METRICS];}];
           }
