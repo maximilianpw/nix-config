@@ -260,7 +260,7 @@
         editorPackages "x86_64-linux"
         // {
           inherit (pkgs) cloudflared plannotator tailscale;
-          inherit (pkgs) openmono openmono-nerd helium crypt-mail obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
+          inherit (pkgs) openmono openmono-nerd helium crypt-mail obsidian skills cliproxyapi cua-driver deadbolt hunkdiff nix-update pi-config pi-roam tunarr jellyfin jellyfin-web jellyfin-ffmpeg vite-plus t3code workspaces;
           inherit (inputs.jj-stack.packages.x86_64-linux) jj-stack;
         };
       aarch64-darwin = let
