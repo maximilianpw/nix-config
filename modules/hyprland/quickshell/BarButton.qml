@@ -20,7 +20,7 @@ Rectangle {
     radius: 13
     color: selected ? Desktop.accent : pointer.containsMouse ? Qt.alpha(Desktop.text, 0.12) : "transparent"
     scale: pointer.pressed ? 0.94 : 1
-    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+    Behavior on scale { enabled: Desktop.motion; NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
 
     Row {
         id: content
@@ -64,7 +64,7 @@ Rectangle {
         }
     }
 
-    ToolTip.visible: pointer.containsMouse && hint !== ""
+    ToolTip.visible: pointer.containsMouse && hint !== "" && Desktop.page === ""
     ToolTip.delay: 450
     ToolTip.text: hint
 }

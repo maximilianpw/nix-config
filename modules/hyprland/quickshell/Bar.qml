@@ -21,6 +21,7 @@ PanelWindow {
     readonly property var workspace: monitor?.activeWorkspace
     readonly property var network: Networking.devices.values.find(d => d.connected)
     readonly property var battery: UPower.displayDevice
+    function open(name: string) { Desktop.panel(name, screen); }
     readonly property bool compact: width < 1100
 
     Rectangle {
@@ -38,8 +39,8 @@ PanelWindow {
         icon: ""
         hint: "Vicinae · Right-click for keybindings"
         foreground: Desktop.accent
-        onClicked: Quickshell.execDetached(["vicinae", "vicinae://toggle"])
-        onAlternate: Quickshell.execDetached(["keybinds-menu"])
+        onClicked: Desktop.launch(["vicinae", "vicinae://toggle"])
+        onAlternate: Desktop.launch(["keybinds-menu"])
     }
 
     component Group: Rectangle {
@@ -74,7 +75,7 @@ PanelWindow {
                 visible: bar.focusLayout || !bar.compact || current || occupied
                 label: bar.focusLayout ? "" : number
                 implicitWidth: bar.focusLayout ? (current ? 32 : 20) : 26
-                Behavior on implicitWidth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                Behavior on implicitWidth { enabled: Desktop.motion; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 Rectangle {
                     anchors.centerIn: parent
                     visible: bar.focusLayout
@@ -82,7 +83,7 @@ PanelWindow {
                     width: parent.current ? 26 : 7
                     height: 7
                     color: parent.current ? Desktop.accent : parent.occupied ? parent.foreground : Qt.alpha(Desktop.muted, 0.3)
-                    Behavior on width { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on width { enabled: Desktop.motion; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                 }
                 hint: "Workspace " + number + (ws?.monitor ? " · " + ws.monitor.name : "")
                 foreground: ws?.urgent ? Desktop.alert : ws?.active ? Desktop.accent : occupied ? Desktop.text : Qt.alpha(Desktop.muted, 0.65)
@@ -101,7 +102,7 @@ PanelWindow {
             label: Hyprland.activeToplevel?.title ?? ""
             labelLimit: Math.max(0, Math.min(280, (bar.focusLayout ? workspaces.x : clock.x) - windowTitle.x - 42))
             hint: "Window switcher"
-            onClicked: Desktop.message("window-switcher")
+            onClicked: bar.open("windows")
         }
     }
 
@@ -114,7 +115,7 @@ PanelWindow {
         BarButton {
             label: Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
             hint: "Calendar · Right-click to cycle bar layouts"
-            onClicked: Desktop.panel("calendar")
+            onClicked: bar.open("calendar")
             onAlternate: Desktop.cycleLayout()
         }
     }
@@ -125,12 +126,12 @@ PanelWindow {
         anchors.rightMargin: bar.islands ? 8 : bar.focusLayout ? 12 : 2
 
         BarButton {
-            visible: !!Desktop.player && !bar.compact
+            visible: !!Desktop.player?.isPlaying && !bar.compact
             icon: "󰎈"
             label: labelLimit ? Desktop.player?.trackTitle ?? "" : ""
             labelLimit: bar.width >= 1500 ? 120 : 0
             hint: "Media · Right-click to pause"
-            onClicked: Desktop.panel("media")
+            onClicked: bar.open("media")
             onAlternate: Desktop.player?.togglePlaying()
         }
         BarButton {
@@ -146,14 +147,14 @@ PanelWindow {
             label: Desktop.cpuTemperature + "°C"
             foreground: Desktop.cpuTemperature >= 90 ? Desktop.alert : Desktop.text
             hint: "CPU package temperature · System monitor"
-            onClicked: Desktop.panel("system")
+            onClicked: bar.open("system")
         }
         BarButton {
             visible: Desktop.capturing
             icon: "󰍬"
             foreground: Desktop.alert
             hint: "PipeWire capture active"
-            onClicked: Desktop.panel("audio")
+            onClicked: bar.open("audio")
         }
         BarButton {
             visible: Desktop.nightlight.status.class === "on"
@@ -170,33 +171,37 @@ PanelWindow {
         BarButton {
             icon: ""
             hint: "System tray"
-            onClicked: Desktop.message("panel-toggle", "tray-drawer")
+            onClicked: bar.open("tray")
         }
         BarButton {
             icon: "⠿"
             foreground: Desktop.tailscale.status.class === "connected" ? Desktop.accent : Desktop.muted
             hint: Desktop.tailscale.status.tooltip ?? "Tailscale"
-            onClicked: Quickshell.execDetached(["desktop-tailscale", "menu"])
-            onAlternate: Quickshell.execDetached(["desktop-tailscale", "toggle"])
+            onClicked: Desktop.launch(["desktop-tailscale", "menu"])
+            onAlternate: Desktop.launch(["desktop-tailscale", "toggle"])
         }
         BarButton {
             icon: !bar.network ? "󰖪" : bar.network.type === DeviceType.Wifi ? "󰖩" : "󰈀"
             hint: "Network · Right-click for tools"
-            onClicked: Desktop.panel("network")
-            onAlternate: Quickshell.execDetached(["desktop-network", "menu"])
+            onClicked: bar.open("network")
+            onAlternate: Desktop.launch(["desktop-network", "menu"])
         }
         BarButton {
             icon: Bluetooth.defaultAdapter?.enabled ? "󰂯" : "󰂲"
             hint: "Bluetooth"
-            onClicked: Desktop.panel("bluetooth")
-            onAlternate: Quickshell.execDetached(["tui-popup", "bluetui"])
+            onClicked: bar.open("bluetooth")
+            onAlternate: Desktop.launch(["tui-popup", "bluetui"])
         }
         BarButton {
             icon: Desktop.audio?.muted || !Desktop.audio ? "󰖁" : "󰕾"
             hint: "Audio · Scroll for volume · Right-click for mixer"
-            onClicked: Desktop.panel("audio")
-            onAlternate: Quickshell.execDetached(["tui-popup", "wiremix"])
-            onScrolled: steps => Desktop.message(steps > 0 ? "volume-up" : "volume-down")
+            onClicked: bar.open("audio")
+            onAlternate: Desktop.launch(["tui-popup", "wiremix"])
+            onScrolled: steps => {
+                if (!Desktop.audio) return;
+                Desktop.audio.volume = Math.max(0, Math.min(1, Desktop.audio.volume + steps * 0.05));
+                Desktop.showOsd("volume");
+            }
         }
         BarButton {
             visible: bar.battery.isPresent
@@ -204,22 +209,23 @@ PanelWindow {
             label: Math.round(bar.battery.percentage * 100) + "%"
             foreground: UPower.onBattery && bar.battery.percentage < 0.2 ? Desktop.alert : Desktop.text
             hint: "Power · Right-click to toggle staying awake"
-            onClicked: Desktop.panel("power")
+            onClicked: bar.open("power")
             onAlternate: Quickshell.execDetached(["desktop-toggle", "idle"])
         }
         BarButton {
-            icon: "󰂚"
+            icon: Desktop.dnd ? "󰂛" : "󰂚"
+            foreground: Notices.unread ? Desktop.accent : Desktop.text
             hint: "Notifications · Right-click for do not disturb"
-            onClicked: Desktop.panel("notifications")
-            onAlternate: Desktop.message("notification-dnd-toggle")
+            onClicked: bar.open("notifications")
+            onAlternate: Desktop.dnd = !Desktop.dnd
         }
         BarButton {
             icon: "󰒓"
             foreground: Desktop.accent
             hint: "Control centre · Middle-click for night light · Right-click for power menu"
             onMiddleClicked: Quickshell.execDetached(["desktop-toggle", "nightlight"])
-            onClicked: Desktop.message("panel-toggle", "control-center")
-            onAlternate: Desktop.message("panel-toggle", "session")
+            onClicked: bar.open("controls")
+            onAlternate: bar.open("session")
         }
     }
 }

@@ -1,26 +1,44 @@
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 
 ShellRoot {
     IpcHandler {
         target: "bar"
-
-        function refresh(feature: string): void {
-            Desktop.refresh(feature);
-        }
-
-        function toggleLayout(): void {
-            Desktop.cycleLayout();
-        }
+        function refresh(feature: string): void { Desktop.refresh(feature); }
+        function toggleLayout(): void { Desktop.cycleLayout(); }
+        function panel(page: string): void { Desktop.panel(page); }
+        function osd(kind: string): void { Desktop.showOsd(kind); }
+        function toggleDnd(): void { Desktop.dnd = !Desktop.dnd; }
+        function dismiss(): void { Notices.hideAll(); }
+        function clear(): void { Notices.clear(); }
+        function invoke(): void { Notices.invokeLatest(); }
     }
 
     Variants {
         model: Quickshell.screens
-
-        Bar {
+        Scope {
             required property var modelData
-            screen: modelData
+            id: output
+            PanelWindow {
+                screen: output.modelData
+                WlrLayershell.namespace: "desktop-wallpaper"
+                WlrLayershell.layer: WlrLayer.Background
+                exclusionMode: ExclusionMode.Ignore
+                anchors { left: true; right: true; top: true; bottom: true }
+                color: Desktop.base
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    source: Qt.resolvedUrl("wallpapers/futuristic-journey-simon-stalenhag" + (width > height * 1.9 ? "-wide" : "") + ".jpg")
+                }
+            }
+            Bar { screen: output.modelData }
         }
     }
+
+    DesktopPanel {}
+    Feedback {}
 }

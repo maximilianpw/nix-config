@@ -41,11 +41,10 @@ cat >"$tmpdir/bin/notify-send" <<'EOF'
 #!/usr/bin/env bash
 echo "notify ${*: -1}" >>"$TEST_LOG"
 EOF
-cat >"$tmpdir/bin/noctalia" <<'EOF'
+cat >"$tmpdir/bin/qs" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$TEST_LOG"
 EOF
-ln -s noctalia "$tmpdir/bin/qs"
 chmod +x "$tmpdir/bin/"*
 
 export DESKTOP_SHELL=waybar
@@ -69,8 +68,7 @@ bash "$script" nightlight
 grep -qx 'systemctl --user kill --kill-whom=main --signal=RTMIN+10 waybar.service' "$log" || fail "bar not refreshed for nightlight"
 [[ $(bash "$script" nightlight status) == *'"class":"on","tooltip":"Night light on (3700K)"'* ]] || fail "on status"
 
-DESKTOP_SHELL=noctalia bash "$script" nightlight toggle
-grep -qx "noctalia msg plugin maxpw/desktop:nightlight all refresh" "$log" || fail "night light widget not refreshed"
+DESKTOP_SHELL=quickshell bash "$script" nightlight toggle
 [[ $(cat "$tmpdir/sunset") == 6000 ]] || fail "nightlight not turned off"
 
 # Idle holds a systemd idle inhibitor in a transient unit instead of stopping
@@ -83,8 +81,7 @@ grep -q '^systemd-run --user --quiet --unit=stay-awake .* --collect --property=P
 grep -qx 'systemctl --user kill --kill-whom=main --signal=RTMIN+11 waybar.service' "$log" || fail "bar not refreshed for idle"
 grep -qx 'notify Staying awake: idle lock paused for 2h' "$log" || fail "idle not announced"
 [[ $(bash "$script" idle status) == *'"class":"awake"'* ]] || fail "awake status"
-DESKTOP_SHELL=noctalia bash "$script" idle
-grep -qx "noctalia msg plugin maxpw/desktop:idle all refresh" "$log" || fail "idle widget not refreshed"
+DESKTOP_SHELL=quickshell bash "$script" idle
 grep -qx 'systemctl --user stop stay-awake.service' "$log" || fail "inhibitor not stopped"
 [[ ! -f $tmpdir/awake ]] || fail "still awake"
 

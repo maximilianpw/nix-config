@@ -17,9 +17,16 @@
   '';
 
   inherit (osConfig.custom.hyprland) shell;
-  noctalia = shell != "waybar";
   quickshell = shell == "quickshell";
-  sessionActions = builtins.fromJSON (builtins.readFile ./session-actions.json);
+  sessionActions =
+    builtins.filter (a: hostRecord.lockScreen || a.label != "lock")
+    (builtins.fromJSON (builtins.readFile ./session-actions.json));
+  desktop = pkgs.runCommand "quickshell-desktop" {} ''
+    mkdir -p $out
+    cp -R ${./quickshell}/. $out/
+    ln -s ${./wallpapers} $out/wallpapers
+    ln -s ${pkgs.writeText "session-actions.json" (builtins.toJSON sessionActions)} $out/session-actions.json
+  '';
   nightlightTemperature = 3700;
   palette = builtins.readFile ./waybar/themes/mechabar.css;
 
@@ -99,31 +106,28 @@ in {
         '';
       })
     ]
-    ++ lib.optional (!noctalia) pkgs.wlogout
-    ++ lib.optional quickshell (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
-    ++ lib.optional noctalia (pkgs.writeShellScriptBin "desktop-tailscale" ''
-      export DESKTOP_SHELL=${shell}
-      ${builtins.readFile ./waybar/scripts/tailscale}
-    '')
+    ++ lib.optional (!quickshell) pkgs.wlogout
+    ++ lib.optionals quickshell [
+      pkgs.dux-calendar
+      (script "desktop-agenda" [pkgs.dux-calendar pkgs.jq pkgs.coreutils])
+      (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
+      (pkgs.writeShellScriptBin "desktop-tailscale" ''
+        export DESKTOP_SHELL=quickshell
+        ${builtins.readFile ./waybar/scripts/tailscale}
+      '')
+    ]
     ++ lib.optionals hostRecord.lockScreen [
       pkgs.hyprlock
     ];
 
   programs = {
-    noctalia = lib.mkIf noctalia {
-      enable = true;
-      package = pkgs.unstable.noctalia;
-      systemd.enable = true;
-      settings = import ./noctalia/settings.nix {inherit lib sessionActions quickshell;};
-    };
-
     quickshell = lib.mkIf quickshell {
       enable = true;
-      configs.desktop = ./quickshell;
+      configs = {inherit desktop;};
       activeConfig = "desktop";
       systemd.enable = true;
     };
-    waybar = lib.mkIf (!noctalia) {
+    waybar = lib.mkIf (!quickshell) {
       enable = true;
       # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
       # workspace buttons still send the legacy dispatch protocol.
@@ -136,24 +140,36 @@ in {
     (lib.mkIf quickshell {
       quickshell.Unit = {
         PartOf = [config.wayland.systemd.target];
-        X-Restart-Triggers = ["${./quickshell}"];
+        X-Restart-Triggers = ["${desktop}"];
+      };
+      dcal = {
+        Unit = {
+          Description = "Desktop calendar sync and reminders";
+          PartOf = [config.wayland.systemd.target];
+          After = [config.wayland.systemd.target];
+        };
+        Service = {
+          ExecStart = "${pkgs.dux-calendar}/bin/dcal run --session --hidden";
+          Restart = "on-failure";
+        };
+        Install.WantedBy = [config.wayland.systemd.target];
       };
     })
-    (lib.mkIf (!noctalia) {
+    (lib.mkIf (!quickshell) {
       waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
     })
   ];
 
   services = {
-    hyprpaper.enable = !noctalia;
+    hyprpaper.enable = !quickshell;
 
-    swaync = lib.mkIf (!noctalia) {
+    swaync = lib.mkIf (!quickshell) {
       enable = true;
       settings = builtins.fromJSON (builtins.readFile ./swaync/config.json);
       style = palette + builtins.readFile ./swaync/style.css;
     };
 
-    swayosd.enable = !noctalia;
+    swayosd.enable = !quickshell;
 
     # Fixed times rather than gammastep's solar elevation; SUPER + CTRL + N
     # overrides until the next profile change.
@@ -205,7 +221,7 @@ in {
   };
 
   xdg.configFile =
-    lib.optionalAttrs (!noctalia) {
+    lib.optionalAttrs (!quickshell) {
       "waybar".source = ./waybar;
       "waybar".recursive = true;
       "wlogout/layout".text = lib.concatMapStringsSep "\n" builtins.toJSON sessionActions;

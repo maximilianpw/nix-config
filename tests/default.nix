@@ -44,6 +44,10 @@
       inherit lib;
       inherit (self.nixosConfigurations.harry) config pkgs;
     };
+    quickshell-regression = import ./quickshell-regression.nix {
+      inherit (self.nixosConfigurations.harry) pkgs;
+      home = self.nixosConfigurations.harry.config.home-manager.users.maxpw;
+    };
     eval-cuno = self.nixosConfigurations.cuno.config.system.build.toplevel;
     nvim = (nvim "x86_64-linux").nvim-check;
     hjem-lifecycle-regression = import ./hjem-lifecycle-regression.nix {

@@ -8,7 +8,8 @@ local mod = hypr.mod
 local hyper = hypr.hyper
 local dsp = hl.dsp
 local shell = require("host")
-local noctalia = shell == "noctalia" or shell == "quickshell"
+local quickshell = shell == "quickshell"
+local desktop = "qs ipc -c desktop call bar "
 
 -- Rune manages tabs and panes, but native windows belong to Hyprland.
 local function in_rune(action)
@@ -160,16 +161,16 @@ hypr.exec_combo_binds(mod .. " + CTRL", {
 	{ "I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
 })
 
-if noctalia then
+if quickshell then
 	hypr.exec_combo_binds(mod, {
-		{ "X", "noctalia msg panel-toggle control-center", "Control centre" },
-		{ "Z", "noctalia msg settings-toggle", "Desktop settings" },
-		{ "SHIFT + ESCAPE", "noctalia msg panel-toggle session", "Power menu" },
-		{ "N", "noctalia msg panel-toggle control-center notifications", "Notification centre" },
-		{ "Comma", "noctalia msg notification-clear-active", "Dismiss visible notifications" },
-		{ "SHIFT + Comma", "noctalia msg notification-clear-history", "Clear notification history" },
-		{ "CTRL + Comma", "noctalia msg notification-dnd-toggle", "Toggle do not disturb" },
-		{ "ALT + Comma", "noctalia msg notification-invoke-latest", "Run latest notification's action" },
+		{ "X", desktop .. "panel controls", "Control centre" },
+		{ "Z", desktop .. "panel settings", "Desktop settings" },
+		{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
+		{ "N", desktop .. "panel notifications", "Notification centre" },
+		{ "Comma", desktop .. "dismiss", "Dismiss visible notifications" },
+		{ "SHIFT + Comma", desktop .. "clear", "Clear notification history" },
+		{ "CTRL + Comma", desktop .. "toggleDnd", "Toggle do not disturb" },
+		{ "ALT + Comma", desktop .. "invoke", "Run latest notification's action" },
 	})
 else
 	hypr.exec_combo_binds(mod, {
@@ -195,27 +196,61 @@ hypr.bind("Print", dsp.exec_cmd("screenshot region"), "Screenshot region or wind
 -- Media Keys
 -- ==========
 -- ALT steps volume by 1% instead of 5%.
-local function osd(message, args)
-	return dsp.exec_cmd(noctalia and ("noctalia msg " .. message) or ("swayosd-client " .. args))
+-- The hardware keys still work while the shell is restarting.
+local function osd(command, args, kind)
+	if not quickshell then
+		return dsp.exec_cmd("swayosd-client " .. args)
+	end
+	return dsp.exec_cmd(command .. " && " .. desktop .. "osd " .. (kind or "volume"))
 end
 
 local repeatable = { locked = true, repeating = true }
 hypr.binds({
-	{ "XF86AudioRaiseVolume", osd("volume-up", "--output-volume +5 --max-volume 100"), "Volume up", repeatable },
-	{ "XF86AudioLowerVolume", osd("volume-down", "--output-volume -5"), "Volume down", repeatable },
+	{
+		"XF86AudioRaiseVolume",
+		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "--output-volume +5 --max-volume 100"),
+		"Volume up",
+		repeatable,
+	},
+	{
+		"XF86AudioLowerVolume",
+		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "--output-volume -5"),
+		"Volume down",
+		repeatable,
+	},
 	{
 		"ALT + XF86AudioRaiseVolume",
-		osd("volume-up 1%", "--output-volume +1 --max-volume 100"),
+		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+", "--output-volume +1 --max-volume 100"),
 		"Volume up 1%",
 		repeatable,
 	},
-	{ "ALT + XF86AudioLowerVolume", osd("volume-down 1%", "--output-volume -1"), "Volume down 1%", repeatable },
-	{ "XF86AudioMute", osd("volume-mute", "--output-volume mute-toggle"), "Mute", { locked = true } },
-	{ "XF86AudioMicMute", osd("mic-mute", "--input-volume mute-toggle"), "Mute microphone", { locked = true } },
-	{ "XF86MonBrightnessUp", osd("brightness-up", "--brightness +5"), "Brightness up", repeatable },
+	{
+		"ALT + XF86AudioLowerVolume",
+		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", "--output-volume -1"),
+		"Volume down 1%",
+		repeatable,
+	},
+	{
+		"XF86AudioMute",
+		osd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "--output-volume mute-toggle"),
+		"Mute",
+		{ locked = true },
+	},
+	{
+		"XF86AudioMicMute",
+		osd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "--input-volume mute-toggle", "microphone"),
+		"Mute microphone",
+		{ locked = true },
+	},
+	{
+		"XF86MonBrightnessUp",
+		osd("brightnessctl -q -c backlight set +5%", "--brightness +5", "brightness"),
+		"Brightness up",
+		repeatable,
+	},
 	{
 		"XF86MonBrightnessDown",
-		osd("brightness-down", "--brightness -5 --min-brightness 1"),
+		osd("brightnessctl -q -c backlight -n set 5%-", "--brightness -5 --min-brightness 1", "brightness"),
 		"Brightness down",
 		repeatable,
 	},

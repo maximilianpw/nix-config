@@ -16,8 +16,6 @@ notify() {
 refresh_bar() {
   if [ "${DESKTOP_SHELL:-}" = quickshell ]; then
     qs ipc -c desktop call bar refresh tailscale >/dev/null 2>&1 || true
-  elif [ "${DESKTOP_SHELL:-}" = noctalia ]; then
-    noctalia msg plugin maxpw/desktop:tailscale all refresh >/dev/null 2>&1 || true
   else
     systemctl --user kill --kill-whom=main --signal="RTMIN+$waybar_signal" waybar.service 2>/dev/null || true
   fi

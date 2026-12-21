@@ -21,8 +21,6 @@ action="${2:-toggle}"
 refresh_bar() {
   if [[ $DESKTOP_SHELL == quickshell ]]; then
     qs ipc -c desktop call bar refresh "$feature" >/dev/null 2>&1 || true
-  elif [[ $DESKTOP_SHELL == noctalia ]]; then
-    noctalia msg plugin "maxpw/desktop:$feature" all refresh >/dev/null 2>&1 || true
   else
     systemctl --user kill --kill-whom=main --signal="RTMIN+$1" waybar.service 2>/dev/null || true
   fi

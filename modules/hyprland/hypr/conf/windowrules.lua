@@ -80,6 +80,7 @@ hypr.window_rules({
 
 -- Layer rules
 hypr.layer_rules({
+	{ match = { namespace = "desktop-(panel|toast|osd|bar)" }, blur = true, ignore_alpha = 0.1, no_anim = true },
 	{ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.2 },
 	{ match = { namespace = "waybar" }, no_anim = true },
 	{ match = { namespace = "vicinae" }, blur = true, ignore_alpha = 0, no_anim = true },
