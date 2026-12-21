@@ -8,7 +8,7 @@ PanelWindow {
     readonly property string page: Desktop.page
     readonly property bool centered: page === "session" || page === "windows"
     readonly property var titles: ({controls: "Control centre", calendar: "Calendar", audio: "Sound", network: "Network",
-        bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System", settings: "Desktop",
+        bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",
         notifications: "Notifications", tray: "System tray", windows: "Windows", session: "Session"})
     visible: Object.keys(titles).includes(page) && !!Desktop.panelScreen
     onPageChanged: {
@@ -32,8 +32,7 @@ PanelWindow {
         id: sheet
         width: Math.min(420, parent.width - 20)
         height: Math.min(parent.height - 20, body.implicitHeight + 86)
-        x: panel.centered || panel.page === "calendar" && Desktop.layout !== Desktop.Focus ? (parent.width - width) / 2
-            : panel.page === "calendar" ? 10 : parent.width - width - 10
+        x: panel.centered || panel.page === "calendar" ? (parent.width - width) / 2 : parent.width - width - 10
         y: panel.centered ? (parent.height - height) / 2 : 10
         radius: 24
         color: Qt.alpha(Desktop.base, 0.97)
@@ -58,9 +57,12 @@ PanelWindow {
             anchors.right: parent.right; anchors.rightMargin: 16; y: 18; spacing: 6
             Tile {
                 compact: true; width: 36
-                glyphName: panel.page === "controls" ? "󰒓" : "󰕮"
-                Accessible.name: panel.page === "controls" ? "Desktop settings" : "Control centre"
-                onClicked: Desktop.page = panel.page === "controls" ? "settings" : "controls"
+                glyphName: panel.page === "controls" ? "󰌌" : "󰕮"
+                Accessible.name: panel.page === "controls" ? "Keyboard shortcuts" : "Control centre"
+                onClicked: {
+                    if (panel.page === "controls") Desktop.launch(["keybinds-menu"]);
+                    else Desktop.page = "controls";
+                }
             }
             Tile {
                 compact: true; width: 36; glyphName: "󰅖"; Accessible.name: "Close"
@@ -91,7 +93,7 @@ PanelWindow {
                 onLoaded: {
                     scroll.contentY = 0;
                     sheet.forceActiveFocus();
-                    if (Desktop.motion) enter.restart();
+                    enter.restart();
                 }
                 ParallelAnimation {
                     id: enter

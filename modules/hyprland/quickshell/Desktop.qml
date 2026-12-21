@@ -10,36 +10,12 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    enum Layout { Islands, Flush, Focus }
-    property alias layout: preferences.layout
-    property alias dnd: preferences.dnd
-    property alias motion: preferences.motion
-    property alias cool: preferences.cool
-    FileView {
-        id: settings
-        path: Quickshell.statePath("desktop.json")
-        printErrors: false
-        adapter: JsonAdapter {
-            id: preferences
-            property int layout: Desktop.Flush
-            property bool dnd: false
-            property bool motion: true
-            property bool cool: false
-            onAdapterUpdated: settings.writeAdapter()
-        }
-    }
-
-    function cycleLayout() {
-        layout = (layout + 1) % 3;
-    }
-
-    // Road asphalt, glacier sky, oxidised paint and the aircraft's wing stripe.
-    readonly property color base: "#151a23"
-    readonly property color card: "#242b36"
+    property bool dnd: false
+    readonly property color base: "#111b29"
+    readonly property color card: "#1e2d40"
     readonly property color text: "#edf1f4"
     readonly property color muted: "#aebccc"
-    readonly property color accent: cool ? "#adcdf3" : "#b3d4c3"
-    readonly property color ink: "#17262a"
+    readonly property color accent: "#adcdf3"
     readonly property color alert: "#ff9886"
     readonly property color stripe: "#ea6655"
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]

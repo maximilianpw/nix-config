@@ -164,7 +164,6 @@ hypr.exec_combo_binds(mod .. " + CTRL", {
 if quickshell then
 	hypr.exec_combo_binds(mod, {
 		{ "X", desktop .. "panel controls", "Control centre" },
-		{ "Z", desktop .. "panel settings", "Desktop settings" },
 		{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
 		{ "N", desktop .. "panel notifications", "Notification centre" },
 		{ "Comma", desktop .. "dismiss", "Dismiss visible notifications" },

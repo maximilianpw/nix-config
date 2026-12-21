@@ -19,32 +19,6 @@ Column {
     component Section: Caption { width: root.width; mono: true; height: 24 }
 
     Column {
-        visible: root.page === "settings"; spacing: 8
-        Section { text: "BAR LAYOUT" }
-        Row {
-            spacing: 8
-            Repeater {
-                model: ["Islands", "Flush", "Focus"]
-                Tile {
-                    required property int index
-                    required property string modelData
-                    width: (root.width - 16) / 3; text: modelData
-                    active: Desktop.layout === index
-                    onClicked: Desktop.layout = index
-                }
-            }
-        }
-        Section { text: "COLOUR & MOTION" }
-        Entry {
-            glyphName: "󰏘"; text: "Accent"; detail: Desktop.cool ? "Glacier blue" : "Aircraft sage"; active: true
-            onClicked: Desktop.cool = !Desktop.cool
-        }
-        Entry { glyphName: "󰉶"; text: "Animations"; active: Desktop.motion; detail: active ? "On" : "Off"; onClicked: Desktop.motion = !Desktop.motion }
-        Entry { glyphName: "󰌌"; text: "Keyboard shortcuts"; onClicked: Desktop.launch(["keybinds-menu"]) }
-        Entry { glyphName: "󰃭"; text: "Calendar accounts"; onClicked: Desktop.launch(["dcal", "show"]) }
-    }
-
-    Column {
         visible: root.page === "network"; spacing: 8
         Entry {
             glyphName: "󰖩"; text: "Wi-Fi"; detail: active ? "On" : "Off"

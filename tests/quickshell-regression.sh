@@ -27,12 +27,11 @@ until ipc invoke && grep -qx default action; do
   sleep 0.05
 done
 wait "$client"
-for page in calendar audio network bluetooth power media system tray windows session settings notifications; do
+for page in calendar audio network bluetooth power media system tray windows session notifications; do
   ipc panel "$page"
 done
 ipc clear
 ipc toggleDnd
-ipc toggleLayout
 ipc osd brightness
 # Missing system services are expected. Binding and component errors are not.
 grep -q 'Configuration Loaded' shell.log

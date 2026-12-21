@@ -98,12 +98,21 @@ Column {
         }
     }
     Levels { width: parent.width }
-    Tile {
-        width: parent.width; visible: !!Desktop.player
-        glyphName: Desktop.player?.isPlaying ? "󰎈" : "󰏤"
-        text: Desktop.player?.trackTitle || "Now playing"
-        detail: Desktop.player?.trackArtist || Desktop.player?.identity || ""
-        onClicked: Desktop.page = "media"
+    Row {
+        width: parent.width; spacing: 8; visible: !!Desktop.player
+        Tile {
+            width: parent.width - 66; height: 58
+            glyphName: "󰎈"; text: Desktop.player?.trackTitle || "Now playing"
+            detail: Desktop.player?.trackArtist || Desktop.player?.identity || ""
+            onClicked: Desktop.page = "media"
+        }
+        Tile {
+            width: 58; height: 58; active: !!Desktop.player?.isPlaying
+            enabled: !!Desktop.player?.canTogglePlaying
+            Accessible.name: active ? "Pause" : "Play"
+            glyphName: active ? "󰏤" : "󰐊"
+            onClicked: Desktop.player.togglePlaying()
+        }
     }
     Row {
         width: parent.width; spacing: 8

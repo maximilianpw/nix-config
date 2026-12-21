@@ -4,12 +4,11 @@
 }: let
   inherit (home.programs) quickshell;
   probe = pkgs.writeShellScript "desktop-probe" "echo '{}'";
-  agenda = pkgs.writeShellScriptBin "desktop-agenda" "echo '[]'";
 in
   assert quickshell.enable && quickshell.activeConfig == "desktop";
   assert !home.services.swaync.enable && !home.services.hyprpaper.enable && !home.services.swayosd.enable;
     pkgs.runCommand "quickshell-regression" {
-      nativeBuildInputs = [quickshell.package pkgs.sway pkgs.dbus pkgs.libnotify pkgs.brightnessctl agenda];
+      nativeBuildInputs = [quickshell.package pkgs.sway pkgs.dbus pkgs.libnotify pkgs.brightnessctl];
     } ''
       export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/run LANG=C.UTF-8
       mkdir -pm700 "$HOME/.config/quickshell" "$XDG_RUNTIME_DIR" bin

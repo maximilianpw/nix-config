@@ -18,9 +18,10 @@ Rectangle {
     implicitWidth: Math.max(26, content.width + 12)
     implicitHeight: 26
     radius: 13
-    color: selected ? Desktop.accent : pointer.containsMouse ? Qt.alpha(Desktop.text, 0.12) : "transparent"
+    color: selected ? Qt.alpha(Desktop.accent, 0.18) : pointer.containsMouse ? Qt.alpha(Desktop.text, 0.12) : "transparent"
+    Behavior on color { ColorAnimation { duration: 110 } }
     scale: pointer.pressed ? 0.94 : 1
-    Behavior on scale { enabled: Desktop.motion; NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
 
     Row {
         id: content
@@ -31,7 +32,7 @@ Rectangle {
             text: button.icon
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 15
-            color: button.selected ? Desktop.ink : button.foreground
+            color: button.foreground
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
@@ -43,7 +44,7 @@ Rectangle {
             font.family: "IBM Plex Sans"
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: button.selected ? Desktop.ink : button.foreground
+            color: button.selected ? Desktop.accent : button.foreground
             anchors.verticalCenter: parent.verticalCenter
         }
     }

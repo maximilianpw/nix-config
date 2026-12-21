@@ -10,11 +10,9 @@ PanelWindow {
     id: bar
 
     anchors { left: true; top: true; right: true }
-    readonly property bool islands: Desktop.layout === Desktop.Islands
-    readonly property bool focusLayout: Desktop.layout === Desktop.Focus
-    implicitHeight: islands ? 40 : focusLayout ? 44 : 32
+    implicitHeight: 32
     exclusiveZone: implicitHeight
-    color: Desktop.layout === Desktop.Flush ? Desktop.base : "transparent"
+    color: Desktop.base
     WlrLayershell.namespace: "desktop-bar"
 
     readonly property var monitor: Hyprland.monitorFor(screen)
@@ -24,46 +22,19 @@ PanelWindow {
     function open(name: string) { Desktop.panel(name, screen); }
     readonly property bool compact: width < 1100
 
-    Rectangle {
-        visible: bar.focusLayout
-        anchors.fill: parent
-        anchors.margins: 5
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        radius: 10
-        color: Qt.alpha(Desktop.base, 0.96)
-        border.color: Qt.alpha(Desktop.muted, 0.16)
-    }
-
-    component Launcher: BarButton {
-        icon: ""
-        hint: "Vicinae · Right-click for keybindings"
-        foreground: Desktop.accent
-        onClicked: Desktop.launch(["vicinae", "vicinae://toggle"])
-        onAlternate: Desktop.launch(["keybinds-menu"])
-    }
-
-    component Group: Rectangle {
-        default property alias buttons: row.data
-        implicitWidth: row.width + 12
-        implicitHeight: 32
-        radius: 16
-        color: bar.islands ? Qt.alpha(Desktop.base, 0.96) : "transparent"
-        anchors.verticalCenter: parent.verticalCenter
-        Row {
-            id: row
-            anchors.centerIn: parent
-            spacing: 2
-        }
-    }
-
-    Group {
+    Row {
         id: workspaces
-        x: bar.focusLayout ? (bar.width - width) / 2 : bar.islands ? 8 : 2
-        visible: !bar.focusLayout || x + width + 6 < controls.x
-
-        Launcher { visible: !bar.focusLayout }
+        x: 8; spacing: 2
+        anchors.verticalCenter: parent.verticalCenter
+        BarButton {
+            icon: ""
+            hint: "Vicinae · Right-click for keybindings"
+            foreground: Desktop.accent
+            onClicked: Desktop.launch(["vicinae", "vicinae://toggle"])
+            onAlternate: Desktop.launch(["keybinds-menu"])
+        }
         Repeater {
+            id: tabs
             model: 9
             BarButton {
                 required property int index
@@ -71,20 +42,10 @@ PanelWindow {
                 readonly property var ws: Hyprland.workspaces.values.find(w => w.id === number)
                 readonly property bool occupied: (ws?.toplevels.values.length ?? 0) > 0
                 readonly property bool current: bar.workspace?.id === number
-                selected: !bar.focusLayout && current
-                visible: bar.focusLayout || !bar.compact || current || occupied
-                label: bar.focusLayout ? "" : number
-                implicitWidth: bar.focusLayout ? (current ? 32 : 20) : 26
-                Behavior on implicitWidth { enabled: Desktop.motion; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                Rectangle {
-                    anchors.centerIn: parent
-                    visible: bar.focusLayout
-                    radius: 4
-                    width: parent.current ? 26 : 7
-                    height: 7
-                    color: parent.current ? Desktop.accent : parent.occupied ? parent.foreground : Qt.alpha(Desktop.muted, 0.3)
-                    Behavior on width { enabled: Desktop.motion; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                }
+                selected: current
+                visible: !bar.compact || current || occupied
+                label: number
+                implicitWidth: 26
                 hint: "Workspace " + number + (ws?.monitor ? " · " + ws.monitor.name : "")
                 foreground: ws?.urgent ? Desktop.alert : ws?.active ? Desktop.accent : occupied ? Desktop.text : Qt.alpha(Desktop.muted, 0.65)
                 onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
@@ -92,38 +53,44 @@ PanelWindow {
         }
     }
 
-    Group {
-        id: windowTitle
-        anchors.left: bar.focusLayout ? clock.right : workspaces.right
-        anchors.leftMargin: 6
-        visible: !!bar.monitor?.focused && title.label !== "" && title.labelLimit > 80
-        BarButton {
-            id: title
-            label: Hyprland.activeToplevel?.title ?? ""
-            labelLimit: Math.max(0, Math.min(280, (bar.focusLayout ? workspaces.x : clock.x) - windowTitle.x - 42))
-            hint: "Window switcher"
-            onClicked: bar.open("windows")
-        }
+    Rectangle {
+        readonly property var tab: tabs.count > 0 ? tabs.itemAt((bar.workspace?.id ?? 0) - 1) : null
+        visible: !!tab
+        x: workspaces.x + (tab?.x ?? 0) + 5
+        width: 16; height: 2; radius: 1
+        anchors.bottom: parent.bottom
+        color: Desktop.accent
+        Behavior on x { NumberAnimation { duration: 165; easing.type: Easing.OutCubic } }
+    }
+
+    BarButton {
+        id: title
+        anchors.left: workspaces.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: 12
+        visible: !!bar.monitor?.focused && label !== "" && labelLimit > 80
+        label: Hyprland.activeToplevel?.title ?? ""
+        labelLimit: Math.max(0, Math.min(280, clock.x - x - 24))
+        hint: "Window switcher"
+        onClicked: bar.open("windows")
     }
 
     SystemClock { id: time; precision: SystemClock.Minutes }
-    Group {
+    BarButton {
         id: clock
-        x: bar.focusLayout ? 12 : (bar.width - width) / 2
-        visible: controls.x > x + width + 6 && (bar.focusLayout || workspaces.x + workspaces.width < x - 6)
-        Launcher { visible: bar.focusLayout }
-        BarButton {
-            label: Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
-            hint: "Calendar · Right-click to cycle bar layouts"
-            onClicked: bar.open("calendar")
-            onAlternate: Desktop.cycleLayout()
-        }
+        anchors.centerIn: parent
+        visible: controls.x > x + width + 6 && workspaces.x + workspaces.width < x - 6
+        label: Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
+        hint: "Calendar"
+        onClicked: bar.open("calendar")
     }
 
-    Group {
+    Row {
         id: controls
+        spacing: 2
         anchors.right: parent.right
-        anchors.rightMargin: bar.islands ? 8 : bar.focusLayout ? 12 : 2
+        anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
 
         BarButton {
             visible: !!Desktop.player?.isPlaying && !bar.compact
@@ -132,7 +99,7 @@ PanelWindow {
             labelLimit: bar.width >= 1500 ? 120 : 0
             hint: "Media · Right-click to pause"
             onClicked: bar.open("media")
-            onAlternate: Desktop.player?.togglePlaying()
+            onAlternate: if (Desktop.player?.canTogglePlaying) Desktop.player.togglePlaying()
         }
         BarButton {
             visible: !!Desktop.recording.status.text
@@ -146,8 +113,9 @@ PanelWindow {
             icon: ""
             label: Desktop.cpuTemperature + "°C"
             foreground: Desktop.cpuTemperature >= 90 ? Desktop.alert : Desktop.text
-            hint: "CPU package temperature · System monitor"
+            hint: "System · Right-click for btop"
             onClicked: bar.open("system")
+            onAlternate: Desktop.launch(["tui-popup", "btop"])
         }
         BarButton {
             visible: Desktop.capturing
@@ -194,7 +162,12 @@ PanelWindow {
         }
         BarButton {
             icon: Desktop.audio?.muted || !Desktop.audio ? "󰖁" : "󰕾"
-            hint: "Audio · Scroll for volume · Right-click for mixer"
+            hint: "Audio · Scroll for volume · Middle-click to mute · Right-click for mixer"
+            onMiddleClicked: {
+                if (!Desktop.audio) return;
+                Desktop.audio.muted = !Desktop.audio.muted;
+                Desktop.showOsd("volume");
+            }
             onClicked: bar.open("audio")
             onAlternate: Desktop.launch(["tui-popup", "wiremix"])
             onScrolled: steps => {
@@ -221,6 +194,7 @@ PanelWindow {
         }
         BarButton {
             icon: "󰒓"
+            selected: Desktop.page === "controls" && Desktop.panelScreen === bar.screen
             foreground: Desktop.accent
             hint: "Control centre · Middle-click for night light · Right-click for power menu"
             onMiddleClicked: Quickshell.execDetached(["desktop-toggle", "nightlight"])

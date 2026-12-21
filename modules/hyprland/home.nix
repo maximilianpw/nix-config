@@ -108,8 +108,6 @@ in {
     ]
     ++ lib.optional (!quickshell) pkgs.wlogout
     ++ lib.optionals quickshell [
-      pkgs.dux-calendar
-      (script "desktop-agenda" [pkgs.dux-calendar pkgs.jq pkgs.coreutils])
       (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
       (pkgs.writeShellScriptBin "desktop-tailscale" ''
         export DESKTOP_SHELL=quickshell
@@ -141,18 +139,6 @@ in {
       quickshell.Unit = {
         PartOf = [config.wayland.systemd.target];
         X-Restart-Triggers = ["${desktop}"];
-      };
-      dcal = {
-        Unit = {
-          Description = "Desktop calendar sync and reminders";
-          PartOf = [config.wayland.systemd.target];
-          After = [config.wayland.systemd.target];
-        };
-        Service = {
-          ExecStart = "${pkgs.dux-calendar}/bin/dcal run --session --hidden";
-          Restart = "on-failure";
-        };
-        Install.WantedBy = [config.wayland.systemd.target];
       };
     })
     (lib.mkIf (!quickshell) {

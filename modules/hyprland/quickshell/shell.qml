@@ -7,7 +7,6 @@ ShellRoot {
     IpcHandler {
         target: "bar"
         function refresh(feature: string): void { Desktop.refresh(feature); }
-        function toggleLayout(): void { Desktop.cycleLayout(); }
         function panel(page: string): void { Desktop.panel(page); }
         function osd(kind: string): void { Desktop.showOsd(kind); }
         function toggleDnd(): void { Desktop.dnd = !Desktop.dnd; }
