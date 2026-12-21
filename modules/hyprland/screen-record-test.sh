@@ -15,6 +15,7 @@ cat >"$tmpdir/systemctl" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
   '--user --quiet is-active screen-record.service') [[ -f $LOG.active ]] ;;
+  '--user show screen-record.service --property=Description --value') grep '^--description=' "$LOG.unit" | cut -d= -f2 ;;
   '--user stop screen-record.service') rm "$LOG.active" ;;
   '--user kill --kill-whom=main --signal=RTMIN+12 waybar.service') echo refresh >>"$LOG" ;;
   *) exit 99 ;;
@@ -33,7 +34,9 @@ cat >"$tmpdir/wf-recorder" <<'EOF'
 #!/usr/bin/env bash
 set -eu
 [[ $1 == -g && $2 == "$REGION" && $3 == -f && $4 == "$HOME"/Videos/*.mp4 ]] || exit 3
-screen-record status | jq -e '.text | contains("REC")' >/dev/null
+mic=false
+[[ ${5:-} != --audio ]] || mic=true
+screen-record status | jq -e --argjson mic "$mic" '(.text | contains("REC")) and .mic == $mic and .started > 0' >/dev/null
 printf '%s\n' "$@" >"$LOG.args"
 [[ -z ${FAIL:-} ]] || exit 4
 echo video >"$4"

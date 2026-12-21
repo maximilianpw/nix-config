@@ -118,9 +118,10 @@ Column {
         width: parent.width; spacing: 8
         Tile {
             glyphName: "󰂚"; text: "Notifications"; active: Notices.unread
-            width: parent.width - 3 * 52
+            width: parent.width - 4 * 52
             onClicked: Desktop.page = "notifications"
         }
+        Tile { width: 44; glyphName: "󰆍"; Accessible.name: "Fleet and terminals"; onClicked: Desktop.page = "fleet" }
         Tile { width: 44; glyphName: "󰕾"; Accessible.name: "Sound"; onClicked: Desktop.page = "audio" }
         Tile { width: 44; glyphName: "󰅃"; Accessible.name: "Tray"; onClicked: Desktop.page = "tray" }
         Tile { width: 44; glyphName: "󰐥"; Accessible.name: "Power menu"; onClicked: Desktop.page = "session" }

@@ -11,6 +11,24 @@ Singleton {
     id: root
 
     property bool dnd: false
+    property bool resizing: false
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "submap") root.resizing = event.data === "resize";
+        }
+    }
+
+    function duration(seconds: real): string {
+        const s = Math.max(0, Math.floor(seconds));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    property string elapsed: ""
+    Timer {
+        running: !!root.recording.status.started
+        interval: 1000; repeat: true; triggeredOnStart: true
+        onTriggered: root.elapsed = root.duration(Date.now() / 1000 - root.recording.status.started)
+    }
     readonly property color base: "#111b29"
     readonly property color card: "#1e2d40"
     readonly property color text: "#edf1f4"
@@ -106,7 +124,10 @@ Singleton {
     readonly property var audio: Pipewire.defaultAudioSink?.audio
     readonly property var mic: Pipewire.defaultAudioSource?.audio
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0]
-    readonly property bool capturing: Pipewire.linkGroups.values.some(link => link.state === PwLinkState.Active && link.target?.isStream && !link.source?.isStream)
+    // The visualizer monitors output, not the microphone.
+    readonly property bool capturing: Pipewire.linkGroups.values.some(link => link.state === PwLinkState.Active
+        && link.target?.isStream && !link.source?.isStream
+        && !(link.source?.isSink && link.target.name === "cava"))
 
     PwObjectTracker {
         objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource, ...Pipewire.linkGroups.values].filter(Boolean)

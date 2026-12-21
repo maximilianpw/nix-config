@@ -6,14 +6,16 @@ import Quickshell.Wayland
 PanelWindow {
     id: panel
     readonly property string page: Desktop.page
-    readonly property bool centered: page === "session" || page === "windows"
-    readonly property var titles: ({controls: "Control centre", calendar: "Calendar", audio: "Sound", network: "Network",
+    readonly property bool centered: ["session", "windows", "overview", "shortcuts"].includes(page)
+    readonly property var titles: ({overview: "Workspaces", shortcuts: "Keyboard shortcuts", fleet: "Fleet & terminals",
+        controls: "Control centre", calendar: "Calendar", audio: "Sound", network: "Network",
         bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",
         notifications: "Notifications", tray: "System tray", windows: "Windows", session: "Session"})
     visible: Object.keys(titles).includes(page) && !!Desktop.panelScreen
     onPageChanged: {
         scroll.contentY = 0;
         sheet.forceActiveFocus();
+        if (page) reveal.restart();
     }
     screen: Desktop.panelScreen ?? Desktop.focusedScreen
     color: centered ? Qt.alpha(Desktop.base, 0.32) : "transparent"
@@ -30,7 +32,7 @@ PanelWindow {
     }
     Rectangle {
         id: sheet
-        width: Math.min(420, parent.width - 20)
+        width: Math.min(panel.page === "overview" ? 1100 : panel.page === "shortcuts" ? 740 : 420, parent.width - 20)
         height: Math.min(parent.height - 20, body.implicitHeight + 86)
         x: panel.centered || panel.page === "calendar" ? (parent.width - width) / 2 : parent.width - width - 10
         y: panel.centered ? (parent.height - height) / 2 : 10
@@ -38,10 +40,19 @@ PanelWindow {
         color: Qt.alpha(Desktop.base, 0.97)
         border.color: Qt.alpha(Desktop.muted, 0.18)
         focus: true
+        transformOrigin: panel.centered ? Item.Center : panel.page === "calendar" ? Item.Top : Item.TopRight
+        NumberAnimation {
+            id: reveal; target: sheet; property: "scale"; from: 0.96; to: 1
+            duration: 180; easing.type: Easing.OutCubic
+        }
         Keys.onEscapePressed: Desktop.page = ""
         Keys.onPressed: event => {
-            if (panel.page === "session" && body.item && !event.isAutoRepeat && event.modifiers === Qt.NoModifier)
-                event.accepted = body.item.shortcut(event.text);
+            if (!body.item || event.isAutoRepeat || event.modifiers !== Qt.NoModifier) return;
+            if (panel.page === "session") event.accepted = body.item.shortcut(event.text);
+            if (panel.page === "overview" && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                event.accepted = true;
+                body.item.focusWorkspace(event.key - Qt.Key_0);
+            }
         }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Rectangle {
@@ -60,7 +71,7 @@ PanelWindow {
                 glyphName: panel.page === "controls" ? "󰌌" : "󰕮"
                 Accessible.name: panel.page === "controls" ? "Keyboard shortcuts" : "Control centre"
                 onClicked: {
-                    if (panel.page === "controls") Desktop.launch(["keybinds-menu"]);
+                    if (panel.page === "controls") Desktop.page = "shortcuts";
                     else Desktop.page = "controls";
                 }
             }
@@ -82,6 +93,11 @@ PanelWindow {
                 sourceComponent: {
                     switch (panel.page) {
                     case "": return null;
+                    case "overview": return overview;
+                    case "shortcuts": return shortcuts;
+                    case "media": return media;
+                    case "system": return systemPage;
+                    case "fleet": return fleet;
                     case "controls": return dashboard;
                     case "calendar": return calendar;
                     case "session": return session;
@@ -93,6 +109,7 @@ PanelWindow {
                 onLoaded: {
                     scroll.contentY = 0;
                     sheet.forceActiveFocus();
+                    if (panel.page === "shortcuts") item.focusSearch();
                     enter.restart();
                 }
                 ParallelAnimation {
@@ -103,6 +120,11 @@ PanelWindow {
             }
         }
     }
+    Component { id: overview; Overview { availableHeight: panel.height - 110 } }
+    Component { id: shortcuts; Shortcuts { availableHeight: panel.height - 110 } }
+    Component { id: media; MediaPage {} }
+    Component { id: systemPage; SystemPage {} }
+    Component { id: fleet; FleetPage {} }
     Component { id: dashboard; Dashboard {} }
     Component { id: detail; Details {} }
     Component { id: calendar; CalendarPage {} }

@@ -8,6 +8,7 @@ ShellRoot {
         target: "bar"
         function refresh(feature: string): void { Desktop.refresh(feature); }
         function panel(page: string): void { Desktop.panel(page); }
+        function screenshot(path: string): void { preview.show(path); }
         function osd(kind: string): void { Desktop.showOsd(kind); }
         function toggleDnd(): void { Desktop.dnd = !Desktop.dnd; }
         function dismiss(): void { Notices.hideAll(); }
@@ -40,4 +41,5 @@ ShellRoot {
 
     DesktopPanel {}
     Feedback {}
+    CapturePreview { id: preview }
 }

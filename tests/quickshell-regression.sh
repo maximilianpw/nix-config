@@ -27,7 +27,14 @@ until ipc invoke && grep -qx default action; do
   sleep 0.05
 done
 wait "$client"
-for page in calendar audio network bluetooth power media system tray windows session notifications; do
+ipc panel shortcuts
+until [[ -f shortcuts-listed ]]; do sleep 0.05; done
+ipc panel fleet
+until [[ -f fleet-list && -f fleet-agents && -f fleet-pick && -f sessions-listed ]]; do sleep 0.05; done
+ipc screenshot "$HOME/.config/quickshell/desktop/wallpapers/futuristic-journey-simon-stalenhag.jpg"
+ipc panel system
+sleep 1.2 # Exercise the first CPU/network deltas.
+for page in calendar audio network bluetooth power media overview tray windows session notifications; do
   ipc panel "$page"
 done
 ipc clear

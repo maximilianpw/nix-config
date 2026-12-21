@@ -1,10 +1,8 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Networking
 import Quickshell.Bluetooth
-import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
@@ -80,31 +78,6 @@ Column {
     }
 
     Column {
-        visible: root.page === "media"; spacing: 8
-        Section { visible: !Desktop.player; text: "No media players" }
-        Repeater {
-            model: parent.visible ? Mpris.players : null
-            Column {
-                required property var modelData
-                id: player
-                spacing: 6
-                Entry {
-                    text: player.modelData.trackTitle || player.modelData.identity
-                    detail: player.modelData.trackArtist || player.modelData.identity
-                    glyphName: "󰎈"; active: player.modelData.isPlaying
-                    onClicked: player.modelData.togglePlaying()
-                }
-                Row {
-                    spacing: 8
-                    Tile { width: 64; glyphName: "󰒮"; Accessible.name: "Previous"; onClicked: player.modelData.previous() }
-                    Tile { width: root.width - 144; text: player.modelData.isPlaying ? "Pause" : "Play"; onClicked: player.modelData.togglePlaying() }
-                    Tile { width: 64; glyphName: "󰒭"; Accessible.name: "Next"; onClicked: player.modelData.next() }
-                }
-            }
-        }
-    }
-
-    Column {
         visible: root.page === "windows"; spacing: 6
         Section { visible: !ToplevelManager.toplevels.values.length; text: "No open windows" }
         Repeater {
@@ -132,24 +105,24 @@ Column {
                 onClicked: PowerProfiles.profile = modelData
             }
         }
-        Entry { glyphName: "󰐥"; text: "Power menu"; onClicked: Desktop.page = "session" }
-    }
-
-    Column {
-        visible: root.page === "system"; spacing: 8
-        Section { text: "PROCESSOR  /  " + (Number.isFinite(Desktop.cpuTemperature) ? Desktop.cpuTemperature + " °C" : "Temperature unavailable") }
-        FileView {
-            id: memory
-            path: "/proc/meminfo"
-            property string usage: ""
-            onLoaded: {
-                const total = Number(text().match(/MemTotal:\s+(\d+)/)?.[1]);
-                const free = Number(text().match(/MemAvailable:\s+(\d+)/)?.[1]);
-                usage = ((total - free) / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " GiB";
+        Repeater {
+            model: parent.visible ? UPower.devices.values.filter(d => d.isLaptopBattery && d.isPresent) : []
+            Column {
+                required property var modelData
+                width: root.width
+                readonly property int remaining: modelData.timeToFull || modelData.timeToEmpty
+                Section { text: (modelData.model || "Battery") + "   ·   " + Math.abs(modelData.changeRate).toFixed(1) + " W" }
+                Section {
+                    visible: parent.remaining > 0
+                    text: Math.floor(parent.remaining / 3600) + "h " + Math.floor(parent.remaining / 60 % 60) + "m to " + (modelData.timeToFull ? "full" : "empty")
+                }
+                Section { visible: modelData.healthSupported; text: "HEALTH   " + Math.round(modelData.healthPercentage) + "%   ·   " + modelData.energyCapacity.toFixed(1) + " Wh" }
             }
         }
-        Timer { interval: 3000; running: root.page === "system"; repeat: true; onTriggered: memory.reload() }
-        Section { text: "MEMORY  /  " + memory.usage }
-        Entry { text: "System monitor"; glyphName: ""; onClicked: Desktop.launch(["tui-popup", "btop"]) }
+        Repeater {
+            model: parent.visible ? root.adapter?.devices.values.filter(d => d.connected && d.batteryAvailable) ?? [] : []
+            Section { required property var modelData; text: modelData.name + "   ·   " + Math.round(modelData.battery * 100) + "%" }
+        }
+        Entry { glyphName: "󰐥"; text: "Power menu"; onClicked: Desktop.page = "session" }
     }
 }

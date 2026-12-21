@@ -33,7 +33,10 @@
   script = name: runtimeInputs:
     pkgs.writeShellApplication {
       inherit name runtimeInputs;
-      text = ''exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"'';
+      text = ''
+        export DESKTOP_SHELL=${shell}
+        exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"
+      '';
     };
 
   hostLua =
@@ -77,14 +80,7 @@ in {
         pkgs.libnotify
       ])
       (script "keybinds-menu" [pkgs.jq])
-      (pkgs.writeShellApplication {
-        name = "screen-record";
-        runtimeInputs = [pkgs.wf-recorder pkgs.slurp pkgs.libnotify pkgs.systemd];
-        text = ''
-          export DESKTOP_SHELL=${shell}
-          exec ${lib.getExe pkgs.bash} ${./screen-record.sh} "$@"
-        '';
-      })
+      (script "screen-record" [pkgs.wf-recorder pkgs.slurp pkgs.libnotify pkgs.systemd])
 
       # Open a TUI in its own Ghostty window, or focus the one already open.
       # windowrules.lua floats the com.maxpw.tui.* classes.
@@ -108,6 +104,8 @@ in {
     ]
     ++ lib.optional (!quickshell) pkgs.wlogout
     ++ lib.optionals quickshell [
+      pkgs.cava
+      pkgs.procps
       (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
       (pkgs.writeShellScriptBin "desktop-tailscale" ''
         export DESKTOP_SHELL=quickshell
@@ -226,5 +224,8 @@ in {
     // {
       "uwsm/env".text = uwsmEnv;
       "hypr/host.lua".text = hostLua;
+      "hypr/lock.jpg" = lib.mkIf hostRecord.lockScreen {
+        source = ./wallpapers/futuristic-journey-simon-stalenhag.jpg;
+      };
     };
 }

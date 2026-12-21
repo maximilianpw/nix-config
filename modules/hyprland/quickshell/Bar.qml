@@ -31,7 +31,7 @@ PanelWindow {
             hint: "Vicinae · Right-click for keybindings"
             foreground: Desktop.accent
             onClicked: Desktop.launch(["vicinae", "vicinae://toggle"])
-            onAlternate: Desktop.launch(["keybinds-menu"])
+            onAlternate: bar.open("shortcuts")
         }
         Repeater {
             id: tabs
@@ -46,9 +46,10 @@ PanelWindow {
                 visible: !bar.compact || current || occupied
                 label: number
                 implicitWidth: 26
-                hint: "Workspace " + number + (ws?.monitor ? " · " + ws.monitor.name : "")
+                hint: "Workspace " + number + (ws?.monitor ? " · " + ws.monitor.name : "") + " · Right-click for overview"
                 foreground: ws?.urgent ? Desktop.alert : ws?.active ? Desktop.accent : occupied ? Desktop.text : Qt.alpha(Desktop.muted, 0.65)
                 onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + number + " })")
+                onAlternate: bar.open("overview")
             }
         }
     }
@@ -71,8 +72,9 @@ PanelWindow {
         visible: !!bar.monitor?.focused && label !== "" && labelLimit > 80
         label: Hyprland.activeToplevel?.title ?? ""
         labelLimit: Math.max(0, Math.min(280, clock.x - x - 24))
-        hint: "Window switcher"
+        hint: "Window switcher · Right-click for overview"
         onClicked: bar.open("windows")
+        onAlternate: bar.open("overview")
     }
 
     SystemClock { id: time; precision: SystemClock.Minutes }
@@ -80,7 +82,7 @@ PanelWindow {
         id: clock
         anchors.centerIn: parent
         visible: controls.x > x + width + 6 && workspaces.x + workspaces.width < x - 6
-        label: Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
+        label: Desktop.resizing ? (bar.compact ? "RESIZE" : "RESIZE   ·   H J K L   ·   Esc") : Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
         hint: "Calendar"
         onClicked: bar.open("calendar")
     }
@@ -103,7 +105,7 @@ PanelWindow {
         }
         BarButton {
             visible: !!Desktop.recording.status.text
-            label: "● REC"
+            label: "● " + (Desktop.recording.status.mic ? "MIC " : "REC ") + Desktop.elapsed
             foreground: Desktop.alert
             hint: "Stop recording"
             onClicked: Quickshell.execDetached(["systemctl", "--user", "stop", "screen-record.service"])

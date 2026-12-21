@@ -130,7 +130,7 @@ hypr.exec_combo_binds(mod, {
 	{ "SPACE", "vicinae vicinae://toggle", "Launcher" },
 	{ "E", "nautilus", "Files" },
 	{ "SHIFT + E", "ghostty -e yazi", "Files (yazi)" },
-	{ "Slash", "keybinds-menu", "Show keybindings" },
+	{ "Slash", quickshell and desktop .. "panel shortcuts" or "keybinds-menu", "Show keybindings" },
 })
 
 -- Hyper key = Caps Lock held (tap = Escape, via keyd).
@@ -163,6 +163,7 @@ hypr.exec_combo_binds(mod .. " + CTRL", {
 
 if quickshell then
 	hypr.exec_combo_binds(mod, {
+		{ "CTRL + Tab", desktop .. "panel overview", "Workspace overview" },
 		{ "X", desktop .. "panel controls", "Control centre" },
 		{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
 		{ "N", desktop .. "panel notifications", "Notification centre" },

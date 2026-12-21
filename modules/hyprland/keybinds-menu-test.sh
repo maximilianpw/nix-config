@@ -53,4 +53,5 @@ if [[ $(cat "$TEST_MENU") != "$expected" ]]; then
   exit 1
 fi
 
+[[ $(bash "$script" --list) == "$expected" ]]
 echo "keybinds-menu tests passed"
