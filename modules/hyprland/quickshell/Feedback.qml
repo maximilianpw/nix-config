@@ -11,7 +11,7 @@ Scope {
         readonly property bool open: Notices.popups.length > 0
         property real progress: open ? 1 : 0
         Behavior on progress { NumberAnimation { duration: toast.open ? 270 : 185 } }
-        visible: open || progress > 0
+        visible: !Desktop.popupsMuted && cards.count > 0
         anchors { right: true; top: true }
         margins.right: Math.min(panelInset, Math.max(0, (screen?.width ?? 0) - implicitWidth))
         exclusionMode: ExclusionMode.Normal
@@ -46,11 +46,12 @@ Scope {
                 NumberAnimation { property: "y"; from: -14; duration: 180; easing.type: Easing.OutCubic }
             }
             Repeater {
-                // Keep the last cards alive until the closing drop has retracted.
+                id: cards
+                // Keep the last cards through a normal exit, but drop them immediately when muted.
                 model: ScriptModel {
                     comparisonMode: ObjectComparison.Identity
                     Binding on values {
-                        when: toast.open || toast.progress === 0
+                        when: toast.open || toast.progress === 0 || Desktop.popupsMuted
                         value: Notices.popups
                         restoreMode: Binding.RestoreNone
                     }

@@ -31,7 +31,7 @@ Singleton {
         popups = popups.filter(p => p !== n);
         if (Desktop.page === "notifications") return;
         if (!n.transient && !n.lastGeneration) unread = true;
-        if (!Desktop.dnd && !n.lastGeneration) {
+        if (!Desktop.popupsMuted && !n.lastGeneration) {
             const dropped = popups[2];
             popups = [n, ...popups.slice(0, 2)];
             if (dropped?.transient) dropped.dismiss();
@@ -39,7 +39,7 @@ Singleton {
     }
     Connections {
         target: Desktop
-        function onDndChanged() { if (Desktop.dnd) root.hideAll(); }
+        function onPopupsMutedChanged() { if (Desktop.popupsMuted) root.hideAll(); }
         function onPageChanged() {
             if (Desktop.page === "notifications") {
                 root.hideAll();
@@ -54,7 +54,7 @@ Singleton {
         bodyMarkupSupported: false
         imageSupported: true
         onNotification: notice => {
-            if (notice.transient && (Desktop.dnd || Desktop.page === "notifications" || notice.lastGeneration)) return;
+            if (notice.transient && (Desktop.popupsMuted || Desktop.page === "notifications" || notice.lastGeneration)) return;
             // Desktop toggles use the same libnotify hint for successive status changes.
             const group = notice.hints["x-canonical-private-synchronous"];
             if (group) {

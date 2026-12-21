@@ -6,7 +6,7 @@ PanelWindow {
     id: preview
     property string path: ""
     function show(file: string) {
-        if (Desktop.dnd) return;
+        if (Desktop.popupsMuted) return;
         path = file;
         expire.restart();
     }
@@ -18,7 +18,7 @@ PanelWindow {
     visible: path !== ""
     Connections {
         target: Desktop
-        function onDndChanged() { if (Desktop.dnd) preview.path = ""; }
+        function onPopupsMutedChanged() { if (Desktop.popupsMuted) preview.path = ""; }
     }
     anchors { right: true; bottom: true }
     margins { bottom: 18; right: 18 }
