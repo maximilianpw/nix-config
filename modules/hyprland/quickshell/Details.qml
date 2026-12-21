@@ -9,7 +9,7 @@ import Quickshell.Services.UPower
 Column {
     id: root
     spacing: 8
-    readonly property string page: Desktop.page
+    required property string page
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var battery: UPower.displayDevice
 

@@ -1,30 +1,60 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
     id: panel
-    readonly property string page: Desktop.page
+    // Retain only the outgoing dropdown while its surface drains back into the bar.
+    readonly property string requested: Object.keys(titles).includes(Desktop.page) ? Desktop.page : ""
+    property string page: ""
+    property real progress: 0
     readonly property bool centered: ["session", "windows", "overview", "shortcuts"].includes(page)
     readonly property bool dockedRight: !centered && page !== "calendar"
     readonly property var titles: ({overview: "Workspaces", shortcuts: "Keyboard shortcuts", fleet: "Fleet & terminals",
         controls: "Quick controls", calendar: "Calendar", audio: "Sound", network: "Network",
         bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",
         notifications: "Notifications", tray: "System tray", windows: "Windows", session: "Session"})
-    visible: Object.keys(titles).includes(page) && !!Desktop.panelScreen
-    onPageChanged: {
-        scroll.contentY = 0;
-        sheet.forceActiveFocus();
-        if (centered) reveal.restart();
-        else { reveal.stop(); sheet.scale = 1; }
+    visible: page !== "" && !!Desktop.panelScreen
+    mask: requested ? null : clickThrough
+    Region { id: clickThrough }
+    onRequestedChanged: {
+        flow.stop();
+        if (requested) {
+            // Navigating within the same dropdown keeps its surface open.
+            if (centered || (page === "calendar") !== (requested === "calendar")) progress = 0;
+            page = requested;
+            scroll.contentY = 0;
+            if (page === "shortcuts") body.item.focusSearch();
+            else sheet.forceActiveFocus();
+            if (centered) {
+                progress = 1;
+                reveal.restart();
+                return;
+            }
+            reveal.stop();
+            sheet.scale = 1;
+        } else if (centered || progress === 0) {
+            page = "";
+            progress = 0;
+            return;
+        }
+        const target = requested ? 1 : 0;
+        if (progress === target) return;
+        flow.to = target;
+        flow.duration = Math.round((requested ? 330 : 210) * Math.abs(target - progress));
+        flow.start();
+    }
+    NumberAnimation {
+        id: flow
+        target: panel; property: "progress"
+        onFinished: if (!panel.requested) panel.page = ""
     }
     screen: Desktop.panelScreen ?? Desktop.focusedScreen
     color: centered ? Qt.alpha(Desktop.base, 0.32) : "transparent"
     WlrLayershell.namespace: "desktop-panel"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: requested ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal
     anchors { left: true; top: true; right: true; bottom: true }
 
@@ -33,36 +63,22 @@ PanelWindow {
         acceptedButtons: Qt.AllButtons
         onClicked: Desktop.page = ""
     }
-    // Concave joins continue the bar into a dropdown without covering its hit targets.
-    component Join: Shape {
-        id: join
-        width: 30; height: width
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            fillColor: Desktop.base; strokeWidth: -1
-            startX: 0; startY: 0
-            PathLine { x: join.width; y: 0 }
-            PathCubic {
-                control1X: join.width * Desktop.cornerInset; control1Y: 0
-                control2X: 0; control2Y: join.height * Desktop.cornerInset
-                x: 0; y: join.height
-            }
-            PathLine { x: 0; y: 0 }
-        }
+    LiquidPanel {
+        id: liquid
+        visible: !panel.centered
+        x: sheet.x; width: sheet.width; height: sheet.height
+        progress: panel.progress; dockedRight: panel.dockedRight
     }
-    Squircle {
+    Item {
         id: sheet
         width: Math.min(panel.page === "overview" ? 1100 : panel.page === "shortcuts" ? 740 : 388, parent.width - 12)
         height: Math.min(parent.height - 12, body.implicitHeight + 72)
         x: panel.dockedRight ? parent.width - width : Math.round((parent.width - width) / 2)
-        y: panel.centered ? Math.round((parent.height - height) / 2) : 0
-        radius: 38; color: Desktop.base
-        flushTop: !panel.centered
-        flushRight: panel.dockedRight
+        y: panel.centered ? Math.round((parent.height - height) / 2) : liquid.depth - height
+        opacity: panel.centered ? 1 : liquid.contentOpacity
+        enabled: !!panel.requested
         focus: true
-        Join { visible: !panel.centered; x: -width; rotation: 90 }
-        Join { visible: panel.dockedRight; x: parent.width - width; y: parent.height; rotation: 90 }
-        Join { visible: panel.page === "calendar"; x: parent.width }
+        Squircle { anchors.fill: parent; visible: panel.centered; radius: 38; color: Desktop.base }
         NumberAnimation {
             id: reveal; target: sheet; property: "scale"; from: 0.96; to: 1
             duration: 180; easing.type: Easing.OutCubic
@@ -76,7 +92,11 @@ PanelWindow {
                 body.item.focusWorkspace(event.key - Qt.Key_0);
             }
         }
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+        // Keep Escape available, but don't activate controls while they're invisible.
+        MouseArea {
+            anchors.fill: parent; acceptedButtons: Qt.AllButtons
+            z: sheet.opacity < 0.5 ? 1 : 0
+        }
         Caption {
             x: 22; y: 8; height: 40; width: actions.x - x - 8
             font.pixelSize: 21; font.weight: Font.DemiBold
@@ -130,12 +150,7 @@ PanelWindow {
                     default: return detail;
                     }
                 }
-                onLoaded: {
-                    scroll.contentY = 0;
-                    sheet.forceActiveFocus();
-                    if (panel.page === "shortcuts") item.focusSearch();
-                    enter.restart();
-                }
+                onLoaded: if (panel.progress === 1) enter.restart()
                 ParallelAnimation {
                     id: enter
                     NumberAnimation { target: body; property: "opacity"; from: 0.5; to: 1; duration: 135 }
@@ -150,7 +165,7 @@ PanelWindow {
     Component { id: systemPage; SystemPage {} }
     Component { id: fleet; FleetPage {} }
     Component { id: dashboard; Dashboard {} }
-    Component { id: detail; Details {} }
+    Component { id: detail; Details { page: panel.page } }
     Component { id: calendar; CalendarPage {} }
     Component { id: session; SessionPage {} }
     Component { id: history; NotificationPage {} }
