@@ -363,6 +363,13 @@ owner HTTPS clone and LFS download, and that anonymous access to a private
 repository fails. Check Spindle's signing key, owner and allow-list before
 resuming CI.
 
+Restore the separate workflow signing key from `secrets/spindle-oidc.yaml` at
+the archived revision. Before resuming deployment workflows, check that
+`https://spindle.maximilian.pw/.well-known/openid-configuration` advertises
+`https://spindle.maximilian.pw` as issuer and that its `jwks_uri` serves the
+pre-restore public key. If the key differs, keep deployments paused until the
+rotation is reconciled with relying services.
+
 Attic's per-repository caches are disposable and excluded from Borg. Restore
 `secrets/spindle-attic.yaml` from the same revision: Spindle signs short-lived
 tokens and Attic receives only the matching public key. Start `atticd.service`

@@ -1092,7 +1092,7 @@
       versionPolicy = "restore-archived-version-first";
       runbook = "docs/homelab-recovery.md#tangled";
       acceptance = ["owner-only-ci-and-nixos-microvm-job-verified"];
-      secretOwners = ["sops:spindle-signing-key" "mutable-state:/var/lib/spindle"];
+      secretOwners = ["sops:spindle-signing-key" "sops:spindle-oidc-key" "mutable-state:/var/lib/spindle"];
     };
   };
 

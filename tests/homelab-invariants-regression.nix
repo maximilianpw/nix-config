@@ -94,6 +94,12 @@ in
     (spindle.server.listenAddr == "127.0.0.1:${toString homelab.publicEndpoints.spindle.port}")
     (!knot-rs.openFirewall && lib.hasPrefix "127.0.0.1:" knot-rs.settings.server.ssh_listen_addr)
   ];
+  assert expect.all "Spindle must sign workflow identities at its public origin with a dedicated runtime key" [
+    (spindle.oidc.issuer == homelab.publicEndpoints.spindle.url)
+    (spindle.oidc.keyPath == config.sops.secrets.spindle-oidc-key.path)
+    (spindle.oidc.keyPath != spindle.keyPath && spindle.oidc.keyPath != nixCache.attic.keyPath)
+    (lib.hasPrefix "/run/secrets/" spindle.oidc.keyPath)
+  ];
   assert expect.all "Attic must stay local to Spindle with repository-scoped writes and no host trust" [
     atticd.enable
     (atticEndpoint.exposure == "local")

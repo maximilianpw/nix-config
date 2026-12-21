@@ -51,6 +51,10 @@ in {
         inherit sopsFile;
         restartUnits = ["spindle.service"];
       };
+      spindle-oidc-key = {
+        sopsFile = ../secrets/spindle-oidc.yaml;
+        restartUnits = ["spindle.service"];
+      };
       spindle-attic-key = {
         sopsFile = atticSecrets;
         restartUnits = ["spindle.service"];
@@ -134,6 +138,10 @@ in {
       };
       contact = {inherit email;};
       keyPath = config.sops.secrets.spindle-signing-key.path;
+      oidc = {
+        issuer = spindle.url;
+        keyPath = config.sops.secrets.spindle-oidc-key.path;
+      };
       artifactStores = {
         disk.dir = "/var/lib/spindle/artifacts";
         s3.bucket = "";
