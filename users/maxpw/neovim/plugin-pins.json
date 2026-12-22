@@ -8,8 +8,8 @@
   "catppuccin": {
     "owner": "catppuccin",
     "repo": "nvim",
-    "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
-    "hash": "sha256-EVTNyE0tkPAAgp55sHjxEGtY25sSqSs9nmI4liPJxm4="
+    "rev": "0fc09c2756ba025daca0ade5134665cadd78c5c9",
+    "hash": "sha256-yChzZcvv1ZNVVZmoYSFkmKqI2mf0SCWB8hQmmG4bQFs="
   },
   "conform.nvim": {
     "owner": "stevearc",
@@ -50,8 +50,8 @@
   "mini.nvim": {
     "owner": "nvim-mini",
     "repo": "mini.nvim",
-    "rev": "40384662369322a4f7dfa9323f91e8b0b17b33f0",
-    "hash": "sha256-3OSW38b8osX9r4ELkd2H21FFx9i4zfe2GznRpfzshQc="
+    "rev": "e94284c2a9f0aeda0b3f84c2f60b34b871e07ac7",
+    "hash": "sha256-3RbpRiHCWggRyUjLs1Up7cGtQa3zoVMYBfMZejBcRCg="
   },
   "neo-tree.nvim": {
     "owner": "nvim-neo-tree",
@@ -80,14 +80,14 @@
   "nvim-lspconfig": {
     "owner": "neovim",
     "repo": "nvim-lspconfig",
-    "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
-    "hash": "sha256-7IMGECXlBc6icomhfLHE7F5yf/faQCVDVwqWwcHxWQI="
+    "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
+    "hash": "sha256-51Edh2sUZIvmIyTIuZkgJ9ZPPmEqDGf/F48Z79XW+ow="
   },
   "nvim-treesitter-context": {
     "owner": "nvim-treesitter",
     "repo": "nvim-treesitter-context",
-    "rev": "020b45f4e7ae427bbd1f2379079c13b34319fd3b",
-    "hash": "sha256-7+P9KK6NX8E1q7Mmn89no1nL2yW7a7BiR9bV+g/P2bk="
+    "rev": "9606338fcfa98093a17146567ca1a7dfc06fa999",
+    "hash": "sha256-RHviaH8HOwLxyhs5C2kI24TCMyJIl0vV2iRm8qqCt/o="
   },
   "nvim-ts-autotag": {
     "owner": "windwp",
@@ -140,14 +140,14 @@
   "rustaceanvim": {
     "owner": "mrcjkb",
     "repo": "rustaceanvim",
-    "rev": "c4a71006464f3a0256194af5b9be449cf93c9498",
-    "hash": "sha256-LNiN6iSjQhAGZwvfKHIX1BjJ0idiJk29KCe6kgv82Qw="
+    "rev": "cf246298eb02a506a4bdfbce69100b6760b20687",
+    "hash": "sha256-7iVONVhBI8LhZHbHd6jcaEUAwMqiONtWWiNDyo4faTg="
   },
   "schemastore.nvim": {
     "owner": "b0o",
     "repo": "SchemaStore.nvim",
-    "rev": "0cb3bd8fb50772b568e1bb175e893ebf77571876",
-    "hash": "sha256-DrWJxxE69WlrzcbAAslM0jzCTzF6H6L4G36hFeuCGW8="
+    "rev": "9af67c7f3b059857c51b0d663c0d6eb8182e8b94",
+    "hash": "sha256-zu5+J5c1r5fhQD7O1/oeZOL5Pq6aBoebC5CUZMkBZm4="
   },
   "snacks.nvim": {
     "owner": "folke",

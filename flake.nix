@@ -6,7 +6,7 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     # Nix packaging was added after v0.1.7; keep its Python 3.14 package set.
-    jj-stack.url = "github:bos/jj-stack/c5b09e1ed4810d2b0296a902f1b6dfbfae0ba66b";
+    jj-stack.url = "github:bos/jj-stack/ec450cfe73101d1149dea37acd670bfdafc4ddea";
 
     vite-plus = {
       url = "github:ryoppippi/nix-vite-plus";
@@ -65,7 +65,7 @@
     };
 
     # Keep Rex Rune's nixpkgs and Zig pins to match its tested toolchain.
-    rex-rune.url = "github:shuv1337/rex-rune/v0.23.0";
+    rex-rune.url = "github:shuv1337/rex-rune/v0.23.1";
 
     # Anomaly's Hex dictation, built from source; replaces its self-updating
     # curl installer. Upstream tracks nixos-unstable. Home Manager is only used
