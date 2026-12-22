@@ -65,12 +65,13 @@ Singleton {
     }
 
     property string osd: ""
+    readonly property bool osdVisible: hideOsd.running
     function showOsd(kind: string) {
         if (kind === "brightness") brightnessRead.refresh();
         osd = kind;
         hideOsd.restart();
     }
-    Timer { id: hideOsd; interval: 1100; onTriggered: root.osd = "" }
+    Timer { id: hideOsd; interval: 1100 }
 
     property int brightness: -1
     function setBrightness(percent: int) {

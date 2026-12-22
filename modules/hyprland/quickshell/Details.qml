@@ -60,6 +60,10 @@ Column {
     Column {
         visible: root.page === "audio"; spacing: 8
         Levels { width: root.width; input: true; backlight: false }
+        Loader {
+            active: parent.visible; visible: !!item?.streams.length; width: root.width
+            sourceComponent: StreamMixer {}
+        }
         Section { text: "OUTPUT & INPUT" }
         Repeater {
             model: parent.visible ? Pipewire.nodes.values.filter(n => n.audio && !n.isStream) : []
@@ -74,7 +78,7 @@ Column {
                 }
             }
         }
-        Entry { text: "Open mixer"; onClicked: Desktop.launch(["tui-popup", "wiremix"]) }
+        Entry { text: "Open Wiremix"; onClicked: Desktop.launch(["tui-popup", "wiremix"]) }
     }
 
     Column {
