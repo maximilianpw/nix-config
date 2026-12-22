@@ -56,6 +56,13 @@ hl.monitor({
 	scale = "auto",
 })
 
+-- The panel defaults to workspace 2 at the desk. Start on 1 when undocked.
+hl.on("hyprland.start", function()
+	if not external_connected() then
+		hl.dispatch(hl.dsp.focus({ workspace = 1 }))
+	end
+end)
+
 hl.on("monitor.added", apply_internal)
 hl.on("monitor.removed", apply_internal)
 
