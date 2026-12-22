@@ -13,6 +13,7 @@ in
       export HOME=$PWD/home XDG_RUNTIME_DIR=$PWD/run LANG=C.UTF-8
       mkdir -pm700 "$HOME/.config/quickshell" "$XDG_RUNTIME_DIR" bin
       ln -s ${quickshell.configs.desktop} "$HOME/.config/quickshell/desktop"
+      cp ${./quickshell-interactions.qml} "$HOME/.config/quickshell/interactions.qml"
       for name in screen-record desktop-toggle desktop-tailscale; do
         ln -s ${probe} bin/$name
       done

@@ -12,6 +12,11 @@ until [[ -S $XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ]]; do
   kill -0 "$wm" || { cat sway.log; exit 1; }
   sleep 0.05
 done
+if ! qs -p "$HOME/.config/quickshell/interactions.qml" >interactions.log 2>&1 ||
+  ! grep -q 'Interaction checks passed' interactions.log; then
+  cat interactions.log
+  exit 1
+fi
 qs -c desktop >shell.log 2>&1 &
 shell=$!
 ipc() { qs ipc -c desktop call bar "$@"; }
