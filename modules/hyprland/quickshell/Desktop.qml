@@ -138,6 +138,48 @@ Singleton {
 
     readonly property var audio: Pipewire.defaultAudioSink?.audio
     readonly property var mic: Pipewire.defaultAudioSource?.audio
+    // DankMaterialShell Services/AudioService.qml (LICENSE.DankMaterialShell).
+    // Step from the requested value, not an earlier PipeWire echo during fast scrolls.
+    property var sinkVolumeWrites: []
+    property bool writingSinkVolume: false
+    onAudioChanged: sinkVolumeWrites = []
+    function stepVolume(steps) {
+        if (!audio) return;
+        const pending = sinkVolumeWrites;
+        const current = pending.length ? pending[pending.length - 1] : Math.round(audio.volume * 100);
+        const next = Math.max(0, Math.min(100, current + steps * 5));
+        if (next !== current) {
+            writingSinkVolume = true;
+            audio.volume = next / 100;
+            writingSinkVolume = false;
+            sinkVolumeWrites = pending.concat([next]).slice(-8);
+        }
+        showOsd("volume");
+    }
+    function handleSinkVolumeEcho() {
+        if (writingSinkVolume || !sinkVolumeWrites.length) return;
+        const idx = sinkVolumeWrites.indexOf(Math.round(audio.volume * 100));
+        sinkVolumeWrites = idx < 0 ? [] : sinkVolumeWrites.slice(idx + 1);
+    }
+
+    // DankMaterialShell Modules/OSD/{Volume,MicVolume}OSD.qml. Ignore initial
+    // device discovery, mixer edits and apps continuously adjusting mic gain.
+    Timer { id: settling; interval: 600; running: true }
+    function externalOsd(kind) {
+        if (!settling.running && page !== "controls" && page !== "audio") showOsd(kind);
+    }
+    Connections {
+        target: root.audio ?? null
+        function onVolumesChanged() {
+            root.handleSinkVolumeEcho();
+            root.externalOsd("volume");
+        }
+        function onMutedChanged() { root.externalOsd("volume"); }
+    }
+    Connections {
+        target: root.mic ?? null
+        function onMutedChanged() { root.externalOsd("microphone"); }
+    }
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0]
     // The visualizer monitors output, not the microphone.
     readonly property bool capturing: Pipewire.linkGroups.values.some(link => link.state === PwLinkState.Active

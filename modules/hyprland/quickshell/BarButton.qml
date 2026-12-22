@@ -14,7 +14,6 @@ Squircle {
     signal clicked
     signal middleClicked
     signal alternate
-    signal scrolled(int steps)
 
     implicitWidth: Math.max(26, content.width + 12)
     implicitHeight: 26
@@ -60,9 +59,6 @@ Squircle {
             if (event.button === Qt.RightButton) button.alternate();
             else if (event.button === Qt.MiddleButton) button.middleClicked();
             else button.clicked();
-        }
-        onWheel: event => {
-            if (event.angleDelta.y) button.scrolled(Math.sign(event.angleDelta.y));
         }
     }
 }

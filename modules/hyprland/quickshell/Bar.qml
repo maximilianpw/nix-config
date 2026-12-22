@@ -230,7 +230,7 @@ PanelWindow {
         }
         Button {
             icon: Desktop.audio?.muted || !Desktop.audio ? "󰖁" : "󰕾"
-            hint: "Audio · Scroll for volume · Middle-click to mute · Right-click for mixer"
+            hint: "Sound & apps · Scroll for volume · Middle-click to mute · Right-click for Wiremix"
             onMiddleClicked: {
                 if (!Desktop.audio) return;
                 Desktop.audio.muted = !Desktop.audio.muted;
@@ -238,11 +238,7 @@ PanelWindow {
             }
             onClicked: bar.open("audio")
             onAlternate: Desktop.launch(["tui-popup", "wiremix"])
-            onScrolled: steps => {
-                if (!Desktop.audio) return;
-                Desktop.audio.volume = Math.max(0, Math.min(1, Desktop.audio.volume + steps * 0.05));
-                Desktop.showOsd("volume");
-            }
+            NotchWheel { onStepped: steps => Desktop.stepVolume(steps) }
         }
         Button {
             visible: bar.battery.isPresent
