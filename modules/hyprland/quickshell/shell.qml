@@ -10,7 +10,7 @@ ShellRoot {
         function panel(page: string): void { Desktop.panel(page); }
         function screenshot(path: string): void { preview.show(path); }
         function osd(kind: string): void { Desktop.showOsd(kind); }
-        function toggleDnd(): void { Desktop.dnd = !Desktop.dnd; }
+        function toggleDnd(): void { TimeTools.toggleDnd(); }
         function dismiss(): void { Notices.hideAll(); }
         function clear(): void { Notices.clear(); }
         function invoke(): void { Notices.invokeLatest(); }

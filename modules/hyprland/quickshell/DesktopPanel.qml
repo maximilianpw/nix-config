@@ -10,11 +10,12 @@ PanelWindow {
     property string page: ""
     property real progress: 0
     readonly property bool centered: ["session", "windows", "overview", "shortcuts"].includes(page)
-    readonly property bool dockedRight: !centered && page !== "calendar"
+    readonly property bool dockedRight: !centered && !underClock(page)
+    function underClock(name) { return name === "calendar" || name === "timer"; }
     // Let the toast overlap the curved neck until the dropdown has straightened.
     readonly property int dockedWidth: visible && dockedRight ? Math.round(sheet.width * liquid.ramp(0.1, 0.62)) : 0
     readonly property var titles: ({overview: "Workspaces", shortcuts: "Keyboard shortcuts", fleet: "Fleet & terminals",
-        controls: "Quick controls", calendar: "Calendar", audio: "Sound", network: "Network",
+        controls: "Quick controls", calendar: "Calendar", timer: "Clock", audio: "Sound", network: "Network",
         bluetooth: "Bluetooth", power: "Power", media: "Now playing", system: "System",
         notifications: "Notifications", tray: "System tray", windows: "Windows", session: "Session"})
     visible: page !== "" && !!Desktop.panelScreen
@@ -24,7 +25,7 @@ PanelWindow {
         flow.stop();
         if (requested) {
             // Navigating within the same dropdown keeps its surface open.
-            if (centered || (page === "calendar") !== (requested === "calendar")) progress = 0;
+            if (centered || underClock(page) !== underClock(requested)) progress = 0;
             page = requested;
             scroll.contentY = 0;
             if (page === "shortcuts") body.item.focusSearch();
@@ -146,6 +147,7 @@ PanelWindow {
                     case "fleet": return fleet;
                     case "controls": return dashboard;
                     case "calendar": return calendar;
+                    case "timer": return timerPage;
                     case "session": return session;
                     case "notifications": return history;
                     case "tray": return tray;
@@ -169,6 +171,7 @@ PanelWindow {
     Component { id: dashboard; Dashboard {} }
     Component { id: detail; Details { page: panel.page } }
     Component { id: calendar; CalendarPage {} }
+    Component { id: timerPage; TimerPage {} }
     Component { id: session; SessionPage {} }
     Component { id: history; NotificationPage {} }
     Component { id: tray; TrayPage { host: panel } }

@@ -11,7 +11,7 @@ import Quickshell.Services.Pipewire
 Singleton {
     id: root
 
-    property bool dnd: false
+    readonly property bool dnd: TimeTools.dnd
     // A shell overlay can temporarily take focus from the fullscreen client.
     readonly property bool fullscreen: ToplevelManager.activeToplevel?.fullscreen ?? Hyprland.focusedWorkspace?.hasFullscreen ?? false
     property bool resizing: false

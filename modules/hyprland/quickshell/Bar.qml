@@ -106,7 +106,7 @@ PanelWindow {
         anchors.leftMargin: 12
         visible: !!bar.monitor?.focused && label !== "" && labelLimit > 80
         label: Hyprland.activeToplevel?.title ?? ""
-        labelLimit: Math.max(0, Math.min(280, clock.x - x - 24))
+        labelLimit: Math.max(0, Math.min(280, clock.x - x - (TimeTools.active ? 44 : 24)))
         hint: "Window switcher · Right-click for overview"
         onClicked: bar.open("windows")
         onAlternate: bar.open("overview")
@@ -116,11 +116,16 @@ PanelWindow {
     Button {
         id: clock
         anchors.centerIn: parent
-        visible: controls.x > x + width + 6 && workspaces.x + workspaces.width < x - 6
+        visible: controls.x > x + width + 6 && workspaces.x + workspaces.width < x - (TimeTools.active ? 25 : 6)
         label: Desktop.resizing ? (bar.compact ? "RESIZE" : "RESIZE   ·   H J K L   ·   Esc") : Qt.formatDateTime(time.date, bar.compact ? "HH:mm" : "ddd d MMM   ·   HH:mm")
-        selected: bar.openPage === "calendar"
-        hint: "Calendar"
+        selected: bar.openPage === "calendar" || bar.openPage === "timer"
+        hint: (TimeTools.active ? TimeTools.display + "  ·  " : "") + "Calendar · Right-click for timer and stopwatch"
         onClicked: bar.open("calendar")
+        onAlternate: bar.open("timer")
+        TimeRing {
+            visible: TimeTools.active; width: 16; height: 16
+            anchors.right: parent.left; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
+        }
     }
 
     Row {
@@ -253,7 +258,7 @@ PanelWindow {
             foreground: Notices.unread ? Desktop.accent : Desktop.text
             hint: "Notifications · Right-click for do not disturb"
             onClicked: bar.open("notifications")
-            onAlternate: Desktop.dnd = !Desktop.dnd
+            onAlternate: TimeTools.toggleDnd()
         }
         Button {
             icon: "󰒓"

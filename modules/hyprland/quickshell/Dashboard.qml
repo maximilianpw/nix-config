@@ -67,7 +67,7 @@ Column {
             detail: active ? "Connected  ›" : "Manage  ›"
             onClicked: Desktop.launch(["desktop-tailscale", "menu"])
         }
-        SwitchTile { glyphName: "󰂛"; text: "Do not disturb"; active: Desktop.dnd; onClicked: Desktop.dnd = !Desktop.dnd }
+        SwitchTile { glyphName: "󰂛"; text: "Do not disturb"; active: Desktop.dnd; onClicked: TimeTools.toggleDnd() }
         SwitchTile {
             glyphName: "󰖔"; text: "Night light"; active: Desktop.nightlight.status.class === "on"
             onClicked: Quickshell.execDetached(["desktop-toggle", "nightlight"])
