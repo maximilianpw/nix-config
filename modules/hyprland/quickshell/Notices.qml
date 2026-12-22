@@ -40,8 +40,12 @@ Singleton {
         if (!n.transient && !n.lastGeneration) unread = true;
         if (!Desktop.dnd && !n.lastGeneration) {
             const others = popups.filter(p => p !== n);
-            const dropped = others[2];
-            popups = [n, ...others.slice(0, 2)];
+            // Like DankMaterialShell's NotificationService (LICENSE.DankMaterialShell),
+            // evict the oldest unhovered card, not the one being read.
+            const oldest = others.length - 1;
+            const evict = others[oldest] === hovered ? oldest - 1 : oldest;
+            const dropped = others.length >= 3 ? others.splice(evict, 1)[0] : null;
+            popups = [n, ...others];
             if (dropped?.transient) dropped.dismiss();
         }
     }
@@ -123,7 +127,7 @@ Singleton {
                     root.popups = root.popups.filter(p => p !== note);
                     if (reason === NotificationCloseReason.Expired && !note.transient) {
                         // Quickshell destroys the notification and its actions after this signal.
-                        const item = {appName: note.appName, summary: note.summary, body: note.body, receivedAt: root.timestamp(note)};
+                        const item = {appName: note.appName, desktopEntry: note.desktopEntry, summary: note.summary, body: note.body, receivedAt: root.timestamp(note)};
                         root.history = [item, ...root.history].slice(0, 50);
                     }
                     delete root.received[note.id];

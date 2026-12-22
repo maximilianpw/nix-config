@@ -38,6 +38,7 @@ Scope {
         }
         Column {
             id: stack
+            NotificationSwipeGroup { id: popupSwipes }
             // Without a bar to join, float the same cards 12px inside the screen.
             width: drop.width - 16; spacing: 5
             x: parent.width - width - (Desktop.fullscreen ? 12 : 8)
@@ -58,7 +59,7 @@ Scope {
                 }
                 NoticeCard {
                     required property var modelData
-                    note: modelData; width: stack.width; popup: true
+                    note: modelData; width: stack.width; popup: true; swipeGroup: popupSwipes
                     // A second arrival can interrupt the positioner's add transition.
                     NumberAnimation on reveal { from: 0; to: 1; duration: 145 }
                     RetainableLock { object: modelData; locked: true }

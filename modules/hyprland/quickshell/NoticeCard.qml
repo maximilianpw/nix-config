@@ -11,12 +11,11 @@ Squircle {
         if (note?.tracked) note.dismiss();
         else Notices.history = Notices.history.filter(item => item !== note);
     }
-    function slideAway() {
-        slide.to = x < 0 ? -width : width;
-        slide.start();
-    }
+    required property int index
+    required property NotificationSwipeGroup swipeGroup
     property real reveal: 1
-    opacity: reveal * (1 - Math.min(1, Math.abs(x) / Math.max(1, width)))
+    transform: Translate { x: swipe.offset }
+    opacity: reveal * (1 - Math.min(1, Math.abs(swipe.offset) / Math.max(1, width)))
     HoverHandler {
         enabled: card.popup
         onHoveredChanged: {
@@ -24,18 +23,11 @@ Squircle {
             else if (Notices.hovered === card.note) Notices.hovered = null;
         }
     }
-    DragHandler {
-        enabled: !slide.running
-        yAxis.enabled: false
-        onActiveChanged: if (!active) {
-            if (Math.abs(card.x) > card.width * 0.28) card.slideAway();
-            else snap.start();
-        } else snap.stop()
-    }
-    NumberAnimation { id: snap; target: card; property: "x"; to: 0; duration: 150; easing.type: Easing.OutCubic }
-    NumberAnimation {
-        id: slide; target: card; property: "x"; duration: 140; easing.type: Easing.OutCubic
-        onFinished: card.dismiss()
+    NotificationSwipeRow {
+        id: swipe
+        anchors.fill: parent
+        index: card.index; group: card.swipeGroup
+        onDismissed: card.dismiss()
     }
     readonly property var primary: note?.actions?.find(a => a.identifier === "default")
     readonly property bool critical: note?.urgency === NotificationUrgency.Critical
@@ -102,6 +94,6 @@ Squircle {
         anchors.right: parent.right; anchors.rightMargin: 5; y: 4
         compact: true; width: 28; height: 28; glyphName: "󰅖"; tint: hovered ? Desktop.text : Desktop.muted
         Accessible.name: "Dismiss"
-        onClicked: card.slideAway()
+        onClicked: swipe.dismiss()
     }
 }

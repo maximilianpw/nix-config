@@ -9,7 +9,8 @@ Column {
         const result = new Map();
         const notes = Notices.live.concat(Notices.history).sort((a, b) => Notices.timestamp(b) - Notices.timestamp(a));
         for (const note of notes) {
-            const app = note.appName || "Notification";
+            // DankMaterialShell Services/NotificationService.qml (LICENSE.DankMaterialShell).
+            const app = (note.desktopEntry || note.appName || "Notification").toLowerCase();
             if (!result.has(app)) result.set(app, []);
             result.get(app).push(note);
         }
@@ -55,10 +56,11 @@ Column {
             width: page.width; spacing: 6
             readonly property var notes: page.groups.get(modelData) ?? []
             property bool collapsed: false
+            NotificationSwipeGroup { id: groupSwipes }
             Tile {
                 width: parent.width; compact: true
                 glyphName: group.collapsed ? "󰅂" : "󰅀"
-                text: group.modelData + "   ·   " + group.notes.length
+                text: (group.notes[0]?.appName || group.modelData) + "   ·   " + group.notes.length
                 onClicked: group.collapsed = !group.collapsed
             }
             move: Transition { NumberAnimation { property: "y"; duration: 175; easing.type: Easing.OutCubic } }
@@ -66,7 +68,7 @@ Column {
                 model: ScriptModel { values: group.collapsed ? [] : group.notes; comparisonMode: ObjectComparison.Identity }
                 NoticeCard {
                     required property var modelData
-                    width: group.width; note: modelData
+                    width: group.width; note: modelData; swipeGroup: groupSwipes
                     age: page.age(Notices.timestamp(modelData))
                 }
             }
