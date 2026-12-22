@@ -18,7 +18,10 @@ Column {
     }
     Query { id: fleet; command: ["fleet", "list", "--json"] }
     Query { id: sessions; command: ["rex", "--autostart=false", "ls", "--json"] }
-    Query { id: agents; command: ["fleet", "agents", "--local", "--json"] }
+    Component.onCompleted: LocalAgents.refresh()
+    function openSession(id) {
+        Desktop.launch(["rex-rune", "rex://session?host=local&session=" + encodeURIComponent(id)]);
+    }
     Process {
         id: presence
         property var online: null
@@ -28,7 +31,7 @@ Column {
     }
     Timer {
         running: true; repeat: true; interval: 5000
-        onTriggered: { presence.running = true; sessions.running = true; agents.running = true; }
+        onTriggered: { presence.running = true; sessions.running = true; }
     }
     component Heading: Caption { width: root.width; mono: true; height: 24 }
     Heading { text: fleet.result ? "HOSTS   /   OPEN SHELL" : "FLEET UNAVAILABLE" }
@@ -49,15 +52,20 @@ Column {
     Heading { text: "LOCAL AGENTS" }
     Repeater {
         id: reports
-        model: agents.result?.filter(a => a.state !== "gone") ?? []
-        Caption {
+        model: LocalAgents.reports ?? []
+        Tile {
             required property var modelData
+            // An agent session is not necessarily a Rex session. Never infer one from a cwd.
+            readonly property bool linked: !!modelData.session && !!sessions.result?.sessions?.some(s => s.session_id === modelData.session)
             width: root.width
-            text: modelData.agent + "   ·   " + modelData.state + (modelData.cwd ? "   /   " + modelData.cwd.split("/").pop() : "")
-            color: modelData.state === "needs-input" ? Desktop.alert : Desktop.accent
+            text: modelData.name + (modelData.project ? "  ·  " + modelData.project : "")
+            detail: (modelData.state === "needs-input" ? "Needs input" : modelData.state) + (linked ? "   ·   Open Rex session" : "")
+            danger: modelData.state === "needs-input"
+            glyphName: linked ? "󰘔" : "󰚩"; enabled: linked; opacity: 1
+            onClicked: if (linked) root.openSession(modelData.session)
         }
     }
-    Caption { visible: !reports.count; text: agents.result ? "No reported activity" : "Agent status unavailable" }
+    Caption { visible: !reports.count; text: LocalAgents.reports ? "No reported activity" : "Agent status unavailable" }
     Heading { text: "REX   /   LOCAL SESSIONS" }
     Repeater {
         model: sessions.result?.sessions ?? []
@@ -65,7 +73,7 @@ Column {
             required property var modelData
             width: root.width; compact: true; glyphName: "󰘔"
             text: modelData.label || modelData.session_id
-            onClicked: Desktop.launch(["rex-rune", "rex://session?host=local&session=" + encodeURIComponent(modelData.session_id)])
+            onClicked: root.openSession(modelData.session_id)
         }
     }
     Caption { visible: !sessions.result?.sessions?.length; text: "No local sessions available" }

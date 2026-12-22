@@ -131,6 +131,30 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
 
         Button {
+            id: attention
+            visible: LocalAgents.waiting > 0 || LocalAgents.working > 0
+            selected: bar.openPage === "fleet"
+            implicitWidth: LocalAgents.waiting ? 46 : 26
+            Behavior on implicitWidth { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+            hint: LocalAgents.waiting + " waiting · " + LocalAgents.working + " running · Fleet & terminals"
+            onClicked: bar.open("fleet")
+            Row {
+                anchors.centerIn: parent; spacing: 5
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    id: pulse
+                    width: 7; height: 7; radius: 4; color: LocalAgents.waiting ? Desktop.alert : Desktop.accent
+                    SequentialAnimation on opacity {
+                        running: attention.visible && !LocalAgents.waiting; loops: Animation.Infinite
+                        NumberAnimation { from: 1; to: 0.35; duration: 1050; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1; duration: 1050; easing.type: Easing.InOutSine }
+                        onStopped: pulse.opacity = 1
+                    }
+                }
+                Caption { visible: LocalAgents.waiting > 0; text: LocalAgents.waiting; color: Desktop.alert; font.pixelSize: 13 }
+            }
+        }
+        Button {
             visible: !!Desktop.player?.isPlaying && !bar.compact
             icon: "󰎈"
             label: labelLimit ? Desktop.player?.trackTitle ?? "" : ""
