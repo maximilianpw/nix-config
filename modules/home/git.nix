@@ -25,6 +25,7 @@ in {
     git = {
       enable = true;
       lfs.enable = true;
+      includes = [{path = "~/.config/git/local";}];
       signing =
         {signByDefault = true;}
         // (
