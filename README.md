@@ -66,8 +66,8 @@ SOPS credentials.
    whole policy. Keep state, plans and terminal logs out of Git.
 
 Kim advertises `svc:roam` over HTTPS to the tailnet. Roam must list
-`roam.liger-shilling.ts.net` under Settings → Public address. Keep the
-Fleet SSH forward available until sign-in works from another device.
+`roam.liger-shilling.ts.net` under Settings → Public address. The desktop
+launchers open the HTTPS address from the homelab inventory directly.
 A NixOS rebuild configures Serve. It does not apply OpenTofu changes.
 The service API can overwrite a name, so verify that new names are unused
 before provisioning them.

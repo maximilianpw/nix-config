@@ -1,11 +1,14 @@
 # Home Manager modules shared by the macOS and Wayland desktops.
 {
+  homelab,
   isDarwin,
   lib,
   pkgs,
   ...
 }: let
-  roamClient = pkgs.callPackage ../packages/pi-roam-client.nix {target = "kim";};
+  roamClient = pkgs.callPackage ../packages/pi-roam-client.nix {
+    url = "${homelab.endpoints.roam.url}/";
+  };
 in {
   imports = [
     ../modules/cua-driver/home.nix
