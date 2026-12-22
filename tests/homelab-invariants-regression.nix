@@ -115,7 +115,7 @@ in
   ];
   assert expect.all "Spindle must fit two concurrent guests including both runner buffers" [
     (spindle.server.maxJobCount == 2)
-    (spindle.pipelines.workflowTimeout == "30m")
+    (spindle.pipelines.workflowTimeout == "90m")
     (spindle.pipelines.microvm.limits.workflow
       == {
         vcpus = 4;

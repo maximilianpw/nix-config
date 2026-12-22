@@ -159,7 +159,8 @@ in {
             runUploadMiB = 8 * 1024;
           };
         };
-        workflowTimeout = "30m";
+        # Nightly can hold one slot while five checks share the other, then deploy.
+        workflowTimeout = "90m";
         microvm = {
           imageDir = "${pkgs.linkFarm "spindle-images" {nixos = image;}}";
           limits.workflow = slot;
