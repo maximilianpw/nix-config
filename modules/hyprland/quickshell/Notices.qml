@@ -10,6 +10,10 @@ Singleton {
     property var popups: []
     property var history: []
     property bool unread: false
+    property var hovered: null
+    property var received: ({})
+    onPopupsChanged: if (hovered && !popups.includes(hovered)) hovered = null
+    function timestamp(note) { return note.receivedAt ?? received[note.id] ?? 0; }
     readonly property var live: server.trackedNotifications.values.filter(n => !n.transient).reverse()
     onLiveChanged: if (!live.length && !history.length) unread = false
     function hideAll() {
@@ -28,6 +32,10 @@ Singleton {
         n?.actions.find(a => a.identifier === "default")?.invoke();
     }
     function show(n) {
+        if (!n.transient) {
+            received[n.id] = Date.now();
+            receivedChanged();
+        }
         if (Desktop.page === "notifications") return;
         if (!n.transient && !n.lastGeneration) unread = true;
         if (!Desktop.dnd && !n.lastGeneration) {
@@ -71,21 +79,42 @@ Singleton {
         delegate: Timer {
             id: expiry
             required property var modelData
-            // D-Bus timeouts are milliseconds. Zero requests a persistent notification.
-            interval: modelData.expireTimeout > 0 ? modelData.expireTimeout : 6000
-            readonly property bool expires: modelData.expireTimeout !== 0 && (modelData.expireTimeout > 0 || modelData.urgency !== NotificationUrgency.Critical)
-            running: expires
+            // D-Bus timeouts are milliseconds. Preserve the remaining time on hover.
+            property real deadline: 0
+            readonly property bool held: root.hovered === modelData
+            function schedule() {
+                stop();
+                const timeout = modelData.expireTimeout;
+                if (timeout === 0 || (timeout < 0 && modelData.urgency === NotificationUrgency.Critical)) {
+                    deadline = 0;
+                    return;
+                }
+                interval = timeout > 0 ? timeout : 6000;
+                deadline = Date.now() + interval;
+                if (!held) start();
+            }
+            Component.onCompleted: schedule()
+            onHeldChanged: {
+                if (!deadline) return;
+                if (held) {
+                    stop();
+                    interval = Math.max(1, deadline - Date.now());
+                } else {
+                    deadline = Date.now() + interval;
+                    start();
+                }
+            }
             onTriggered: modelData.expire()
             property Connections events: Connections {
                 target: expiry.modelData
                 function updated() {
-                    if (expiry.expires) expiry.restart();
-                    else expiry.stop();
+                    expiry.schedule();
                     root.show(expiry.modelData);
                 }
                 function onSummaryChanged() { updated(); }
                 function onBodyChanged() { updated(); }
                 function onExpireTimeoutChanged() { updated(); }
+                function onUrgencyChanged() { updated(); }
                 function onHintsChanged() { updated(); }
                 function onActionsChanged() { updated(); }
                 function onImageChanged() { updated(); }
@@ -94,9 +123,10 @@ Singleton {
                     root.popups = root.popups.filter(p => p !== note);
                     if (reason === NotificationCloseReason.Expired && !note.transient) {
                         // Quickshell destroys the notification and its actions after this signal.
-                        const item = {appName: note.appName, summary: note.summary, body: note.body};
+                        const item = {appName: note.appName, summary: note.summary, body: note.body, receivedAt: root.timestamp(note)};
                         root.history = [item, ...root.history].slice(0, 50);
                     }
+                    delete root.received[note.id];
                 }
             }
         }

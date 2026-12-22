@@ -76,6 +76,10 @@ PanelWindow {
         id: sheet
         width: Math.min(panel.page === "overview" ? 1100 : panel.page === "shortcuts" ? 740 : 388, parent.width - 12)
         height: Math.min(parent.height - 12, body.implicitHeight + 72)
+        Behavior on height {
+            enabled: panel.page === "notifications" && panel.progress === 1
+            NumberAnimation { duration: 190; easing.type: Easing.OutCubic }
+        }
         x: panel.dockedRight ? parent.width - width : Math.round((parent.width - width) / 2)
         y: panel.centered ? Math.round((parent.height - height) / 2) : liquid.depth - height
         opacity: panel.centered ? 1 : liquid.contentOpacity

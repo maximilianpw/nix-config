@@ -60,7 +60,7 @@ Scope {
                     required property var modelData
                     note: modelData; width: stack.width; popup: true
                     // A second arrival can interrupt the positioner's add transition.
-                    NumberAnimation on opacity { from: 0; to: 1; duration: 145 }
+                    NumberAnimation on reveal { from: 0; to: 1; duration: 145 }
                     RetainableLock { object: modelData; locked: true }
                 }
             }
