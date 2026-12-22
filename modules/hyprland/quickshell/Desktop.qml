@@ -14,7 +14,6 @@ Singleton {
     property bool dnd: false
     // A shell overlay can temporarily take focus from the fullscreen client.
     readonly property bool fullscreen: ToplevelManager.activeToplevel?.fullscreen ?? Hyprland.focusedWorkspace?.hasFullscreen ?? false
-    readonly property bool popupsMuted: dnd || fullscreen
     property bool resizing: false
     Connections {
         target: Hyprland
