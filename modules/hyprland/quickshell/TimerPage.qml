@@ -4,6 +4,16 @@ import QtQuick.Controls
 Column {
     id: page
     spacing: 12
+    function shortcut(key) {
+        if (custom.activeFocus) return false;
+        switch (key) {
+        case Qt.Key_Space: if (start.enabled) TimeTools.toggle(); break;
+        case Qt.Key_L: TimeTools.lap(); break;
+        case Qt.Key_R: TimeTools.reset(); break;
+        default: return false;
+        }
+        return true;
+    }
     Row {
         spacing: 6
         Repeater {
@@ -14,7 +24,7 @@ Column {
                 width: (page.width - 6) / 2; compact: true; text: modelData
                 active: TimeTools.stopwatch === (index === 1)
                 enabled: !TimeTools.active || active
-                onClicked: TimeTools.stopwatch = index === 1
+                onClicked: { TimeTools.stopwatch = index === 1; page.forceActiveFocus(); }
             }
         }
     }
@@ -23,7 +33,11 @@ Column {
         TimeRing { anchors.centerIn: parent; width: 176; height: 176; thickness: 6 }
         Column {
             anchors.centerIn: parent
-            Caption { anchors.horizontalCenter: parent.horizontalCenter; mono: true; color: Desktop.text; font.pixelSize: TimeTools.display.length > 6 ? 24 : 32; text: TimeTools.display }
+            Caption {
+                anchors.horizontalCenter: parent.horizontalCenter; mono: true; color: Desktop.text
+                font.pixelSize: text.length > 8 ? 18 : text.length > 6 ? 24 : 32
+                text: TimeTools.stopwatch ? TimeTools.format(TimeTools.elapsed) : TimeTools.display
+            }
             Caption {
                 anchors.horizontalCenter: parent.horizontalCenter; color: Desktop.muted
                 text: TimeTools.finished ? "Finished" : TimeTools.running ? (TimeTools.stopwatch ? "Elapsed" : "Remaining") : TimeTools.active ? "Paused" : "Ready"
@@ -63,11 +77,23 @@ Column {
     Row {
         spacing: 8
         Tile {
-            width: page.width - 110; active: true
+            id: start
+            width: page.width - (TimeTools.stopwatch ? 220 : 110); active: true
             text: TimeTools.running ? "Pause" : TimeTools.finished ? "Restart" : TimeTools.active ? "Resume" : "Start"
             enabled: TimeTools.active || TimeTools.stopwatch || !custom.text || custom.acceptableInput
             onClicked: TimeTools.toggle()
         }
+        Tile { width: 102; text: "Lap"; visible: TimeTools.stopwatch; enabled: TimeTools.running; onClicked: TimeTools.lap() }
         Tile { width: 102; text: "Reset"; enabled: TimeTools.active; onClicked: TimeTools.reset() }
+    }
+    Repeater {
+        model: TimeTools.laps
+        Row {
+            required property int index
+            required property real modelData
+            width: page.width
+            Caption { width: parent.width / 2; text: "Lap " + (TimeTools.laps.length - parent.index); color: Desktop.muted }
+            Caption { width: parent.width / 2; horizontalAlignment: Text.AlignRight; mono: true; color: Desktop.text; text: TimeTools.format(parent.modelData) }
+        }
     }
 }

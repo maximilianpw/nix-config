@@ -92,7 +92,10 @@ PanelWindow {
         }
         Keys.onEscapePressed: Desktop.page = ""
         Keys.onPressed: event => {
-            if (!body.item || event.isAutoRepeat || event.modifiers !== Qt.NoModifier) return;
+            if (!body.item || event.modifiers !== Qt.NoModifier) return;
+            if (panel.page === "calendar") event.accepted = body.item.shortcut(event.key);
+            if (event.isAutoRepeat) return;
+            if (panel.page === "timer") event.accepted = body.item.shortcut(event.key);
             if (panel.page === "session") event.accepted = body.item.shortcut(event.text);
             if (panel.page === "overview" && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
                 event.accepted = true;
