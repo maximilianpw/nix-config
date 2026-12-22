@@ -25,7 +25,7 @@ in
       ln -s ${pkgs.writeShellScript "fleet" ''
         case "$*" in
           'list --json') echo '{"hosts":[{"name":"laptop","current":true},{"name":"lab"}]}' ;;
-          'agents --local --json') echo '[{"agent":"pi","state":"needs-input","cwd":"/tmp/test"}]' ;;
+          'agents --local --json') echo '[{"agent":"pi","state":"needs-input","cwd":"/tmp/test","session_id":"session:test"},{"agent":"runner","state":"running"}]' ;;
           'pick --all --where online') echo laptop ;;
           *) exit 1 ;;
         esac

@@ -29,17 +29,26 @@ done
 wait "$client"
 ipc panel shortcuts
 until [[ -f shortcuts-listed ]]; do sleep 0.05; done
+# Only the local activity indicator runs before opening Fleet.
+until [[ -f fleet-agents ]]; do sleep 0.05; done
+[[ ! -f fleet-list && ! -f fleet-pick && ! -f sessions-listed ]]
 ipc panel fleet
-until [[ -f fleet-list && -f fleet-agents && -f fleet-pick && -f sessions-listed ]]; do sleep 0.05; done
+until [[ -f fleet-list && -f fleet-pick && -f sessions-listed ]]; do sleep 0.05; done
 ipc screenshot "$HOME/.config/quickshell/desktop/wallpapers/futuristic-journey-simon-stalenhag.jpg"
 ipc panel system
 sleep 1.2 # Exercise the first CPU/network deltas.
-for page in calendar audio network bluetooth power media overview tray windows session notifications; do
+notify-send -t 0 -a Mail 'First message' 'One'
+notify-send -t 0 -a Mail 'Second message' 'Two'
+for page in calendar timer audio network bluetooth power media overview tray windows session notifications; do
   ipc panel "$page"
 done
+sleep 0.4 # Render both the live group and expired history before clearing.
 ipc clear
 ipc toggleDnd
+ipc osd volume
+ipc osd microphone
 ipc osd brightness
+sleep 0.3
 # Missing system services are expected. Binding and component errors are not.
 grep -q 'Configuration Loaded' shell.log
 if grep -E '@[^ ]+[.]qml|Failed to load configuration|ReferenceError|TypeError' shell.log; then
