@@ -30,7 +30,9 @@ hl.config({
 		glow = {
 			enabled = true,
 			range = 10,
-			render_power = 3,
+			-- Hyprland dims the glow around rounded corners; a steeper falloff than 1
+			-- makes it look cut off there.
+			render_power = 1,
 			color = "rgba(d3d6e039)",
 			color_inactive = "rgba(ffffff00)",
 		},
