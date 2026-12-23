@@ -32,6 +32,7 @@
   };
   # Recyclarr 8.6's progress display crops against a zero-height console in
   # systemd and redirected output. Let the table overflow instead of crashing.
+  # Drop this at 9.x, which skips the display when output is not interactive.
   recyclarrPackage = pkgs.recyclarr.overrideAttrs (old: {
     postPatch =
       (old.postPatch or "")
