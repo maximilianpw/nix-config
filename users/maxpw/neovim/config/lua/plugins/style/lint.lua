@@ -33,11 +33,16 @@ return {
         terraform = { "tflint" },
         text = { "vale" },
         nix = { "nix" },
+        blood = { "blood" },
       }
 
       --- Get the effective linter list for a buffer, including dynamic JS/TS linters
       local function get_linters(bufnr)
         local ft = vim.bo[bufnr].filetype
+        -- blood lint reads the package from disk, so unsaved edits would shift its spans.
+        if ft == "blood" and vim.bo[bufnr].modified then
+          return {}
+        end
         local configured = lint.linters_by_ft[ft]
         local linters = configured and vim.list_slice(configured) or {}
         if vim.tbl_contains(js_ts_fts, ft) and tooling.runs_oxlint(bufnr) then
