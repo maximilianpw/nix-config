@@ -1,4 +1,4 @@
-"""Run with python3 tests/starship-prompt-test.py; requires jj, git and starship."""
+"""Run by the starship-prompt-regression check, or directly with jj, git and starship on PATH."""
 
 import os
 from pathlib import Path

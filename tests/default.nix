@@ -31,6 +31,19 @@
       home = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
       stackPackage = self.packages.x86_64-linux.jj-stack;
     };
+    workspaces-regression = import ./workspaces-regression.nix {
+      inherit lib;
+      inherit (self.nixosConfigurations.kim) pkgs;
+      package = self.packages.x86_64-linux.workspaces;
+    };
+    opencode-quota-regression = import ./opencode-quota-regression.nix {
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    };
+    starship-prompt-regression = import ./starship-prompt-regression.nix {
+      inherit lib;
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      home = self.nixosConfigurations.kim.config.home-manager.users.maxpw;
+    };
     # Upstream runs tests in the package build and memory-heavy lint separately.
     leerr-package = inputs.leerr.packages.x86_64-linux.default;
     leerr-lint = inputs.leerr.checks.x86_64-linux.lint;
