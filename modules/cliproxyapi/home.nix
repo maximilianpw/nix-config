@@ -42,6 +42,7 @@
   routedModels = {
     "gpt-6.3-astra" = "GPT-6.3 Astra";
     "gpt-6.2-sol" = "GPT-6.2 Sol";
+    "claude-opus-5-6" = "Claude Opus 5.6";
     "claude-opus-5-5" = "Claude Opus 5.5";
     "claude-fable-5-2" = "Claude Fable 5.2";
   };
