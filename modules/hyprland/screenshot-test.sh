@@ -38,8 +38,7 @@ stub satty '
 if [[ $2 == - ]]; then [[ $(cat) == PNG ]]; fi
 echo "satty $*" >>"$TEST_LOG"'
 
-stub qs 'echo "qs $*" >>"$TEST_LOG"'
-export DESKTOP_SHELL=waybar
+stub qs 'echo "qs $*" >>"$TEST_LOG"; exit "${TEST_QS_EXIT:-0}"'
 export PATH="$tmpdir/bin:$PATH" HOME="$tmpdir/home" TEST_DIR="$tmpdir" TEST_LOG="$log"
 
 cat >"$tmpdir/monitors.json" <<'EOF'
@@ -70,9 +69,10 @@ reset() {
 }
 
 # Region: only windows on visible workspaces are offered, the shot is saved
-# and copied, and the notification's Edit action opens satty on that file.
+# and copied, and without a running bar the notification's Edit action opens
+# satty on that file.
 reset
-TEST_REGION="10,20 300x200" TEST_ACTION=edit bash "$script" region
+TEST_REGION="10,20 300x200" TEST_ACTION=edit TEST_QS_EXIT=1 bash "$script" region
 wait
 [[ $(cat "$tmpdir/slurp.stdin") == $'0,0 800x600\n1800,40 400x300' ]] ||
   fail "slurp boxes: $(cat "$tmpdir/slurp.stdin")"
@@ -89,14 +89,10 @@ reset
 bash "$script" region
 ! grep -q '^grim' "$log" || fail "grim ran after cancel"
 
-# Output captures the focused monitor.
+# Output captures the focused monitor and previews it in the bar.
 reset
 bash "$script" output
-wait
 grep -q '^grim -o eDP-1 ' "$log" || fail "output monitor"
-
-reset
-DESKTOP_SHELL=quickshell bash "$script" output
 shot=$(find "$tmpdir/home/Pictures" -name 'shot-*.png')
 grep -Fxq "qs ipc -c desktop call bar screenshot $shot" "$log" || fail "preview IPC"
 ! grep -F "notify-send" "$log" | grep -Fq "$shot" || fail "duplicate notification"

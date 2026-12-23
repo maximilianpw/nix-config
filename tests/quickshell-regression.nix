@@ -6,7 +6,6 @@
   probe = pkgs.writeShellScript "desktop-probe" "echo '{}'";
 in
   assert quickshell.enable && quickshell.activeConfig == "desktop";
-  assert !home.services.swaync.enable && !home.services.hyprpaper.enable && !home.services.swayosd.enable;
     pkgs.runCommand "quickshell-regression" {
       nativeBuildInputs = [quickshell.package pkgs.sway pkgs.dbus pkgs.libnotify pkgs.brightnessctl pkgs.procps];
     } ''

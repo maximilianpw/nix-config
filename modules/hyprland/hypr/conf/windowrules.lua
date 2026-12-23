@@ -86,11 +86,7 @@ hypr.layer_rules({
 		ignore_alpha = 0.1,
 		no_anim = true,
 	},
-	{ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.2 },
-	{ match = { namespace = "waybar" }, no_anim = true },
 	{ match = { namespace = "vicinae" }, blur = true, ignore_alpha = 0, no_anim = true },
-	{ match = { namespace = "swaync.*" }, blur = true, ignore_alpha = 0.1 },
-	{ match = { namespace = "wlogout" }, blur = true, dim_around = true },
 })
 
 -- Workspace assignments
@@ -114,7 +110,7 @@ hypr.workspace_rules({
 	{ workspace = "8", monitor = monitors.internal },
 	{ workspace = "9", monitor = monitors.internal },
 	-- Keep the normal outer gap for single-window workspaces so there is
-	-- visible separation between tiled windows and the top Waybar layer.
+	-- visible separation between tiled windows and the top bar layer.
 	{ workspace = "f[1]s[false]", gaps_out = 0, gaps_in = 0 },
 })
 

@@ -1,6 +1,6 @@
 {pkgs, ...}: {
   home.packages = with pkgs; [
-    # Nerd/symbols (terminal, waybar, icons)
+    # Nerd/symbols (terminal, bar, icons)
     nerd-fonts.jetbrains-mono
     nerd-fonts.fira-code
     maple-mono.NF

@@ -10,7 +10,6 @@ edit() {
   satty --filename "$1" --output-filename "$file" --copy-command wl-copy --early-exit
 }
 
-: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 umask 077
 mode="${1:-region}"
 case "$mode" in
@@ -56,7 +55,7 @@ select_region() {
 
 saved() {
   wl-copy --type image/png <"$file"
-  if [[ $DESKTOP_SHELL == quickshell ]] && qs ipc -c desktop call bar screenshot "$file" >/dev/null 2>&1; then
+  if qs ipc -c desktop call bar screenshot "$file" >/dev/null 2>&1; then
     return
   fi
   (

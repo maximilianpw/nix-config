@@ -16,8 +16,6 @@
     export XCURSOR_SIZE=24
   '';
 
-  inherit (osConfig.custom.hyprland) shell;
-  quickshell = shell == "quickshell";
   sessionActions =
     builtins.filter (a: hostRecord.lockScreen || a.label != "lock")
     (builtins.fromJSON (builtins.readFile ./session-actions.json));
@@ -28,24 +26,18 @@
     ln -s ${pkgs.writeText "session-actions.json" (builtins.toJSON sessionActions)} $out/session-actions.json
   '';
   nightlightTemperature = 3700;
-  palette = builtins.readFile ./waybar/themes/mechabar.css;
 
   script = name: runtimeInputs:
     pkgs.writeShellApplication {
       inherit name runtimeInputs;
       text = ''
-        export DESKTOP_SHELL=${shell}
         exec ${lib.getExe pkgs.bash} ${./${name}.sh} "$@"
       '';
     };
 
-  hostLua =
-    lib.optionalString hostRecord.lockScreen ''
-      hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
-    ''
-    + ''
-      return "${shell}"
-    '';
+  hostLua = lib.optionalString hostRecord.lockScreen ''
+    hl.bind("SUPER + ESCAPE", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
+  '';
 
   # Query system power, ignoring discharging Bluetooth peripherals.
   onBattery = "busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery";
@@ -96,52 +88,34 @@ in {
         name = "desktop-toggle";
         runtimeInputs = [pkgs.libnotify pkgs.systemd];
         text = ''
-          export DESKTOP_SHELL=${shell}
           export NIGHTLIGHT_TEMPERATURE=${toString nightlightTemperature}
           exec ${lib.getExe pkgs.bash} ${./desktop-toggle.sh} "$@"
         '';
       })
-    ]
-    ++ lib.optional (!quickshell) pkgs.wlogout
-    ++ lib.optionals quickshell [
+
       pkgs.cava
       pkgs.procps
-      (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./waybar/scripts/network))
-      (pkgs.writeShellScriptBin "desktop-tailscale" ''
-        export DESKTOP_SHELL=quickshell
-        ${builtins.readFile ./waybar/scripts/tailscale}
-      '')
+      (pkgs.writeShellScriptBin "desktop-network" (builtins.readFile ./network.sh))
+      (pkgs.writeShellScriptBin "desktop-tailscale" (builtins.readFile ./tailscale.sh))
     ]
     ++ lib.optionals hostRecord.lockScreen [
       pkgs.hyprlock
     ];
 
-  programs = {
-    quickshell = lib.mkIf quickshell {
-      enable = true;
-      configs = {inherit desktop;};
-      activeConfig = "desktop";
-      systemd.enable = true;
-    };
-    waybar = lib.mkIf (!quickshell) {
-      enable = true;
-      # 0.16 detects the Lua dispatcher used by Hyprland 0.57. Stable's
-      # workspace buttons still send the legacy dispatch protocol.
-      package = pkgs.unstable.waybar;
-      systemd.enable = true;
-    };
+  programs.quickshell = {
+    enable = true;
+    configs = {inherit desktop;};
+    activeConfig = "desktop";
+    systemd.enable = true;
   };
 
   systemd.user.services = lib.mkMerge [
-    (lib.mkIf quickshell {
+    {
       quickshell.Unit = {
         PartOf = [config.wayland.systemd.target];
         X-Restart-Triggers = ["${desktop}"];
       };
-    })
-    (lib.mkIf (!quickshell) {
-      waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
-    })
+    }
     (lib.mkIf osConfig.services.upower.enable {
       panel-mode-for-power = {
         Unit = {
@@ -170,16 +144,6 @@ in {
   ];
 
   services = {
-    hyprpaper.enable = !quickshell;
-
-    swaync = lib.mkIf (!quickshell) {
-      enable = true;
-      settings = builtins.fromJSON (builtins.readFile ./swaync/config.json);
-      style = palette + builtins.readFile ./swaync/style.css;
-    };
-
-    swayosd.enable = !quickshell;
-
     # Fixed times rather than gammastep's solar elevation; SUPER + SHIFT + N
     # overrides until the next profile change.
     hyprsunset = {
@@ -230,18 +194,7 @@ in {
   };
 
   xdg.configFile =
-    lib.optionalAttrs (!quickshell) {
-      "waybar".source = ./waybar;
-      "waybar".recursive = true;
-      "wlogout/layout".text = lib.concatMapStringsSep "\n" builtins.toJSON sessionActions;
-      "wlogout/colors.css".text = palette + builtins.readFile ./wlogout/colors.css;
-      "wlogout/style.css".text =
-        builtins.replaceStrings
-        ["@WLOGOUT_ICONS@"]
-        ["${pkgs.wlogout}/share/wlogout/icons"]
-        (builtins.readFile ./wlogout/style.css);
-    }
-    // (homeFiles.symlinkDir {
+    (homeFiles.symlinkDir {
       dir = ./hypr;
       outOfStoreDir = hyprConfigPath;
       prefix = "hypr";

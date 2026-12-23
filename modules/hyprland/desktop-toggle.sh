@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 : "${NIGHTLIGHT_TEMPERATURE:?NIGHTLIGHT_TEMPERATURE must be set}"
-
-NIGHTLIGHT_SIGNAL=10
-IDLE_SIGNAL=11
 
 usage() {
   echo "usage: desktop-toggle {nightlight|idle} [toggle|status]" >&2
@@ -17,11 +13,7 @@ action="${2:-toggle}"
 [[ $action == toggle || $action == status ]] || usage
 
 refresh_bar() {
-  if [[ $DESKTOP_SHELL == quickshell ]]; then
-    qs ipc -c desktop call bar refresh "$feature" >/dev/null 2>&1 || true
-  else
-    systemctl --user kill --kill-whom=main --signal="RTMIN+$1" waybar.service 2>/dev/null || true
-  fi
+  qs ipc -c desktop call bar refresh "$feature" >/dev/null 2>&1 || true
 }
 
 announce() {
@@ -63,7 +55,7 @@ nightlight() {
     hyprctl hyprsunset temperature "$NIGHTLIGHT_TEMPERATURE" >/dev/null
     announce "Night light on"
   fi
-  refresh_bar "$NIGHTLIGHT_SIGNAL"
+  refresh_bar
 }
 
 # Holding a systemd idle inhibitor, rather than stopping hypridle, keeps its
@@ -90,7 +82,7 @@ idle() {
       systemd-inhibit --what=idle --who=desktop-toggle --why="Stay awake" sleep 2h
     announce "Staying awake: idle lock paused for 2h"
   fi
-  refresh_bar "$IDLE_SIGNAL"
+  refresh_bar
 }
 
 case "$feature" in

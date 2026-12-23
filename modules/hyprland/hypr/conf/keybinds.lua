@@ -7,8 +7,7 @@ local toggles = require("conf.toggles")
 local mod = hypr.mod
 local hyper = hypr.hyper
 local dsp = hl.dsp
-local shell = require("host")
-local quickshell = shell == "quickshell"
+require("host")
 local desktop = "qs ipc -c desktop call bar "
 
 -- Rune manages tabs and panes, but native windows belong to Hyprland.
@@ -90,7 +89,7 @@ hypr.combo_binds(mod .. " + CTRL + SHIFT", {
 -- Tab through windows
 hypr.combo_binds(mod, {
 	{ "Tab", dsp.window.cycle_next({}), "Next window" },
-	{ quickshell and "CTRL + Tab" or "SHIFT + Tab", dsp.window.cycle_next({ prev = true }), "Previous window" },
+	{ "CTRL + Tab", dsp.window.cycle_next({ prev = true }), "Previous window" },
 })
 
 -- Grouped/tabbed windows
@@ -130,7 +129,7 @@ hypr.exec_combo_binds(mod, {
 	{ "SPACE", "vicinae vicinae://toggle", "Launcher" },
 	{ "E", "nautilus", "Files" },
 	{ "SHIFT + E", "ghostty -e yazi", "Files (yazi)" },
-	{ "Slash", quickshell and desktop .. "panel shortcuts" or "keybinds-menu", "Show keybindings" },
+	{ "Slash", desktop .. "panel shortcuts", "Show keybindings" },
 })
 
 -- Hyper key = Caps Lock held (tap = Escape, via keyd).
@@ -158,27 +157,16 @@ hypr.exec_combo_binds(mod, {
 	{ "CTRL + I", "desktop-toggle idle", "Toggle stay awake for 2 hours" },
 })
 
-if quickshell then
-	hypr.exec_combo_binds(mod, {
-		{ "SHIFT + Tab", desktop .. "panel overview", "Workspace overview" },
-		{ "X", desktop .. "panel controls", "Control centre" },
-		{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
-		{ "N", desktop .. "panel notifications", "Notification centre" },
-		{ "Comma", desktop .. "dismiss", "Dismiss visible notifications" },
-		{ "SHIFT + Comma", desktop .. "clear", "Clear notification history" },
-		{ "CTRL + Comma", desktop .. "toggleDnd", "Toggle do not disturb" },
-		{ "ALT + Comma", desktop .. "invoke", "Run latest notification's action" },
-	})
-else
-	hypr.exec_combo_binds(mod, {
-		{ "SHIFT + ESCAPE", "wlogout -p layer-shell", "Power menu" },
-		{ "N", "swaync-client -t -sw", "Notification centre" },
-		{ "Comma", "swaync-client --close-latest -sw", "Dismiss latest notification" },
-		{ "SHIFT + Comma", "swaync-client -C -sw", "Dismiss all notifications" },
-		{ "CTRL + Comma", "swaync-client -d -sw", "Toggle do not disturb" },
-		{ "ALT + Comma", "swaync-client -a 0 -sw", "Run latest notification's action" },
-	})
-end
+hypr.exec_combo_binds(mod, {
+	{ "SHIFT + Tab", desktop .. "panel overview", "Workspace overview" },
+	{ "X", desktop .. "panel controls", "Control centre" },
+	{ "SHIFT + ESCAPE", desktop .. "panel session", "Power menu" },
+	{ "N", desktop .. "panel notifications", "Notification centre" },
+	{ "Comma", desktop .. "dismiss", "Dismiss visible notifications" },
+	{ "SHIFT + Comma", desktop .. "clear", "Clear notification history" },
+	{ "CTRL + Comma", desktop .. "toggleDnd", "Toggle do not disturb" },
+	{ "ALT + Comma", desktop .. "invoke", "Run latest notification's action" },
+})
 
 -- Screenshots
 hypr.exec_combo_binds(mod, {
@@ -194,10 +182,7 @@ hypr.bind("Print", dsp.exec_cmd("screenshot region"), "Screenshot region or wind
 -- ==========
 -- ALT steps volume by 1% instead of 5%.
 -- The hardware keys still work while the shell is restarting.
-local function osd(command, args, kind)
-	if not quickshell then
-		return dsp.exec_cmd("swayosd-client " .. args)
-	end
+local function osd(command, kind)
 	return dsp.exec_cmd(command .. " && " .. desktop .. "osd " .. (kind or "volume"))
 end
 
@@ -205,49 +190,49 @@ local repeatable = { locked = true, repeating = true }
 hypr.binds({
 	{
 		"XF86AudioRaiseVolume",
-		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+", "--output-volume +5 --max-volume 100"),
+		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
 		"Volume up",
 		repeatable,
 	},
 	{
 		"XF86AudioLowerVolume",
-		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", "--output-volume -5"),
+		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 		"Volume down",
 		repeatable,
 	},
 	{
 		"ALT + XF86AudioRaiseVolume",
-		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+", "--output-volume +1 --max-volume 100"),
+		osd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+"),
 		"Volume up 1%",
 		repeatable,
 	},
 	{
 		"ALT + XF86AudioLowerVolume",
-		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-", "--output-volume -1"),
+		osd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-"),
 		"Volume down 1%",
 		repeatable,
 	},
 	{
 		"XF86AudioMute",
-		osd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "--output-volume mute-toggle"),
+		osd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
 		"Mute",
 		{ locked = true },
 	},
 	{
 		"XF86AudioMicMute",
-		osd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "--input-volume mute-toggle", "microphone"),
+		osd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", "microphone"),
 		"Mute microphone",
 		{ locked = true },
 	},
 	{
 		"XF86MonBrightnessUp",
-		osd("brightnessctl -q -c backlight set +5%", "--brightness +5", "brightness"),
+		osd("brightnessctl -q -c backlight set +5%", "brightness"),
 		"Brightness up",
 		repeatable,
 	},
 	{
 		"XF86MonBrightnessDown",
-		osd("brightnessctl -q -c backlight -n set 5%-", "--brightness -5 --min-brightness 1", "brightness"),
+		osd("brightnessctl -q -c backlight -n set 5%-", "brightness"),
 		"Brightness down",
 		repeatable,
 	},

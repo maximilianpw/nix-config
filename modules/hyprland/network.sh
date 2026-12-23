@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Waybar handles status via netlink. Only collect details when the menu opens;
+# Only collect details when the menu opens;
 # NetworkManager clients own authentication, including prompting for secrets.
 show_details() {
   nmcli -f GENERAL.DEVICE,GENERAL.STATE,GENERAL.CONNECTION,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS device show |

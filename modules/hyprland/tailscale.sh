@@ -1,11 +1,10 @@
 #!/usr/bin/env sh
 set -eu
 
-# Waybar port of Omarchy's native Tailscale bar widget:
+# Port of Omarchy's native Tailscale bar widget:
 # https://github.com/basecamp/omarchy/tree/1b6ab15331bfc88eb66746021d9e32c976ed438a/shell/plugins/panels/tailscale
 
 icon="⠿"
-waybar_signal=8
 
 notify() {
   if command -v notify-send >/dev/null 2>&1; then
@@ -14,11 +13,7 @@ notify() {
 }
 
 refresh_bar() {
-  if [ "${DESKTOP_SHELL:-}" = quickshell ]; then
-    qs ipc -c desktop call bar refresh tailscale >/dev/null 2>&1 || true
-  else
-    systemctl --user kill --kill-whom=main --signal="RTMIN+$waybar_signal" waybar.service 2>/dev/null || true
-  fi
+  qs ipc -c desktop call bar refresh tailscale >/dev/null 2>&1 || true
 }
 
 status_json() {

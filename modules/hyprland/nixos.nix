@@ -8,14 +8,7 @@
 }: let
   cfg = config.custom.hyprland;
 in {
-  options.custom.hyprland = {
-    enable = lib.mkEnableOption "Hyprland with greetd";
-    shell = lib.mkOption {
-      type = lib.types.enum ["waybar" "quickshell"];
-      default = "waybar";
-      description = "Desktop shell and its matching session services.";
-    };
-  };
+  options.custom.hyprland.enable = lib.mkEnableOption "Hyprland with greetd";
 
   config = lib.mkIf cfg.enable {
     programs.hyprland = {

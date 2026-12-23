@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 unit=screen-record.service
 refresh() {
-  if [[ $DESKTOP_SHELL == quickshell ]]; then
-    qs ipc -c desktop call bar refresh recording >/dev/null 2>&1 || true
-  else
-    systemctl --user kill --kill-whom=main --signal=RTMIN+12 waybar.service 2>/dev/null || true
-  fi
+  qs ipc -c desktop call bar refresh recording >/dev/null 2>&1 || true
 }
 
 case "${1:-toggle}" in
@@ -25,7 +20,7 @@ case "${1:-toggle}" in
     fi
     exit 0 ;;
   capture)
-    # Inside the transient unit: Waybar can now query the active state.
+    # Inside the transient unit: the bar can now query the active state.
     shift
     refresh
     exec wf-recorder "$@" ;;

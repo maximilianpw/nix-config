@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-# Waybar's service kills its remaining children when hyprshutdown closes
+# The bar's service kills its remaining children when hyprshutdown closes
 # the bar. The helper and its post-exit command must share a separate scope.
 jq -e -f /dev/stdin session-actions.json >/dev/null <<'JQ'
   INDEX(.label) | map_values(.action) |
@@ -14,4 +14,4 @@ jq -e -f /dev/stdin session-actions.json >/dev/null <<'JQ'
   .suspend == "systemctl suspend"
 JQ
 
-echo 'wlogout power menu tests passed'
+echo 'session action tests passed'

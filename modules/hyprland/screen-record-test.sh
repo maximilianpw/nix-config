@@ -3,7 +3,6 @@ set -euo pipefail
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
-export DESKTOP_SHELL=waybar
 export PATH="$tmpdir:$PATH" HOME="$tmpdir/home with spaces" LOG="$tmpdir/log"
 cp "$(dirname "${BASH_SOURCE[0]}")/screen-record.sh" "$tmpdir/screen-record"
 cat >"$tmpdir/slurp" <<'EOF'
@@ -17,7 +16,6 @@ case "$*" in
   '--user --quiet is-active screen-record.service') [[ -f $LOG.active ]] ;;
   '--user show screen-record.service --property=Description --value') grep '^--description=' "$LOG.unit" | cut -d= -f2 ;;
   '--user stop screen-record.service') rm "$LOG.active" ;;
-  '--user kill --kill-whom=main --signal=RTMIN+12 waybar.service') echo refresh >>"$LOG" ;;
   *) exit 99 ;;
 esac
 EOF
@@ -59,11 +57,11 @@ screen-record
 grep -qx -- '--property=KillSignal=SIGINT' "$LOG.unit"
 grep -qx -- '--property=PartOf=graphical-session.target' "$LOG.unit"
 [[ $(wc -l <"$LOG.args") == 4 ]] # no microphone by default
-[[ $(grep -cx refresh "$LOG") == 2 ]]
-grep -q 'Recording saved' "$LOG"
-DESKTOP_SHELL=quickshell screen-record mic
-grep -qx -- '--audio' "$LOG.args"
 [[ $(grep -cx 'qs ipc -c desktop call bar refresh recording' "$LOG") == 2 ]]
+grep -q 'Recording saved' "$LOG"
+screen-record mic
+grep -qx -- '--audio' "$LOG.args"
+[[ $(grep -cx 'qs ipc -c desktop call bar refresh recording' "$LOG") == 4 ]]
 
 touch "$LOG.active"
 screen-record
