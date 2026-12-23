@@ -119,6 +119,19 @@ inputs: [
       inherit (prev.stdenv.hostPlatform) system;
       config.allowUnfree = true;
     };
+    # cloudflared 2026.12.2 requires Go 1.27.5, which nixpkgs-unstable does
+    # not have yet. Falls back to unstable's Go once it catches up.
+    cloudflaredGo =
+      if prev.lib.versionOlder unstable.go_1_27.version "1.27.5"
+      then
+        unstable.go_1_27.overrideAttrs (_: rec {
+          version = "1.27.5";
+          src = prev.fetchurl {
+            url = "https://go.dev/dl/go${version}.src.tar.gz";
+            hash = "sha256-cri6xmlmaxpycG8HA7q/iTbzFhg6/UzcR5rbKlmzR3k=";
+          };
+        })
+      else unstable.go_1_27;
   in {
     # Expose the full unstable channel for consumers that need a single
     # unstable package without shadowing the stable one globally (which
@@ -129,18 +142,21 @@ inputs: [
     inherit (unstable) ngrok;
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
-    cloudflared = unstable.cloudflared.overrideAttrs (_: let
-      version = "2026.12.2";
-    in {
-      inherit version;
-      src = prev.fetchFromGitHub {
-        owner = "cloudflare";
-        repo = "cloudflared";
-        tag = version;
-        hash = "sha256-wupswtS0u24O02DHMFqgRUuPObNW1ZG3FKsM4WoE2bA=";
-      };
-      vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
-    });
+    cloudflared =
+      (unstable.cloudflared.override {
+        buildGoModule = unstable.buildGo127Module.override {go = cloudflaredGo;};
+      }).overrideAttrs (_: let
+        version = "2026.12.2";
+      in {
+        inherit version;
+        src = prev.fetchFromGitHub {
+          owner = "cloudflare";
+          repo = "cloudflared";
+          tag = version;
+          hash = "sha256-wupswtS0u24O02DHMFqgRUuPObNW1ZG3FKsM4WoE2bA=";
+        };
+        vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
+      });
     # 1.106.3 adds ML-KEM-768 to WireGuard handshakes between upgraded peers
     # (store-now-decrypt-later protection). nixpkgs' two patches are already
     # in this tag. Drop the pin once nixpkgs-unstable reaches 1.106.3; until
