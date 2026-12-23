@@ -9,6 +9,7 @@
   config,
   currentSystemUser,
   lib,
+  pkgs,
   ...
 }: let
   home = config.users.users.${currentSystemUser}.home;
@@ -24,6 +25,10 @@
   # Amp discovers plugins by scanning its plugin directory, so copy them as
   # real files; everything else is a read-only link into the store.
   isCopied = lib.hasPrefix ".config/amp/plugins/";
+  copied = {
+    type = "copy";
+    permissions = "644";
+  };
 
   hmTargets = map (file: file.target) (builtins.filter (file: file.enable) (builtins.attrValues config.home-manager.users.${currentSystemUser}.home.file));
   hjemTargets = builtins.attrNames config.hjem.users.${currentSystemUser}.files;
@@ -48,12 +53,11 @@ in {
       lib.genAttrs paths (
         path:
           {source = managed + "/${path}";}
-          // lib.optionalAttrs (isCopied path) {
-            type = "copy";
-            permissions = "644";
-          }
+          // lib.optionalAttrs (isCopied path) copied
       )
       // {
+        # From the CLI's own source, so plugin and CLI always match.
+        ".config/amp/plugins/plannotator.ts" = {source = "${pkgs.plannotator.src}/apps/amp-plugin/plannotator.ts";} // copied;
         ".config/glow/glow.yml".text = ''
           # Catppuccin Mocha Glamour style managed alongside this file.
           style: "${home}/.config/glow/catppuccin-mocha.json"
