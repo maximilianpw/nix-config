@@ -19,6 +19,10 @@ in {
   # and direct Claude command so newly launched Pi processes receive the same
   # explicit routing.
   launchd.user.envVariables = {
+    # OpenCode's desktop app turns its updater off when it runs from the Nix
+    # store, but Home Manager copies it out. An update there would leave it newer
+    # than opencode2 and its background server.
+    OPENCODE_DISABLE_AUTOUPDATE = "1";
     CLIPROXYAPI_ROOT_URL = cliProxy.publicBaseUrl;
     CLIPROXYAPI_API_KEY_FILE = cliProxy.publicApiKeyPath;
     PI_CLAUDE_CODE_COMMAND = "/Users/${currentSystemUser}/.local/bin/claude-direct";
