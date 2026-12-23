@@ -28,8 +28,6 @@
   environment = {
     # Determinate Nix includes this file from its generated /etc/nix/nix.conf.
     # This is the only way to get settings into the daemon while nix.enable = false.
-    # One-time migration: if activation complains the file already exists, run
-    #   sudo mv /etc/nix/nix.custom.conf /etc/nix/nix.custom.conf.before-nix-darwin
     etc."nix/nix.custom.conf".text = ''
       trusted-users = root max-vev
       extra-substituters = https://devenv.cachix.org https://maximilianpw.cachix.org https://cache.numtide.com

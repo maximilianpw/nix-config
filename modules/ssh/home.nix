@@ -49,8 +49,6 @@ in {
     ];
 
     sessionVariables = lib.mkIf isDarwin {
-      # See: https://github.com/NixOS/nixpkgs/issues/390751
-      DISPLAY = "nixpkgs-390751";
       SSH_AUTH_SOCK = "${config.home.homeDirectory}/.1password/agent.sock";
     };
   };
