@@ -20,7 +20,13 @@ in {
   config = lib.mkIf cfg.enable {
     programs.hyprland = {
       enable = true;
-      package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+      # Upstream reads VERSION through the package's filtered source, which
+      # read-only evaluation (`nix flake check --no-build`) never writes to the
+      # store. Read it from the input instead; the derivation is unchanged.
+      # Drop this once upstream's nix/default.nix stops reading finalAttrs.src.
+      package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland.overrideAttrs (old: {
+        env = old.env // {GIT_TAG = "v${lib.trim (builtins.readFile "${inputs.hyprland}/VERSION")}";};
+      });
       portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
       withUWSM = true;
       xwayland.enable = true;
