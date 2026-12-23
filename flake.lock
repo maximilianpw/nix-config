@@ -57,6 +57,18 @@
         "type": "github"
       }
     },
+    "blood-recipe": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-0YAzXOFy1EO/UvvUFz6zaHFcCr1PaoJm+zwJMan6VkM=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -1525,6 +1537,7 @@
     "root": {
       "inputs": {
         "agent-tools": "agent-tools",
+        "blood-recipe": "blood-recipe",
         "disko": "disko",
         "fenix": "fenix",
         "fleet": "fleet",

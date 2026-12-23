@@ -16,5 +16,7 @@ _: {
 
   home-manager.sharedModules = [
     {services.poweralertd.enable = true;}
+    # 2.2 GiB with its Clang toolchain, so only the host that writes Blood gets it.
+    ({pkgs, ...}: {home.packages = [pkgs.blood];})
   ];
 }

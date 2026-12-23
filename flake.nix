@@ -5,6 +5,13 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
+    # nixpkgs' blood recipe alone, from the commit that added it (#606197).
+    # Drop this once nixpkgs-unstable has blood; overlays.nix prefers that.
+    blood-recipe = {
+      url = "file+https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix";
+      flake = false;
+    };
+
     # Nix packaging was added after v0.1.7; keep its Python 3.14 package set.
     jj-stack.url = "github:bos/jj-stack/12d7f973856145208b1b118bd5d9f1dce3cf5d65";
 

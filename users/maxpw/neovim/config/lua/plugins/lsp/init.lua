@@ -79,6 +79,7 @@ return {
         "astro",
         "bashls",
         "biome",
+        "blood",
         "cssls",
         "dockerls",
         "eslint",

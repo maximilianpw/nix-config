@@ -188,6 +188,8 @@ inputs: [
       home-assistant-custom-lovelace-modules
       jujutsu
       ;
+    # Drop the fallback and its input once nixpkgs-unstable has blood.
+    blood = unstable.blood or (unstable.callPackage inputs.blood-recipe.outPath {});
     openmono = final.callPackage ./packages/openmono.nix {};
     openmono-nerd = final.callPackage ./packages/openmono-nerd.nix {};
     crypt-mail = final.callPackage ./packages/crypt-mail.nix {};

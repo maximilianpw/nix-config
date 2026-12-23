@@ -3,6 +3,8 @@
 {
   luaLoader.enable = true;
 
+  filetype.extension.blood = "blood";
+
   globals = {
     # Must be set before any mapping is defined.
     mapleader = " ";
