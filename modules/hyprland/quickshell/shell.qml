@@ -31,7 +31,8 @@ ShellRoot {
                 Image {
                     anchors.fill: parent
                     anchors.margins: Desktop.frame
-                    anchors.topMargin: Desktop.barHeight
+                    // Match the window gap below the bar too, or a strip with its own corner curve shows above tiled windows.
+                    anchors.topMargin: Desktop.barHeight + Desktop.frame
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     source: Qt.resolvedUrl("wallpapers/futuristic-journey-simon-stalenhag" + (width > height * 1.9 ? "-wide" : "") + ".jpg")
