@@ -25,7 +25,7 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     fleet = {
-      url = "git+https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu?ref=refs/tags/v2.1.1";
+      url = "git+https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu?ref=refs/tags/v2.1.2";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
