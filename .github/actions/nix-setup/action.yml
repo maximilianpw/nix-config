@@ -8,6 +8,11 @@ inputs:
 runs:
   using: composite
   steps:
+    # Ubuntu's AppArmor policy denies unprivileged user namespaces, which
+    # packages that run bubblewrap while building (graphite-cli) need.
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
     - uses: DeterminateSystems/determinate-nix-action@8d87e8d5e5b8a8309d4281094560f127d9a265f1 # v3
       with:
         # The hosts' caches (modules/nixos/nix-settings.nix). Without llm-agents'
