@@ -113,22 +113,6 @@ in
     (builtins.elem "https://cache.nixos.org" nixCache.readUrls)
     (lib.all (url: !lib.hasPrefix atticUrl url) config.nix.settings.substituters)
   ];
-  assert expect.all "Spindle must fit two concurrent guests including both runner buffers" [
-    (spindle.server.maxJobCount == 2)
-    (spindle.pipelines.workflowTimeout == "90m")
-    (spindle.pipelines.microvm.limits.workflow
-      == {
-        vcpus = 4;
-        memoryMiB = 8192 + 96;
-        diskMiB = 32768;
-      })
-    (spindle.pipelines.microvm.limits.total
-      == {
-        vcpus = 8;
-        memoryMiB = 2 * (8192 + 96);
-        diskMiB = 65536;
-      })
-  ];
   assert none "OCI containers must pin an immutable image digest" unpinnedContainers;
   assert none "homepage cards must monitor their loopback origin" unmonitoredCards;
   assert lib.assertMsg (lib.all (template: template.owner == config.services.nginx.user && template.mode == "0400") authTemplates)

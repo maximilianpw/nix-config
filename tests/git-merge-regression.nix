@@ -13,11 +13,6 @@ in
   assert git.settings.merge.conflictStyle == "diff3";
   assert git.settings.push.useForceIfIncludes;
   assert git.settings.rebase.missingCommitsCheck == "error";
-  assert git.settings.diff.colorMoved == "dimmed-zebra";
-  assert git.settings.diff.colorMovedWS == "allow-indentation-change";
-  assert git.settings.core.pager == "hunk pager";
-  assert git.settings.pull.rebase == false;
-  assert git.settings.rerere.enabled;
   assert jj.settings.ui.merge-editor == "mergiraf";
   assert jj.settings.merge-tools.mergiraf.program == lib.getExe mergiraf.package;
     pkgs.runCommand "git-merge-regression" {

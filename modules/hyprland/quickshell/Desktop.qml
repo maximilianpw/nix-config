@@ -43,7 +43,8 @@ Singleton {
     // Cubic control points measured from the corner; 0.45 would be circular.
     readonly property real cornerInset: 0.23
     readonly property int barHeight: 38
-    readonly property int frame: 6
+    // One more than Hyprland's gaps_out: fractional scaling otherwise leaves a line of wallpaper along window edges.
+    readonly property int frame: 7
     readonly property string hostname: host.text().trim()
     FileView { id: host; path: "/proc/sys/kernel/hostname" }
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]

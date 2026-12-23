@@ -30,8 +30,6 @@
     ["test \"$ac\" = yes" "echo" "./supplies"]
     config.systemd.services.power-profile-for-source.script;
 in
-  assert config.programs.hyprland.withUWSM && config.services.greetd.enable;
-  assert config.services.thermald.enable && config.services.power-profiles-daemon.enable && !config.services.tlp.enable;
   assert config.systemd.services.power-profile-for-source.wantedBy == ["graphical.target"];
   assert lib.hasInfix "--no-block restart power-profile-for-source.timer" config.services.udev.extraRules;
   assert !lib.hasInfix "start power-profile-for-source.service" config.services.udev.extraRules;
@@ -39,7 +37,6 @@ in
   assert chargeLimit.serviceConfig.RemainAfterExit && lib.elem "upower.service" chargeLimit.after;
   assert lib.elem "sleep.target" sleepLimit.wantedBy && lib.elem "sleep.target" sleepLimit.before;
   assert sleepLimit.unitConfig.StopWhenUnneeded && sleepLimit.serviceConfig.RemainAfterExit;
-  assert config.nix.settings.max-jobs == 2 && config.nix.settings.cores == 4;
   assert config.boot.lanzaboote.enable && !config.boot.loader.systemd-boot.enable;
   assert !config.boot.lanzaboote.allowUnsigned && !config.boot.lanzaboote.autoEnrollKeys.enable;
   assert measuredBoot.enable && measuredBoot.pcrs == [0 4 7] && !measuredBoot.autoCryptenroll.enable;

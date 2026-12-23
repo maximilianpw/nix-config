@@ -46,7 +46,7 @@ check-scripts: ## Run shell syntax, ShellCheck, and safety regression tests
 	@command -v shellcheck >/dev/null || { echo "shellcheck not on PATH; run inside 'nix develop'" >&2; exit 1; }
 	@set -e; for script in $(SHELL_SCRIPTS); do bash -n "$$script"; done
 	@shellcheck --severity=warning $(SHELL_SCRIPTS)
-	@set -e; for test in $(SCRIPT_TESTS); do bash "$$test" || { echo "FAILED: $$test" >&2; exit 1; }; done
+	@printf '%s\n' $(SCRIPT_TESTS) | xargs -P 8 -n 1 sh -c 'out=$$(bash "$$0" 2>&1) && echo "ok: $$0" || { printf "%s\nFAILED: %s\n" "$$out" "$$0" >&2; exit 1; }'
 
 check-linux: ## Evaluate every x86_64-linux check (forces regression assertions on any host)
 	@$(SCRIPT_DIR)/dev/check-linux-eval.sh

@@ -23,13 +23,9 @@ hl.config({
 			ignore_opacity = true,
 		},
 
-		glow = {
-			enabled = true,
-			range = 10,
-			render_power = 3,
-			color = "rgba(d3d6e039)",
-			color_inactive = "rgba(ffffff00)",
-		},
+		-- The default shadow (#1a1a1a) is lighter than the desktop frame, so it
+		-- reads as a grey halo around windows.
+		shadow = { enabled = false },
 	},
 })
 
