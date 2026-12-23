@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -57,6 +58,11 @@
       partOf = ["fwupd.service"];
       wantedBy = ["fwupd.service"];
     };
+
+    # tailscaled reports ready before it has addresses, and Rex exits when its
+    # tailnet:// listener finds none, which fails any switch that restarts
+    # tailscaled. Stay below the 90s start timeout so the wait reports itself.
+    services.rex-login-server.serviceConfig.ExecStartPre = "${lib.getExe config.services.tailscale.package} wait --timeout=60s";
 
     # Hardware watchdog (SP5100 TCO): auto-reboot if the kernel hard-hangs,
     # instead of staying down until someone walks over to the box.
