@@ -399,16 +399,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797719500,
-        "narHash": "sha256-x6j5bnVDMbjpt/vwRdWw3YFRdE7ZsuWLhZJuXhUm944=",
-        "ref": "refs/tags/v1.1.0",
-        "rev": "2e89f95c0d976dfd3c2a9bd117d020a440bfb5f5",
-        "revCount": 74,
+        "lastModified": 1798059786,
+        "narHash": "sha256-EkXQD7uJoxL2yRXmqbIiV/7nCwB7cu/Phd+vMhDvEm8=",
+        "ref": "refs/tags/v2.1.0",
+        "rev": "f957fdddf9b416c542fc863175f1e18d73daa927",
+        "revCount": 85,
         "type": "git",
         "url": "https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu"
       },
       "original": {
-        "ref": "refs/tags/v1.1.0",
+        "ref": "refs/tags/v2.1.0",
         "type": "git",
         "url": "https://tangled.org/did:plc:hgwwcgbf7wbgnplnbov473yu"
       }

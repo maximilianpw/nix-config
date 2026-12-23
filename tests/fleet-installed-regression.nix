@@ -66,7 +66,7 @@ in
   ];
   assert lib.assertMsg (kimFleetAgents == {})
   "Kim must not install launchd Fleet agents";
-  assert expect.all "Joyce must use the Rust runner while preserving the managed launchd labels" [
+  assert expect.all "Joyce must use the packaged runner while preserving the managed launchd labels" [
     (builtins.attrNames fleetAgents == ["fleet-tunnel-3000" "fleet-tunnel-5173"])
     (agent3000.config.Label == "org.nix-community.home.fleet-tunnel-3000")
     (agent5173.config.Label == "org.nix-community.home.fleet-tunnel-5173")

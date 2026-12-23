@@ -168,7 +168,7 @@
     )
     managedTunnels);
 
-  # Closed v1 runtime projection for the standalone Rust CLI. Inventory keys
+  # Closed v1 runtime projection for the standalone CLI. Inventory keys
   # and alias tokens are ssh_target values; host.hostName is display_target
   # only. SSH identities stay out of this schema.
   mkAliasTargetTriple = token: {
