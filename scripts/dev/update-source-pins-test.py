@@ -105,9 +105,9 @@ sys.stdout.write(response)
                 for commit in re.findall(rf'"{re.escape(prefix)}([0-9a-f]{{40}})"', self.read("flake.nix")):
                     self.respond(["gh", "api", f"repos/{repo}/compare/v9.10.0...{commit}"], {"status": "behind"})
 
-    def pin_herdr_to_commit(self):
+    def pin_portfolio_tracker_to_commit(self):
         path = self.root / "flake.nix"
-        text, count = re.subn(r'(\bherdr = \{\n)(?:\s*#[^\n]*\n)*(\s*url = ")[^"]+', rf'\1      # Waiting on an unreleased fix.\n\2github:ogulcancelik/herdr/{REVISION}', path.read_text())
+        text, count = re.subn(r'(\bportfolio-tracker = \{\n)(?:\s*#[^\n]*\n)*(\s*url = ")[^"]+', rf'\1      # Waiting on an unreleased fix.\n\2github:maximilianpw/portfolio-tracker/{REVISION}', path.read_text())
         self.assertEqual(count, 1)
         path.write_text(text)
 
@@ -180,16 +180,16 @@ sys.stdout.write(response)
         self.assertEqual(updated, self.read("flake.nix"))
 
     def test_unreleased_commit_pin_waits_for_a_release_containing_it(self):
-        self.pin_herdr_to_commit()
+        self.pin_portfolio_tracker_to_commit()
         self.prepare_inputs()
-        compare = ["gh", "api", f"repos/ogulcancelik/herdr/compare/v9.10.0...{REVISION}"]
+        compare = ["gh", "api", f"repos/maximilianpw/portfolio-tracker/compare/v9.10.0...{REVISION}"]
         self.respond(compare, {"status": "ahead"})
         result = self.run_group("flake-inputs")
-        self.assertIn(f"github:ogulcancelik/herdr/{REVISION}", self.read("flake.nix"))
+        self.assertIn(f"github:maximilianpw/portfolio-tracker/{REVISION}", self.read("flake.nix"))
         self.assertIn("keeping unreleased commit", result.stdout)
         self.respond(compare, {"status": "behind"})
         self.run_group("flake-inputs")
-        self.assertIn("# Waiting on an unreleased fix.\n      url = \"github:ogulcancelik/herdr/v9.10.0\"", self.read("flake.nix"))
+        self.assertIn("# Waiting on an unreleased fix.\n      url = \"github:maximilianpw/portfolio-tracker/v9.10.0\"", self.read("flake.nix"))
 
     def test_tangled_commit_pin_requires_a_stable_tag_containing_the_fix(self):
         self.prepare_inputs()
