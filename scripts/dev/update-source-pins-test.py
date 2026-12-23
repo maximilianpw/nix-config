@@ -289,9 +289,9 @@ sys.stdout.write(response)
         digest = "ab" * 32
         url = f"/release/crypt/files/{digest}/Crypt-linux-x64.deb"
         target = {"url": url, "sha256": digest}
-        release = {"version": "0.0.0-dev-999999", "targets": {"linux-x64-deb": target}}
-        feed = {"schema": 1, "app": "crypt", "artifact": "desktop", "channel": "dev", "release": release}
-        request = ["curl", "-fsS", "https://anoma.ly/release/crypt/desktop/dev.json"]
+        release = {"version": "999.0.0", "targets": {"linux-x64-deb": target}}
+        feed = {"schema": 1, "app": "crypt", "artifact": "desktop", "channel": "stable", "release": release}
+        request = ["curl", "-fsS", "https://anoma.ly/release/crypt/desktop/stable.json"]
         self.respond(request, feed)
         self.prefetch("https://anoma.ly" + url, {"hash": "sha256-" + "A" * 43 + "="})
         original = self.read(filename)
@@ -300,14 +300,14 @@ sys.stdout.write(response)
         self.prefetch("https://anoma.ly" + url)
         self.run_group("crypt-mail")
         updated = self.read(filename)
-        for value in ("0.0.0+dev999999", "https://anoma.ly" + url, HASH):
+        for value in ('version = "999.0.0"', "https://anoma.ly" + url, HASH):
             self.assertIn(value, updated)
         self.prefetch("https://anoma.ly" + url, 1)
         self.run_group("crypt-mail")
         target["url"] = "/wrong.deb"
         self.respond(request, feed)
         self.assertIn("download path", self.run_group("crypt-mail", success=False).stderr)
-        release["version"] = "0.0.0-dev-1"
+        release["version"] = "0.0.1"
         self.respond(request, feed)
         self.assertIn("refusing downgrade", self.run_group("crypt-mail", success=False).stderr)
         self.assertEqual(updated, self.read(filename))

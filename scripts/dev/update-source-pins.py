@@ -313,15 +313,12 @@ def update_elyx():
 def update_crypt_mail():
     path = ROOT / "packages/crypt-mail.nix"
     original = path.read_text()
-    feed = json.loads(command("curl", "-fsS", "https://anoma.ly/release/crypt/desktop/dev.json", timeout=60))
-    if (feed["schema"], feed["app"], feed["artifact"], feed["channel"]) != (1, "crypt", "desktop", "dev"):
+    feed = json.loads(command("curl", "-fsS", "https://anoma.ly/release/crypt/desktop/stable.json", timeout=60))
+    if (feed["schema"], feed["app"], feed["artifact"], feed["channel"]) != (1, "crypt", "desktop", "stable"):
         raise ValueError("unexpected Crypt desktop release feed")
     release = feed["release"]
-    # Crypt's Debian package rewrites 0.0.0-dev-N to 0.0.0+devN.
-    tag = require_match(r"0\.0\.0-dev-[1-9]\d*", release["version"], "Crypt dev build")
-    current = require_match(r"0\.0\.0\+dev[1-9]\d*", package_version(original), "Crypt pin")
-    build = tag.split("-")[-1]
-    if int(build) < int(current.split("+dev")[1]):
+    version = require_match(r"\d+\.\d+\.\d+", release["version"], "Crypt version")
+    if stable_version(version) < stable_version(package_version(original)):
         raise ValueError("Crypt release is older than current pin; refusing downgrade")
     target = release["targets"]["linux-x64-deb"]
     digest = require_match(r"[a-f0-9]{64}", target["sha256"], "Crypt SHA-256")
@@ -329,7 +326,6 @@ def update_crypt_mail():
         raise ValueError("unexpected Crypt download path")
     url = "https://anoma.ly" + target["url"]
     sri = "sha256-" + base64.b64encode(bytes.fromhex(digest)).decode()
-    version = "0.0.0+dev" + build
     updated = replace_once(original, r'^  version = "[^"]+";', f'  version = "{version}";')
     updated = replace_once(updated, r'^    url = "[^"]+";', f'    url = "{url}";')
     updated = replace_once(updated, r'^    hash = "[^"]+";', f'    hash = "{sri}";')
