@@ -107,6 +107,8 @@
 in
   assert lib.assertMsg (backsUpPaperlessConsume && builtins.elem "/srv/paperless/media" backup.paths)
   "the backup must preserve Paperless pending inputs and database-route media";
+  assert lib.assertMsg (builtins.elem "/home/maxpw/.local/state/nix-config/tailscale" backup.paths)
+  "the backup must preserve the OpenTofu state for the tailnet";
   assert lib.assertMsg canWriteHomeAssistantArchive
   "the sandboxed Borg unit must be able to write the quiesced Home Assistant archive";
   assert lib.assertMsg (archivesT3CodeArtifact && excludesLiveT3CodeState && canWriteT3CodeArtifact)

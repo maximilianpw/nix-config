@@ -33,6 +33,7 @@
     "${homeDir}/.local/share"
     "${homeDir}/.ssh"
     "${homeDir}/.gnupg"
+    "${homeDir}/.local/state/nix-config/tailscale"
     # Preserve broad system identity/state coverage while recovery owners are
     # made explicit service by service in the typed inventory.
     "/var/lib"
@@ -204,6 +205,8 @@ in {
         "**/.git/objects"
         "**/__pycache__"
         "**/.cache"
+        # OpenTofu downloads its providers again from the tracked lock file.
+        "${homeDir}/.local/state/nix-config/tailscale/data"
         # /var/lib is in `paths`, but these are huge, high-churn, and
         # reproducible: container layers, VM disk images, LLM model blobs.
         "/var/lib/docker"
