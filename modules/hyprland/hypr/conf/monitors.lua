@@ -7,15 +7,27 @@ local INTERNAL = "eDP-1"
 local DESK = "desc:BNQ BenQ RD280U"
 local INTERNAL_POSITION = "2400x400"
 local LID_STATE = "/proc/acpi/button/lid/LID0/state"
+local AC_ONLINE = "/sys/class/power_supply/ACAD/online"
+-- Framework rates the panel's battery life at 60 Hz; 120 Hz stays for AC.
+local BATTERY_MODE = "2880x1920@60"
+
+local function read(path)
+	local file = io.open(path, "r")
+	if not file then
+		return nil
+	end
+	local contents = file:read("a")
+	file:close()
+	return contents
+end
 
 local function lid_closed()
-	local file = io.open(LID_STATE, "r")
-	if not file then
-		return false
-	end
-	local state = file:read("a")
-	file:close()
-	return state:find("closed") ~= nil
+	local state = read(LID_STATE)
+	return state ~= nil and state:find("closed") ~= nil
+end
+
+local function on_battery()
+	return read(AC_ONLINE) == "0\n"
 end
 
 local function external_connected()
@@ -29,10 +41,11 @@ end
 
 -- Framework 13 internal panel; off while docked with the lid shut. Evaluated
 -- on every load so a reload in clamshell mode does not light the panel back up.
+-- home.nix reapplies it when UPower reports a power-source change.
 local function apply_internal()
 	hl.monitor({
 		output = INTERNAL,
-		mode = "preferred",
+		mode = on_battery() and BATTERY_MODE or "preferred",
 		position = INTERNAL_POSITION,
 		scale = "1.6",
 		disabled = lid_closed() and external_connected(),
@@ -78,4 +91,4 @@ end, { locked = true, description = "Lid closed: lock, or turn the panel off whe
 
 hl.bind("switch:off:Lid Switch", apply_internal, { locked = true, description = "Lid opened: turn the panel back on" })
 
-return { internal = INTERNAL, desk = DESK }
+return { internal = INTERNAL, desk = DESK, apply_internal = apply_internal }

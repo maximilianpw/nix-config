@@ -142,6 +142,31 @@ in {
     (lib.mkIf (!quickshell) {
       waybar.Unit.X-Reload-Triggers = ["${./waybar}"];
     })
+    (lib.mkIf osConfig.services.upower.enable {
+      panel-mode-for-power = {
+        Unit = {
+          Description = "Reapply the internal panel mode when the power source changes";
+          After = [config.wayland.systemd.target];
+          PartOf = [config.wayland.systemd.target];
+        };
+        Service = {
+          ExecStart = lib.getExe (pkgs.writeShellApplication {
+            name = "panel-mode-for-power";
+            runtimeInputs = [pkgs.glib osConfig.programs.hyprland.package];
+            text = ''
+              gdbus monitor --system --dest org.freedesktop.UPower --object-path /org/freedesktop/UPower |
+                while read -r line; do
+                  case $line in
+                  *OnBattery*) hyprctl eval 'package.loaded["conf.monitors"].apply_internal()' ;;
+                  esac
+                done
+            '';
+          });
+          Restart = "on-failure";
+        };
+        Install.WantedBy = [config.wayland.systemd.target];
+      };
+    })
   ];
 
   services = {
