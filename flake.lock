@@ -60,13 +60,13 @@
     "blood-recipe": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-0YAzXOFy1EO/UvvUFz6zaHFcCr1PaoJm+zwJMan6VkM=",
+        "narHash": "sha256-X4H9d6bjlgG7uyU7uXAUX7bucrtAue31kT+h140MOGg=",
         "type": "file",
-        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix"
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix"
       },
       "original": {
         "type": "file",
-        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix"
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix"
       }
     },
     "bun2nix": {

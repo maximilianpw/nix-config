@@ -5,10 +5,11 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
-    # nixpkgs' blood recipe alone, from the commit that added it (#606197).
-    # Drop this once nixpkgs-unstable has blood; overlays.nix prefers that.
+    # nixpkgs' blood recipe alone, from the commit that added macOS support
+    # (#606273). nixpkgs then reverted it as too immature (#606380). Drop this
+    # if nixpkgs-unstable gets blood back; overlays.nix prefers that.
     blood-recipe = {
-      url = "file+https://raw.githubusercontent.com/NixOS/nixpkgs/ec88a98cc3b4457f3446fdb44804beeca62323fe/pkgs/by-name/bl/blood/package.nix";
+      url = "file+https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix";
       flake = false;
     };
 

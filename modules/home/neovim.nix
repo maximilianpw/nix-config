@@ -17,6 +17,9 @@ in {
     editor.nvim
     viAliases
     pkgs.lazygit-nvim-edit
+    # Compiler and `blood lsp`; on the normal PATH so terminals share it. It
+    # switches to the toolchain a project's package.blood pins.
+    pkgs.blood
   ];
   home.shellAliases.vimdiff = "nvim -d";
   # EDITOR/VISUAL are set in users/maxpw/home.nix for every host.
