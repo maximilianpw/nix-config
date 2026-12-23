@@ -3,9 +3,8 @@
 set -euo pipefail
 
 # CI cannot fetch the private homelab-mcp and food-tracker-src inputs, and must
-# not build them or the proprietary rex input: Kim's CI builds are
-# pushed to a public Cachix cache. Relock the CI checkout onto the public stubs before any other nix
-# command. The rewritten flake.lock is CI-local and must never be committed.
+# not fetch the proprietary rex input. Relock the CI checkout onto the public
+# stubs before any other nix command. The rewritten flake.lock is CI-local and must never be committed.
 nix flake lock \
   --override-input homelab-mcp path:./tests/stubs/homelab-mcp \
   --override-input rex path:./tests/stubs/rex \

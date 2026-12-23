@@ -22,7 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -61,7 +60,6 @@ jobs:
         run: nix flake check --no-build --no-write-lock-file --override-input homelab-mcp path:./tests/stubs/homelab-mcp --override-input rex path:./tests/stubs/rex --override-input food-tracker-src path:./tests/stubs/food-tracker
 
       - name: Open pull request
-        id: create-pull-request
         uses: peter-evans/create-pull-request@15733dbdfeedb4f7fdb73d13c6f5ac83b710fab8 # v8.1.2
         with:
           branch: ${{ steps.selection.outputs.branch }}
@@ -71,23 +69,6 @@ jobs:
           body: |
             Refresh of `flake.lock` for: ${{ steps.selection.outputs.names }}.
 
-            The workflow evaluates the updated flake before opening this PR,
-            then dispatches lightweight CI checks on this branch. Full host
-            builds require a separate manual CI run with full_builds enabled.
-            Merge and host activation remain manual.
+            The workflow evaluates the updated flake before opening this PR.
+            No CI runs on it here. Merge and host activation remain manual.
           delete-branch: true
-
-      - name: Dispatch lightweight CI for the update branch
-        if: steps.create-pull-request.outputs.pull-request-operation == 'created' || steps.create-pull-request.outputs.pull-request-operation == 'updated'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          UPDATE_BRANCH: ${{ steps.create-pull-request.outputs.pull-request-branch }}
-        run: |
-          for attempt in 1 2 3 4 5; do
-            if gh workflow run ci.yml --ref "$UPDATE_BRANCH" -f full_builds=false; then
-              exit 0
-            fi
-            echo "CI dispatch attempt $attempt failed; retrying" >&2
-            sleep 5
-          done
-          exit 1

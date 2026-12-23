@@ -1,8 +1,7 @@
 {
   # Public stand-in for the proprietary rex input, used only by CI through
-  # `nix flake lock --override-input rex path:./tests/stubs/rex`. CI pushes
-  # Kim's builds to a public Cachix cache, so the proprietary binary must never
-  # be fetched or built there. Mirror the options
+  # `nix flake lock --override-input rex path:./tests/stubs/rex`. The
+  # proprietary binary must never be fetched or built there. Mirror the options
   # this repository sets from the real nixos-module.nix and
   # home-manager-module.nix when they change; the service is inert.
   description = "CI stub for the proprietary Rex flake";
