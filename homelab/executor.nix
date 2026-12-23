@@ -4,7 +4,7 @@
   ...
 }: let
   inherit (homelab.publicEndpoints) executor;
-  image = "ghcr.io/usefulsoftwareco/executor-selfhost@sha256:9a2f99dcc85ad0f05aba58f2e9c5894d8c22bf2c5ad97c4fb68c70b53f141a20";
+  image = "ghcr.io/usefulsoftwareco/executor-selfhost@sha256:948d20218fcc4e24f78cd326422bd9c86dc7d81aca99d24e828c2ea8fef4462b";
 in {
   custom.backup.applicationVersions.executor = image;
 

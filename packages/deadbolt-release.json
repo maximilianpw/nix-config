@@ -1,21 +1,21 @@
 {
-  "version": "0.0.0-dev-366",
+  "version": "0.0.0-dev-369",
   "sources": {
     "x86_64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/fcd1c37219455865d9a11e62d07561c0f220ccddcc0094b6a0bf057a2adaefd2/deadbolt-0.0.0-dev-366-linux-x64.tar.gz",
-      "hash": "sha256-/NHDchlFWGXZoR5i0HVhwPIgzN3MAJS2oL8Feira79I="
+      "url": "https://anoma.ly/release/deadbolt/files/235b5ef393fb25229dc325fef90191e235d876377d99168d145d0896996ae069/deadbolt-0.0.0-dev-369-linux-x64.tar.gz",
+      "hash": "sha256-I1te85P7JSKdwyX++QGR4jXYdjd9mRaNFF0Ilplq4Gk="
     },
     "aarch64-linux": {
-      "url": "https://anoma.ly/release/deadbolt/files/92d5927f6184fe23f22793441d2e88aa7ff1757881b032ede95e55e4f74c013e/deadbolt-0.0.0-dev-366-linux-arm64.tar.gz",
-      "hash": "sha256-ktWSf2GE/iPyJ5NEHS6Iqn/xdXiBsDLt6V5V5PdMAT4="
+      "url": "https://anoma.ly/release/deadbolt/files/14889758d4037bdd12cd3f73a4dd9b2b7057ea0e56b96504fcea745d0a1a38dd/deadbolt-0.0.0-dev-369-linux-arm64.tar.gz",
+      "hash": "sha256-FIiXWNQDe90SzT9zpN2bK3BX6g5WuWUE/Op0XQoaON0="
     },
     "aarch64-darwin": {
-      "url": "https://anoma.ly/release/deadbolt/files/d9ea1ff2340eac6bffe31c5f74274b07ff103ccf14a933a6ab77e12ad37f9d9a/Deadbolt-0.0.0-dev-366-macos-universal.zip",
-      "hash": "sha256-2eof8jQOrGv/4xxfdCdLB/8QPM8UqTOmq3fhKtN/nZo="
+      "url": "https://anoma.ly/release/deadbolt/files/f6c26156440c7bf7ca4eee42922343e46cf2408e47fead8edb4bf404568e8d04/Deadbolt-0.0.0-dev-369-macos-universal.zip",
+      "hash": "sha256-9sJhVkQMe/fKTu5CkiND5GzyQI5H/q2O20v0BFaOjQQ="
     }
   },
   "extension": {
-    "url": "https://anoma.ly/release/deadbolt/files/a27b8f8aeef2784948c49be2e295a3881675f80a7c6e9a3590f6054861bb3aa7/deadbolt-extension-0.0.0-dev-366.zip",
-    "hash": "sha256-onuPiu7yeElIxJvi4pWjiBZ1+Ap8bpo1kPYFSGG7Oqc="
+    "url": "https://anoma.ly/release/deadbolt/files/cab666732053c383b7568562b2a09b53214ea4b9a5561b054828523418452a48/deadbolt-extension-0.0.0-dev-369.zip",
+    "hash": "sha256-yrZmcyBTw4O3VoVisqCbUyFOpLmlVhsFSChSNBhFKkg="
   }
 }

@@ -13,12 +13,12 @@
 }:
 stdenv.mkDerivation {
   pname = "crypt-mail";
-  version = "0.0.0+dev26";
+  version = "0.0.0+dev43";
 
   # Pin the content-addressed target, not the moving dev channel redirect.
   src = fetchurl {
-    url = "https://anoma.ly/release/crypt/files/9efccd3c658957f5f2b495a9552dec12fb441a5329ac6f3fd03ac9cf0525c189/Crypt-linux-x64.deb";
-    hash = "sha256-nvzNPGWJV/XytJWpVS3sEvtEGlMprG8/0DrJzwUlwYk=";
+    url = "https://anoma.ly/release/crypt/files/47ef6023ee745ce9aeffdd07ab8b50f46237d855c78af607dee948a3428892f9/Crypt-linux-x64.deb";
+    hash = "sha256-R+9gI+50XOmu/90Hq4tQ9GI32FXHivYH3ulIo0KIkvk=";
   };
 
   nativeBuildInputs = [dpkg autoPatchelfHook];

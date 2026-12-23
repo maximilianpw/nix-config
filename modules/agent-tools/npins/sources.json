@@ -35,9 +35,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
-      "url": "https://github.com/cursor/plugins/archive/6e5454d3122958dd6a90e7299668a37cf2440ec3.tar.gz",
-      "hash": "sha256-O73FB11nrMZ6r28NaeiHtgQQuaTsTK2KF097LHSzIpo="
+      "revision": "48669ee2546d78385e7ef9373fa389050f03b910",
+      "url": "https://github.com/cursor/plugins/archive/48669ee2546d78385e7ef9373fa389050f03b910.tar.gz",
+      "hash": "sha256-73udy7y/NoksawMpgKIuV0ccnSbID2OWdiRgZeH5+eA="
     },
     "emilkowalski-skills": {
       "type": "Git",
@@ -100,9 +100,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "32c5f418b18d0a32533b428b31d37133ca875acf",
-      "url": "https://github.com/planetscale/skills/archive/32c5f418b18d0a32533b428b31d37133ca875acf.tar.gz",
-      "hash": "sha256-zOh0NA6h03mU95nCHb3eqP53Lo4zae4AfxAkBus1z5s="
+      "revision": "4b9f51107a0b630bebb74ff84d04ccce7a167ac2",
+      "url": "https://github.com/planetscale/skills/archive/4b9f51107a0b630bebb74ff84d04ccce7a167ac2.tar.gz",
+      "hash": "sha256-ipRKrH5n8NwwRYmo/zL9RtpzMQ1EiRMtz0pdV9pMNkw="
     },
     "plannotator": {
       "type": "Git",
@@ -113,9 +113,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "a1b753ccb062f5e08a0d593b8128ec7412c8cd4f",
-      "url": "https://github.com/backnotprop/plannotator/archive/a1b753ccb062f5e08a0d593b8128ec7412c8cd4f.tar.gz",
-      "hash": "sha256-CDrC4uI83snymKfVfMUjRvuSqBlMpNqEnyMmefT1wU8="
+      "revision": "38a7cef632a775bbe944ec62cb1fb159f1e80ed9",
+      "url": "https://github.com/backnotprop/plannotator/archive/38a7cef632a775bbe944ec62cb1fb159f1e80ed9.tar.gz",
+      "hash": "sha256-fIBuvfLois9vQ4xZPZMBdtd2SjQYw4+9VogyGTIo62I="
     },
     "shadcn-improve": {
       "type": "Git",

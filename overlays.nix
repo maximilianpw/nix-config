@@ -130,14 +130,14 @@ inputs: [
     # cloudflared needs Go 1.27 from unstable; pin the requested release
     # for both the tunnel service and the user CLI without moving inputs.
     cloudflared = unstable.cloudflared.overrideAttrs (_: let
-      version = "2026.12.1";
+      version = "2026.12.2";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "cloudflare";
         repo = "cloudflared";
         tag = version;
-        hash = "sha256-TWTKb3hoUYVq98/abIlWfZl58ALByAYJ7hFWPjzI2N0=";
+        hash = "sha256-wupswtS0u24O02DHMFqgRUuPObNW1ZG3FKsM4WoE2bA=";
       };
       vendorHash = "sha256-EL2tO5TddKnezZKDU9xkIeQH0POcsC0rGgu7q5AriDs=";
     });
@@ -146,14 +146,14 @@ inputs: [
     # in this tag. Drop the pin once nixpkgs-unstable reaches 1.106.3; until
     # then scripts/ci/update-packages.sh keeps it current.
     tailscale = prev.tailscale.overrideAttrs (_: let
-      version = "1.106.7";
+      version = "1.106.8";
     in {
       inherit version;
       src = prev.fetchFromGitHub {
         owner = "tailscale";
         repo = "tailscale";
         tag = "v${version}";
-        hash = "sha256-0fFPkP7hytkOu9AYaIQ+3AgLQ5Bxn+7mk3fOWh9bnlQ=";
+        hash = "sha256-/M0xsefvZxaKmPYBHEoh1jFwvmLpoHulEYd+gaVewlE=";
       };
       patches = [];
       vendorHash = "sha256-PDsbDN69ydj47TglvkmNDVDIqYGZP3FRLUtTd4ou+kk=";

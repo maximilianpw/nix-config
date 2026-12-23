@@ -63,7 +63,7 @@
             name: TRaSH HD Bluray + WEB
   '';
   maintainerrImage = "ghcr.io/maintainerr/maintainerr@sha256:89dc965ed21a531b30580219ba3b9903bcc201427f8abf2efc5ff2b2ffec4e2f";
-  tdarrImage = "ghcr.io/haveagitgat/tdarr@sha256:2a77b7a641e1d9b10e59d51b6cd3d118529f821328be4cefeb08b496704e19fc";
+  tdarrImage = "ghcr.io/haveagitgat/tdarr@sha256:ed671e45a30d3d28ea0d29358953db17a61c7174990202015ee84f68dcbcdc34";
   kometaImage = "docker.io/kometateam/kometa@sha256:4e45d12ca8cb21b5a47a25917542dbb305fc0c76a366bc692ae9490da35d168d";
 in {
   custom.backup = {

@@ -12,7 +12,7 @@
   stdenvNoCC,
 }: let
   pname = "obsidian";
-  version = "1.15.1";
+  version = "1.16.2";
   releases = "https://github.com/obsidianmd/obsidian-releases/releases/download/v${version}";
 
   meta = with lib; {
@@ -26,7 +26,7 @@
   linux = let
     src = fetchurl {
       url = "${releases}/Obsidian-${version}.AppImage";
-      hash = "sha256-UV/0m7Jj0IhBBprcRgAtrpRWLlBB+3dis6Hct74QpRo=";
+      hash = "sha256-+GSrwMgkl7FIe6dk8bUzK+sWc803zrdslI9NcfxzuLU=";
     };
     appimageContents = pkgs.appimageTools.extract {inherit pname version src;};
   in
@@ -51,7 +51,7 @@
     inherit pname version meta;
     src = fetchurl {
       url = "${releases}/Obsidian-${version}.dmg";
-      hash = "sha256-4Fx+PiJisUyWW7JG3LdKMPyQmL1mnkKVfE2feI0E/fQ=";
+      hash = "sha256-++FcA+IVJqVMincN5Ku7P6i5dxvbjbWmCExrDsUOyBw=";
     };
     nativeBuildInputs = [_7zz makeWrapper];
     # -snl keeps the DMG's symlinks as symlinks. Without it the framework

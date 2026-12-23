@@ -6,19 +6,6 @@
   },
   "includeCoAuthoredBy": false,
   "permissions": {
-    "allow": [
-      "Bash(pnpm:*)",
-      "Bash(npm:*)",
-      "Bash(grep:*)",
-      "Bash(tree:*)",
-      "Bash(find:*)",
-      "Bash(cat:*)"
-    ],
-    "deny": [
-      "Bash(git push)",
-      "Bash(jj git push)"
-    ],
-    "ask": [],
     "defaultMode": "auto"
   },
   "model": "opus",
@@ -71,7 +58,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.49"
+        "ref": "v0.29.52"
       }
     },
     "cursor-plugins": {

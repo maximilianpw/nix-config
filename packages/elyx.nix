@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation rec {
   pname = "elyx";
-  version = "1.0.1";
+  version = "1.0.3";
 
   # Update the release UUID and SHA-512 together from the macOS feed:
   # https://updates.elyx.design/public/890bfdbe18a861eae8eb8d2a3ec8323a/latest-mac.yml
   src = fetchurl {
-    url = "https://updates.elyx.design/public/builds/e2a3ebfa-2acd-43e0-b2bf-a505185a074d/Elyx-${version}-arm64-mac.zip";
-    hash = "sha512-WeZ4wcWzBQ8zb55ilu9BjeF+Xsqu7ofSSjaNdiLBSsIkIOpdcdVB45YI3CZu/qgF3jGgObAh3n2ENN5zFwKHaA==";
+    url = "https://updates.elyx.design/public/builds/d94a5338-2b18-4a8e-ad75-e986204b0d57/Elyx-${version}-arm64-mac.zip";
+    hash = "sha512-hW5QjwHGU0q6H0LRhJbfstTsYp5fXEDPemvwW8pyEamsmqGkHynDq0ToFGNieTx8zGBdf+V3JVVVHM34f3RYUg==";
   };
 
   nativeBuildInputs = [unzip];
