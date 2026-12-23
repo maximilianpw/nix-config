@@ -190,6 +190,18 @@ inputs: [
       ;
     # Drop the fallback and its input once nixpkgs-unstable has blood.
     blood = unstable.blood or (unstable.callPackage inputs.blood-recipe.outPath {});
+    # While AirPods are disconnected LibrePods scans BLE nonstop just to read
+    # nearby pods' battery adverts. BlueZ then emits ~130 signals/s, waking
+    # bluetoothd, dbus-broker, wireplumber, blueman, upower and fwupd. It
+    # detects connections through BlueZ, so nothing else needs the scan.
+    librepods = prev.librepods.overrideAttrs (old: {
+      postPatch =
+        (old.postPatch or "")
+        + ''
+          substituteInPlace ble/blemanager.cpp \
+            --replace-fail 'discoveryAgent->start(QBluetoothDeviceDiscoveryAgent::LowEnergyMethod);' ""
+        '';
+    });
     openmono = final.callPackage ./packages/openmono.nix {};
     openmono-nerd = final.callPackage ./packages/openmono-nerd.nix {};
     crypt-mail = final.callPackage ./packages/crypt-mail.nix {};
