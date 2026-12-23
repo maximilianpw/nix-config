@@ -193,7 +193,7 @@
 
     tailnetApp = system: {
       type = "app";
-      meta.description = "Import, plan and apply Tailscale policy and named services";
+      meta.description = "Import, plan and apply Tailscale policy, services, DNS, settings and servers";
       program = lib.getExe (import ./infrastructure/tailscale {
         pkgs = nixpkgs.legacyPackages.${system};
         homelab = import ./homelab/inventory {inherit lib;};

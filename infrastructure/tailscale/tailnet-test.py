@@ -21,9 +21,51 @@ ORIGINAL = """{
 }"""
 
 
+SETTINGS = {
+    "aclsExternallyManagedOn": False,
+    "aclsExternalLink": "",
+    "devicesApprovalOn": True,
+    "devicesAutoUpdatesOn": False,
+    "devicesKeyDurationDays": 180,
+    "usersApprovalOn": True,
+    "usersRoleAllowedToJoinExternalTailnets": "admin",
+    "postureIdentityCollectionOn": False,
+    "routeSelection": "active-passive-failover",
+}
+DNS = {
+    "nameservers": [{"address": "192.0.2.53", "useWithExitNode": True}],
+    "splitDNS": {"corp.example.com": [{"address": "192.0.2.54"}]},
+    "searchPaths": ["corp.example.com"],
+    "preferences": {"overrideLocalDNS": True, "magicDNS": True},
+}
+
+
+def device(node_id, hostname, tags):
+    return {
+        "id": node_id.strip("nCTRL"),
+        "nodeId": node_id,
+        "hostname": hostname,
+        "name": f"{hostname}.example.ts.net",
+        "tags": tags,
+        "keyExpiryDisabled": True,
+        "authorized": True,
+        "created": "",
+        "expires": "",
+    }
+
+
+DEVICES = {
+    "n1CNTRL": device("n1CNTRL", "atlas", ["tag:homelab"]),
+    "n2CNTRL": device("n2CNTRL", "atlas", ["tag:homelab"]),
+    "n3CNTRL": device("n3CNTRL", "laptop", []),
+}
+
+
 class ControlPlane(BaseHTTPRequestHandler):
     policy = ORIGINAL
     writes: ClassVar[list[str]] = []
+    dns = DNS
+    key_request = None
     roam = None
     missing = "svc:otlp"
 
@@ -39,6 +81,13 @@ class ControlPlane(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.endswith("/acl"):
             return self.respond(self.policy)
+        if self.path.endswith("/settings"):
+            return self.respond(SETTINGS)
+        if self.path.endswith("/dns/configuration"):
+            return self.respond(self.dns)
+        node_id = self.path.split("?")[0].split("/")[-1]
+        if "/device/" in self.path and node_id in DEVICES:
+            return self.respond(DEVICES[node_id])
         if "/services/" in self.path or "/vip-services/" in self.path:
             name = unquote(self.path.split("/")[-1])
             if name == self.missing:
@@ -60,6 +109,16 @@ class ControlPlane(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"])).decode()
+        if self.path.endswith("/oauth/token"):
+            assert "test-client-secret" in body
+            return self.respond({"access_token": "fixture", "expires_in": 3600})
+        if self.path.endswith("/keys"):
+            ControlPlane.key_request = json.loads(body)
+            return self.respond({"key": "tskey-auth-fixture"})
+        if self.path.endswith("/dns/configuration"):
+            self.writes.append("dns")
+            ControlPlane.dns = json.loads(body)
+            return self.respond(body)
         if self.path.endswith("/acl/validate"):
             return self.respond({})
         if self.path.endswith("/acl"):
@@ -118,9 +177,9 @@ def exercise(root, server):
     }
     app = sys.argv[1]
 
-    def run(action, success=True):
+    def run(action, success=True, args=()):
         result = subprocess.run(
-            ["node", app, action],
+            ["node", app, action, *args],
             check=False,
             cwd=root,
             env=env,
@@ -140,6 +199,8 @@ def exercise(root, server):
             "Keep me",
             "tag:original",
             "test@example.com",
+            "corp.example.com",
+            "192.0.2.53",
         ):
             assert private not in output
         return output
@@ -173,23 +234,28 @@ def exercise(root, server):
     config = root / "secrets/tailscale-config.yaml"
     (root / ".sops.yaml").write_text(f"creation_rules:\n  - age: {recipient}\n")
     bootstrap = {"tailnet": "fixture-tailnet", "roamUser": "owner@example.com"}
-    encrypted = subprocess.check_output(
-        [
-            "sops",
-            "encrypt",
-            "--filename-override",
-            "secrets/tailscale-config.yaml",
-            "--input-type",
-            "json",
-            "--output-type",
-            "yaml",
-        ],
-        input=json.dumps(bootstrap),
-        text=True,
-        cwd=root,
-        env=env,
-    )
-    config.write_text(encrypted)
+
+    def write_config(values):
+        encrypted = subprocess.check_output(
+            [
+                "sops",
+                "encrypt",
+                "--filename-override",
+                "secrets/tailscale-config.yaml",
+                "--input-type",
+                "json",
+                "--output-type",
+                "yaml",
+            ],
+            input=json.dumps(values),
+            text=True,
+            cwd=root,
+            env=env,
+        )
+        config.write_text(encrypted)
+        return encrypted
+
+    encrypted = write_config(bootstrap)
 
     def read_config():
         assert not (target / "policy.hujson").exists()
@@ -202,6 +268,8 @@ def exercise(root, server):
             "svc:otlp",
             "Keep me",
             "tag:original",
+            "corp.example.com",
+            "n1CNTRL",
             "test-client-secret",
         ):
             assert private not in config.read_text()
@@ -218,8 +286,17 @@ def exercise(root, server):
     assert config.read_text() == encrypted
     assert "Import the existing policy" in run("apply", False)
     ControlPlane.missing = None
-    run("import")
+    # The fixture omits two settings, as the API does when a scope is missing.
+    adopted = run("import")
+    assert "Leaving https_enabled unmanaged" in adopted
+    assert "Leaving network_flow_logging_on unmanaged" in adopted
     imported = read_config()
+    settings = json.loads(imported["settings"])
+    assert "https_enabled" not in settings
+    assert settings["devices_key_duration_days"] == 180
+    assert json.loads(imported["dns"])["nameservers"] == [
+        {"address": "192.0.2.53", "use_with_exit_node": True}
+    ]
     assert imported["policy"] == ORIGINAL
     assert imported["tailnet"] == bootstrap["tailnet"]
     services = json.loads(imported["services"])
@@ -227,12 +304,53 @@ def exercise(root, server):
     assert services.keys() == {
         name for name, spec in inventory.items() if not spec["provisionOnly"]
     }
+    # Upgrade a configuration saved before settings and DNS were managed.
+    write_config({k: v for k, v in imported.items() if k not in ("settings", "dns")})
+    assert "settings and DNS first" in run("apply", False)
+    run("import")
+    assert imported == read_config()
     ControlPlane.policy = ORIGINAL.replace("group:ops", "group:other")
     drift = run("stage-roam", False)
     assert "not clean" in drift, drift[-1800:]
     assert imported == read_config()
     ControlPlane.policy = ORIGINAL
+    ControlPlane.dns = {**DNS, "nameservers": []}
+    assert "update tailscale_dns_configuration.tailnet" in run("plan")
+    ControlPlane.dns = DNS
     run("import")
+    assert "Usage" in run("add-server", False, ["atlas"])
+    assert "not the node ID" in run("add-server", False, ["other", "n1CNTRL"])
+    assert "no tags" in run("add-server", False, ["laptop", "n3CNTRL"])
+    assert imported == read_config()
+    for node_id in ("n1CNTRL", "n2CNTRL"):  # The second is a rebuilt server.
+        run("add-server", args=["atlas", node_id])
+        assert json.loads(read_config()["servers"]) == {
+            "atlas": {
+                "node_id": node_id,
+                "tags": ["tag:homelab"],
+                "key_expiry_disabled": True,
+            }
+        }
+        assert "0 to add, 0 to change, 0 to destroy" in run("plan")
+    DEVICES["n2CNTRL"]["keyExpiryDisabled"] = False
+    assert 'update tailscale_device_key.server["atlas"]' in run("plan")
+    DEVICES["n2CNTRL"]["keyExpiryDisabled"] = True
+    assert "tskey-auth-fixture" in run("auth-key")
+    assert ControlPlane.key_request == {
+        "capabilities": {
+            "devices": {
+                "create": {
+                    "reusable": False,
+                    "ephemeral": False,
+                    "preauthorized": True,
+                    "tags": ["tag:homelab"],
+                }
+            }
+        },
+        "expirySeconds": 3600,
+    }
+    state = root / "state/nix-config/tailscale/terraform.tfstate"
+    assert "tskey-auth-fixture" not in state.read_text()
     assert "Provision svc:roam" in run("grant-roam", False)
     run("stage-roam")
     staged = read_config()
@@ -278,7 +396,7 @@ def exercise(root, server):
     assert "Cannot decrypt" in run("apply", False)
     assert ControlPlane.writes == ["svc:roam", "acl"]
     print(
-        f"Imported {len(services)} fixture services. Verified clean plans, drift refusal and both changes."
+        f"Imported {len(services)} fixture services. Verified clean plans, drift, servers, auth keys and both Roam changes."
     )
 
 

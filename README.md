@@ -41,29 +41,44 @@ A script lives beside the Nix file that uses it, and its test beside it as
 Run these commands from the repository root. OpenTofu runs separately from
 NixOS activation. Use one operator machine and one checkout for changes.
 State and backups under `$XDG_STATE_HOME/nix-config/tailscale` contain the
-full policy. The default root is `~/.local/state`.
+full policy. The default root is `~/.local/state`. Kim's encrypted Borg backup
+includes them.
 
 `nix run .#tailnet -- validate` caches the locked provider and checks the
 configuration. Then `nix run .#tailnet -- test` exercises import, drift
-detection and both Roam changes against a local API fixture with temporary
-SOPS credentials.
+detection, servers, auth keys and both Roam changes against a local API
+fixture with temporary SOPS credentials.
 
 1. Set `TAILSCALE_OAUTH_CLIENT_ID` and `TAILSCALE_OAUTH_CLIENT_SECRET` with
    `sops secrets/tailscale.yaml`. This credential file stays on the operator
-   machine and Git ignores it. Import needs `policy_file:read` and
-   `services:read`. For deployment use `policy_file` and `services`.
+   machine and Git ignores it. Import needs the `:read` form of `policy_file`,
+   `services`, `dns`, `feature_settings`, `networking_settings`, `devices:core`
+   and `devices:posture_attributes`. For deployment grant write access to all
+   of them, plus `auth_keys`, and select `tag:homelab`.
 2. Edit the tracked configuration with `sops secrets/tailscale-config.yaml`.
-   Keep `policy` and `services` as multiline strings so SOPS encrypts comments
-   and service names too. The Nix inventory still lists the service names.
+   Keep `policy`, `services`, `settings`, `dns` and `servers` as multiline
+   strings so SOPS encrypts comments and names too. The Nix inventory still
+   lists the service names.
    To bootstrap a new configuration, start with only the stable tailnet ID
    in `tailnet` and the Roam login in `roamUser`.
-3. Run `nix run .#tailnet -- import` to adopt existing services and policy.
-   Missing services and unexpected ports stop adoption. The first import
-   saves the encrypted documents after a clean plan. Reruns keep local edits.
+3. Run `nix run .#tailnet -- import` to adopt existing services, policy,
+   tailnet settings and DNS. Settings the credential cannot read stay
+   unmanaged. Missing services and unexpected ports stop adoption. The first
+   import saves the encrypted documents after a clean plan. Reruns keep local
+   edits.
 4. Review the action summary with `nix run .#tailnet -- plan`. Run
    `nix run .#tailnet -- apply` in a private terminal to review the full diff
    before confirming. Avoid concurrent admin edits. The provider writes the
-   whole policy. Keep state, plans and terminal logs out of Git.
+   whole policy and DNS configuration. Keep state, plans and terminal logs
+   out of Git.
+
+To add a server, run `nix run .#tailnet -- auth-key` and use the key with
+`tailscale up --auth-key`. The key works once and never enters the state. Then
+adopt its tags and key expiry with `nix run .#tailnet -- add-server NAME NODE_ID`,
+where the ID is `tailscale status --json | jq -r .Self.ID` on that server. Run
+it again after a rebuild gives the server a new ID. Personal devices stay
+unmanaged so their keys keep expiring. Logins, users and device removal remain
+in the admin console.
 
 Kim advertises `svc:roam` over HTTPS to the tailnet. Roam must list
 `roam.liger-shilling.ts.net` under Settings → Public address. The desktop
