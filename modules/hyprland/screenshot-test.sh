@@ -38,6 +38,8 @@ stub satty '
 if [[ $2 == - ]]; then [[ $(cat) == PNG ]]; fi
 echo "satty $*" >>"$TEST_LOG"'
 
+stub qs 'echo "qs $*" >>"$TEST_LOG"'
+export DESKTOP_SHELL=waybar
 export PATH="$tmpdir/bin:$PATH" HOME="$tmpdir/home" TEST_DIR="$tmpdir" TEST_LOG="$log"
 
 cat >"$tmpdir/monitors.json" <<'EOF'
@@ -92,6 +94,17 @@ reset
 bash "$script" output
 wait
 grep -q '^grim -o eDP-1 ' "$log" || fail "output monitor"
+
+reset
+DESKTOP_SHELL=quickshell bash "$script" output
+shot=$(find "$tmpdir/home/Pictures" -name 'shot-*.png')
+grep -Fxq "qs ipc -c desktop call bar screenshot $shot" "$log" || fail "preview IPC"
+! grep -F "notify-send" "$log" | grep -Fq "$shot" || fail "duplicate notification"
+bash "$script" copy-file "$shot"
+bash "$script" edit-file "$shot"
+[[ $(grep -c '^wl-copy' "$log") == 2 ]] || fail "copy again"
+grep -Fq "satty --filename $shot" "$log" || fail "annotate preview"
+if bash "$script" copy-file "$log" 2>/dev/null; then fail "arbitrary file copied"; fi
 
 # Edit pipes the region straight into satty.
 reset

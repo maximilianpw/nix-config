@@ -32,9 +32,8 @@ For authorized delegation choose the first available backend in order.
 1. Honor an explicitly requested backend within its safety limits.
 2. Verify T3 via orchestration tools. Environment markers alone are insufficient. Keep credentials private. Bind separate conversations to the intended workspace and distinguish child tasks from top-level threads.
 3. Use native agent tools within their supported scope.
-4. For requested Pi delegation in Herdr, ask first if Herdr is not authorized. Follow `herdr`, verify the caller pane and open one unfocused sibling per read-only Pi in the same directory. Give each a bounded prompt and private report. Check process exit because print mode has no sidebar lifecycle hook. Never reuse or close someone else's pane.
-5. For Pi inside Rex, verify `REX_BLOCK` and the CLI. Use the command below per read-only delegate with absolute paths, a complete prompt file and a fresh private report. Run parallel calls in the background and wait for each. Read only nonempty reports after exit 0.
-6. Without a verified backend, stay in this thread. If independent delegation is required, ask which available backend to use.
+4. For Pi inside Rex, verify `REX_BLOCK` and the CLI. Use the command below per read-only delegate with absolute paths, a complete prompt file and a fresh private report. Run parallel calls in the background and wait for each. Read only nonempty reports after exit 0.
+5. Without a verified backend, stay in this thread. If independent delegation is required, ask which available backend to use.
 
 ```sh
 rex run --split=right -b "$REX_BLOCK" --focus=false --wait -- sh -c '

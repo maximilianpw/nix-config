@@ -13,7 +13,6 @@
     ../../modules/deadbolt/home.nix
     ../../modules/home/dev-tools.nix
     ../../modules/fleet/home.nix
-    ../../modules/herdr/home.nix
     ../../modules/home/git.nix
     ../../modules/home/gpg.nix
     ../../modules/home/jujutsu.nix

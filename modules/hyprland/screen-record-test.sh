@@ -15,6 +15,7 @@ cat >"$tmpdir/systemctl" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
   '--user --quiet is-active screen-record.service') [[ -f $LOG.active ]] ;;
+  '--user show screen-record.service --property=Description --value') grep '^--description=' "$LOG.unit" | cut -d= -f2 ;;
   '--user stop screen-record.service') rm "$LOG.active" ;;
   '--user kill --kill-whom=main --signal=RTMIN+12 waybar.service') echo refresh >>"$LOG" ;;
   *) exit 99 ;;
@@ -33,7 +34,9 @@ cat >"$tmpdir/wf-recorder" <<'EOF'
 #!/usr/bin/env bash
 set -eu
 [[ $1 == -g && $2 == "$REGION" && $3 == -f && $4 == "$HOME"/Videos/*.mp4 ]] || exit 3
-screen-record status | jq -e '.text | contains("REC")' >/dev/null
+mic=false
+[[ ${5:-} != --audio ]] || mic=true
+screen-record status | jq -e --argjson mic "$mic" '(.text | contains("REC")) and .mic == $mic and .started > 0' >/dev/null
 printf '%s\n' "$@" >"$LOG.args"
 [[ -z ${FAIL:-} ]] || exit 4
 echo video >"$4"
@@ -42,11 +45,10 @@ cat >"$tmpdir/notify-send" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >>"$LOG"
 EOF
-cat >"$tmpdir/noctalia" <<'EOF'
+cat >"$tmpdir/qs" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$LOG"
 EOF
-ln -s noctalia "$tmpdir/qs"
 chmod +x "$tmpdir"/*
 
 screen-record status | jq -e '.text == ""' >/dev/null
@@ -59,10 +61,8 @@ grep -qx -- '--property=PartOf=graphical-session.target' "$LOG.unit"
 [[ $(wc -l <"$LOG.args") == 4 ]] # no microphone by default
 [[ $(grep -cx refresh "$LOG") == 2 ]]
 grep -q 'Recording saved' "$LOG"
-DESKTOP_SHELL=noctalia screen-record mic
-[[ $(grep -cx 'noctalia msg plugin maxpw/desktop:recording all refresh' "$LOG") == 2 ]]
+DESKTOP_SHELL=quickshell screen-record mic
 grep -qx -- '--audio' "$LOG.args"
-DESKTOP_SHELL=quickshell screen-record
 [[ $(grep -cx 'qs ipc -c desktop call bar refresh recording' "$LOG") == 2 ]]
 
 touch "$LOG.active"

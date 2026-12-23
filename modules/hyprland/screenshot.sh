@@ -6,13 +6,28 @@ usage() {
   exit 2
 }
 
+edit() {
+  satty --filename "$1" --output-filename "$file" --copy-command wl-copy --early-exit
+}
+
+: "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
+umask 077
 mode="${1:-region}"
 case "$mode" in
   region | edit | output) ;;
+  copy-file | edit-file)
+    file="${2:-}"
+    [[ ${file##*/} =~ ^shot-[0-9_-]+[.]png$ && ${file%/*} == "$HOME/Pictures" && -f $file ]] || usage
+    if [[ $mode == copy-file ]]; then
+      wl-copy --type image/png <"$file"
+    else
+      edit "$file"
+    fi
+    exit ;;
   *) usage ;;
 esac
 
-file="$HOME/Pictures/shot-$(date +'%F_%H-%M-%S').png"
+file="$HOME/Pictures/shot-$(date +'%F_%H-%M-%S-%N').png"
 
 # Rectangles of windows on visible workspaces, so a click in slurp snaps to
 # the window under it while a drag still selects a free region.
@@ -39,12 +54,11 @@ select_region() {
   printf '%s' "$region"
 }
 
-edit() {
-  satty --filename "$1" --output-filename "$file" --copy-command wl-copy --early-exit
-}
-
 saved() {
   wl-copy --type image/png <"$file"
+  if [[ $DESKTOP_SHELL == quickshell ]] && qs ipc -c desktop call bar screenshot "$file" >/dev/null 2>&1; then
+    return
+  fi
   (
     action="$(notify-send --app-name=Screenshot --icon="$file" --action=edit=Edit \
       "Screenshot copied" "Saved to ${file/#"$HOME"/\~}")" || exit 0

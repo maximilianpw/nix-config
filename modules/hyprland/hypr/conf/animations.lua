@@ -8,7 +8,8 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 6,
+		rounding = 17,
+		rounding_power = 3.2,
 		active_opacity = 1.0,
 		inactive_opacity = 0.95,
 
@@ -26,7 +27,7 @@ hl.config({
 			enabled = true,
 			range = 10,
 			render_power = 3,
-			color = "rgba(ffffffee)",
+			color = "rgba(d3d6e039)",
 			color_inactive = "rgba(ffffff00)",
 		},
 	},

@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Hyprland modmask bits: SHIFT 1, CTRL 4, ALT 8, SUPER 64. All four together is
 # the keyd hyper key (Caps Lock held).
-hyprctl -j binds | jq -r '
+rows() {
+  hyprctl -j binds | jq -r '
   def bit($n): ((. / $n) | floor) % 2 == 1;
   def mods:
     if . == 77 then "HYPER"
@@ -23,4 +24,11 @@ hyprctl -j binds | jq -r '
   | (if .submap == "" then "" else "[\(.submap)] " end)
     + (if $mods == "" then $key else "\($mods) + \($key)" end)
     + "  —  \(.description)"
-' | vicinae dmenu --navigation-title Keybindings --placeholder "Search keybindings" --no-quick-look >/dev/null || true
+'
+}
+
+if [[ ${1:-} == --list ]]; then
+  rows
+  exit
+fi
+rows | vicinae dmenu --navigation-title Keybindings --placeholder "Search keybindings" --no-quick-look >/dev/null || true

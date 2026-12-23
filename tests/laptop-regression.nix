@@ -13,7 +13,8 @@
   unlock = lib.head (lib.splitString " " keyring.serviceConfig.ExecStart);
   timer = config.systemd.timers.power-profile-for-source;
   chargeLimit = config.systemd.services.battery-charge-limit;
-  chargeScript = builtins.replaceStrings ["/sys/class/power_supply"] ["./supplies"] chargeLimit.script;
+  sleepLimit = config.systemd.services.battery-charge-limit-sleep;
+  fakeSupplies = builtins.replaceStrings ["/sys/class/power_supply"] ["./supplies"];
   lidGate = name: let
     rules = pam.${name}.rules.auth;
     gate = rules.lid-closed-skips-fingerprint;
@@ -36,6 +37,8 @@ in
   assert !lib.hasInfix "start power-profile-for-source.service" config.services.udev.extraRules;
   assert timer.unitConfig.StartLimitIntervalSec == 0 && timer.timerConfig.OnActiveSec == "3s";
   assert chargeLimit.serviceConfig.RemainAfterExit && lib.elem "upower.service" chargeLimit.after;
+  assert lib.elem "sleep.target" sleepLimit.wantedBy && lib.elem "sleep.target" sleepLimit.before;
+  assert sleepLimit.unitConfig.StopWhenUnneeded && sleepLimit.serviceConfig.RemainAfterExit;
   assert config.nix.settings.max-jobs == 2 && config.nix.settings.cores == 4;
   assert config.boot.lanzaboote.enable && !config.boot.loader.systemd-boot.enable;
   assert !config.boot.lanzaboote.allowUnsigned && !config.boot.lanzaboote.autoEnrollKeys.enable;
@@ -44,7 +47,9 @@ in
   assert lib.elem "tpm2-device=auto" config.boot.initrd.luks.devices.cryptroot.crypttabExtraOpts;
   assert config.boot.resumeDevice == "/dev/pool/swap" && lib.any (swap: swap.device == config.boot.resumeDevice) config.swapDevices;
   assert config.services.logind.settings.Login.HandleLidSwitch == "suspend-then-hibernate";
+  assert config.services.logind.settings.Login.HandleLidSwitchExternalPower == "suspend";
   assert config.services.logind.settings.Login.HandleLidSwitchDocked == "ignore";
+  assert config.systemd.sleep.settings.Sleep.HibernateDelaySec == "4h";
   assert !pam.hyprlock.fprintAuth && lib.all lidGate ["sudo" "su" "polkit-1" "systemd-run0" "login"];
   assert pam.greetd.rules.auth.login.modulePath == "login";
   assert session.keyring-user.order > session.login.order && session.keyring-user.args == ["quiet" "user" "=" "maxpw"];
@@ -59,10 +64,33 @@ in
       mkdir -p supplies/BAT1
       limit=supplies/BAT1/charge_control_end_threshold
       apply_limit() (
-        ${chargeScript}
+        ${fakeSupplies chargeLimit.script}
+      )
+      save_limit() (
+        ${fakeSupplies sleepLimit.script}
+      )
+      restore_limit() (
+        ${fakeSupplies sleepLimit.preStop}
       )
       # The driver registers its writable threshold after the battery appears.
       sleep() { echo 100 > "$limit"; }
+      apply_limit
+      test "$(cat "$limit")" = 80
+
+      # Simulate firmware resetting the threshold during hibernation.
+      RUNTIME_DIRECTORY=$PWD/${sleepLimit.serviceConfig.RuntimeDirectory}
+      mkdir "$RUNTIME_DIRECTORY"
+      save_limit
+      echo 100 > "$limit"
+      restore_limit
+      test "$(cat "$limit")" = 80
+
+      # A manual full-charge override survives sleep, but not a fresh boot.
+      echo 100 > "$limit"
+      save_limit
+      echo 80 > "$limit"
+      restore_limit
+      test "$(cat "$limit")" = 100
       apply_limit
       test "$(cat "$limit")" = 80
       rm "$limit"
@@ -101,7 +129,7 @@ in
       power="" idle_timeout || true
       test ! -e action
       power="b true" idle_timeout
-      test "$(cat action)" = hibernate
+      test "$(cat action)" = suspend-then-hibernate
       # Model a PAM daemon with no login password and a separate default
       # collection. Exercise D-Bus activation and GNOME's private unlock API.
       export HOME="$PWD/home" XDG_RUNTIME_DIR="$PWD/run" XDG_DATA_HOME="$PWD/data"

@@ -16,8 +16,19 @@ set -euo pipefail
 [[ -f $TEST_DIR/sunset ]] || { echo "Couldn't connect" >&2; exit 1; }
 case "${2:-}" in
   temperature)
-    if [[ -n ${3:-} ]]; then echo "$3" >"$TEST_DIR/sunset"; echo ok; else cat "$TEST_DIR/sunset"; fi ;;
-  identity) echo 6000 >"$TEST_DIR/sunset"; echo ok ;;
+    if [[ -n ${3:-} ]]; then
+      echo "$3" >"$TEST_DIR/sunset"
+      echo false >"$TEST_DIR/identity"
+      echo ok
+    else
+      cat "$TEST_DIR/sunset"
+    fi ;;
+  identity)
+    case "${3:-}" in
+      get) cat "$TEST_DIR/identity" ;;
+      '') echo true >"$TEST_DIR/identity"; echo ok ;;
+      *) exit 99 ;;
+    esac ;;
   *) exit 99 ;;
 esac
 EOF
@@ -41,11 +52,10 @@ cat >"$tmpdir/bin/notify-send" <<'EOF'
 #!/usr/bin/env bash
 echo "notify ${*: -1}" >>"$TEST_LOG"
 EOF
-cat >"$tmpdir/bin/noctalia" <<'EOF'
+cat >"$tmpdir/bin/qs" <<'EOF'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >>"$TEST_LOG"
 EOF
-ln -s noctalia "$tmpdir/bin/qs"
 chmod +x "$tmpdir/bin/"*
 
 export DESKTOP_SHELL=waybar
@@ -60,7 +70,11 @@ fail() {
 # Night light without hyprsunset reports unavailable rather than failing.
 [[ $(bash "$script" nightlight status) == *'"class":"unavailable"'* ]] || fail "unavailable status"
 
+if bash "$script" nightlight; then fail "toggled unavailable nightlight"; fi
+grep -qx 'notify Night light unavailable' "$log" || fail "unavailable nightlight not announced"
+
 echo 6000 >"$tmpdir/sunset"
+echo false >"$tmpdir/identity"
 [[ $(bash "$script" nightlight status) == *'"class":"off"'* ]] || fail "off status"
 
 : >"$log"
@@ -69,9 +83,13 @@ bash "$script" nightlight
 grep -qx 'systemctl --user kill --kill-whom=main --signal=RTMIN+10 waybar.service' "$log" || fail "bar not refreshed for nightlight"
 [[ $(bash "$script" nightlight status) == *'"class":"on","tooltip":"Night light on (3700K)"'* ]] || fail "on status"
 
-DESKTOP_SHELL=noctalia bash "$script" nightlight toggle
-grep -qx "noctalia msg plugin maxpw/desktop:nightlight all refresh" "$log" || fail "night light widget not refreshed"
-[[ $(cat "$tmpdir/sunset") == 6000 ]] || fail "nightlight not turned off"
+DESKTOP_SHELL=quickshell bash "$script" nightlight toggle
+# Identity bypasses the colour filter without changing the saved temperature.
+[[ $(cat "$tmpdir/identity") == true && $(cat "$tmpdir/sunset") == 3700 ]] || fail "nightlight not bypassed"
+[[ $(bash "$script" nightlight status) == *'"class":"off"'* ]] || fail "bypassed filter reported on"
+DESKTOP_SHELL=quickshell bash "$script" nightlight toggle
+[[ $(cat "$tmpdir/identity") == false ]] || fail "nightlight not re-enabled"
+[[ $(bash "$script" nightlight status) == *'"class":"on"'* ]] || fail "re-enabled filter reported off"
 
 # Idle holds a systemd idle inhibitor in a transient unit instead of stopping
 # hypridle.
@@ -83,8 +101,7 @@ grep -q '^systemd-run --user --quiet --unit=stay-awake .* --collect --property=P
 grep -qx 'systemctl --user kill --kill-whom=main --signal=RTMIN+11 waybar.service' "$log" || fail "bar not refreshed for idle"
 grep -qx 'notify Staying awake: idle lock paused for 2h' "$log" || fail "idle not announced"
 [[ $(bash "$script" idle status) == *'"class":"awake"'* ]] || fail "awake status"
-DESKTOP_SHELL=noctalia bash "$script" idle
-grep -qx "noctalia msg plugin maxpw/desktop:idle all refresh" "$log" || fail "idle widget not refreshed"
+DESKTOP_SHELL=quickshell bash "$script" idle
 grep -qx 'systemctl --user stop stay-awake.service' "$log" || fail "inhibitor not stopped"
 [[ ! -f $tmpdir/awake ]] || fail "still awake"
 

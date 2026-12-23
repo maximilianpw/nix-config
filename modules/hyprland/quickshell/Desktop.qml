@@ -3,43 +3,107 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
+import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 
 Singleton {
     id: root
 
-    enum Layout { Islands, Flush, Focus }
-    property int layout: Desktop.Flush
-
-    function cycleLayout() {
-        layout = layout === Desktop.Islands ? Desktop.Flush
-               : layout === Desktop.Flush ? Desktop.Focus : Desktop.Islands;
+    readonly property bool dnd: TimeTools.dnd
+    // A shell overlay can temporarily take focus from the fullscreen client.
+    readonly property bool fullscreen: ToplevelManager.activeToplevel?.fullscreen ?? Hyprland.focusedWorkspace?.hasFullscreen ?? false
+    property bool resizing: false
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "submap") root.resizing = event.data === "resize";
+        }
     }
 
-    property var palette: ({})
-    readonly property color base: palette.base ?? "#14171e"
-    readonly property color text: palette.text ?? "#e2e8ed"
-    readonly property color muted: palette.muted ?? "#b3becd"
-    readonly property color accent: palette.accent ?? "#accbff"
-    readonly property color ink: palette.ink ?? "#102038"
-    readonly property color alert: palette.alert ?? "#ffb4a9"
+    function duration(seconds: real): string {
+        const s = Math.max(0, Math.floor(seconds));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    property string elapsed: ""
+    Timer {
+        running: !!root.recording.status.started
+        interval: 1000; repeat: true; triggeredOnStart: true
+        onTriggered: root.elapsed = root.duration(Date.now() / 1000 - root.recording.status.started)
+    }
+    readonly property color base: "#0e0e10"
+    readonly property color card: "#19191c"
+    readonly property color hover: "#29292d"
+    readonly property color track: "#36363b"
+    readonly property color text: "#f1f1f4"
+    readonly property color muted: "#a3a3ab"
+    readonly property color accent: "#d3d6e0"
+    readonly property color alert: "#ff9886"
+    // Cubic control points measured from the corner; 0.45 would be circular.
+    readonly property real cornerInset: 0.23
+    readonly property int barHeight: 38
+    readonly property int frame: 6
+    readonly property string hostname: host.text().trim()
+    FileView { id: host; path: "/proc/sys/kernel/hostname" }
+    readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    property var panelScreen
+    property string page: ""
 
-    FileView {
-        path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/noctalia/bar-colors.json"
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: root.palette = JSON.parse(text())
+    function panel(name: string, screen = focusedScreen) {
+        if (page === name && panelScreen === screen) {
+            page = "";
+            return;
+        }
+        panelScreen = screen;
+        page = name;
     }
 
-    function message(...args) {
-        Quickshell.execDetached(["noctalia", "msg", ...args]);
+    function launch(args) {
+        page = "";
+        Quickshell.execDetached(["systemd-run", "--user", "--scope", "--quiet", "--", ...args]);
     }
 
-    function panel(tab: string) {
-        message("panel-toggle", "control-center", tab);
+    property string osd: ""
+    readonly property bool osdVisible: hideOsd.running
+    function showOsd(kind: string) {
+        if (kind === "brightness") brightnessRead.refresh();
+        osd = kind;
+        hideOsd.restart();
     }
+    Timer { id: hideOsd; interval: 1100 }
+
+    property int brightness: -1
+    function setBrightness(percent: int) {
+        brightness = percent;
+        commitBrightness.restart();
+    }
+    Timer {
+        id: commitBrightness
+        interval: 60
+        onTriggered: {
+            if (brightnessWrite.running) restart();
+            else brightnessWrite.running = true;
+        }
+    }
+    Process {
+        id: brightnessWrite
+        command: ["brightnessctl", "-c", "backlight", "set", root.brightness + "%"]
+        onExited: brightnessRead.refresh()
+    }
+    Process {
+        id: brightnessRead
+        command: ["brightnessctl", "-c", "backlight", "-m"]
+        function refresh() { running = true; }
+        running: true
+        stdout: SplitParser {
+            onRead: line => {
+                const percent = parseInt(line.split(",")[3], 10);
+                if (Number.isFinite(percent) && !commitBrightness.running && !brightnessWrite.running) root.brightness = percent;
+            }
+        }
+    }
+    onPageChanged: if (page === "controls" || page === "power") brightnessRead.refresh()
 
     // hwmon numbers change across boots. Discover the package sensor once,
     // then read it directly without spawning a process on every tick.
@@ -61,19 +125,69 @@ Singleton {
         onLoaded: celsius = Math.round(parseInt(text(), 10) / 1000)
         onLoadFailed: celsius = NaN
     }
+    // Keep a minute of history across panel openings on the existing sensor tick.
+    readonly property SystemStats stats: SystemStats {}
     Timer {
-        interval: 3000
-        repeat: true
-        running: sensor.path !== ""
-        onTriggered: sensor.reload()
+        interval: root.page === "system" ? 1000 : 3000
+        repeat: true; running: true
+        onTriggered: {
+            if (sensor.path) sensor.reload();
+            root.stats.refresh(root.cpuTemperature);
+        }
     }
 
     readonly property var audio: Pipewire.defaultAudioSink?.audio
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying)
-    readonly property bool capturing: Pipewire.linkGroups.values.some(link => link.state === PwLinkState.Active && link.target?.isStream && !link.source?.isStream)
+    readonly property var mic: Pipewire.defaultAudioSource?.audio
+    // DankMaterialShell Services/AudioService.qml (LICENSE.DankMaterialShell).
+    // Step from the requested value, not an earlier PipeWire echo during fast scrolls.
+    property var sinkVolumeWrites: []
+    property bool writingSinkVolume: false
+    onAudioChanged: sinkVolumeWrites = []
+    function stepVolume(steps) {
+        if (!audio) return;
+        const pending = sinkVolumeWrites;
+        const current = pending.length ? pending[pending.length - 1] : Math.round(audio.volume * 100);
+        const next = Math.max(0, Math.min(100, current + steps * 5));
+        if (next !== current) {
+            writingSinkVolume = true;
+            audio.volume = next / 100;
+            writingSinkVolume = false;
+            sinkVolumeWrites = pending.concat([next]).slice(-8);
+        }
+        showOsd("volume");
+    }
+    function handleSinkVolumeEcho() {
+        if (writingSinkVolume || !sinkVolumeWrites.length) return;
+        const idx = sinkVolumeWrites.indexOf(Math.round(audio.volume * 100));
+        sinkVolumeWrites = idx < 0 ? [] : sinkVolumeWrites.slice(idx + 1);
+    }
+
+    // DankMaterialShell Modules/OSD/{Volume,MicVolume}OSD.qml. Ignore initial
+    // device discovery, mixer edits and apps continuously adjusting mic gain.
+    Timer { id: settling; interval: 600; running: true }
+    function externalOsd(kind) {
+        if (!settling.running && page !== "controls" && page !== "audio") showOsd(kind);
+    }
+    Connections {
+        target: root.audio ?? null
+        function onVolumesChanged() {
+            root.handleSinkVolumeEcho();
+            root.externalOsd("volume");
+        }
+        function onMutedChanged() { root.externalOsd("volume"); }
+    }
+    Connections {
+        target: root.mic ?? null
+        function onMutedChanged() { root.externalOsd("microphone"); }
+    }
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0]
+    // The visualizer monitors output, not the microphone.
+    readonly property bool capturing: Pipewire.linkGroups.values.some(link => link.state === PwLinkState.Active
+        && link.target?.isStream && !link.source?.isStream
+        && !(link.source?.isSink && link.target.name === "cava"))
 
     PwObjectTracker {
-        objects: [Pipewire.defaultAudioSink, ...Pipewire.linkGroups.values].filter(Boolean)
+        objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource, ...Pipewire.linkGroups.values].filter(Boolean)
     }
 
     // Run each probe once for the session, not once per connected screen.

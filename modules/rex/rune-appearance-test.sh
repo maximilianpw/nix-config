@@ -20,6 +20,16 @@ apply
 jq -e '.hosts == [{"label":"test"}] and .sessions.test == "id" and .future == 1
   and .vertical_tabs and .terminal.font == {weight:500,spacing:2}' "$workspace" >/dev/null
 
+# Only remove the session switcher, preserving other recordings and modes.
+echo '{"recorded_shortcuts":[{"keys":["ctrl+k"],"action":"session.switch","remove":true}]}' >"$ui"
+echo '{"recorded_shortcuts":[{"keys":["ctrl+k"],"action":"session.switch"},{"keys":["ctrl+k"],"action":"session.switch","mode":"test"},{"keys":["alt+x"],"action":"pane.zoom"}]}' >"$workspace"
+apply
+apply
+jq -e --slurpfile ui "$ui" '.recorded_shortcuts == [
+  {keys:["ctrl+k"],action:"session.switch",mode:"test"},
+  {keys:["alt+x"],action:"pane.zoom"}
+] + $ui[0].recorded_shortcuts' "$workspace" >/dev/null
+
 for invalid in '' '{' 'null' '{} {}'; do
   echo "$invalid" >"$workspace"
   if apply 2>/dev/null; then exit 1; fi

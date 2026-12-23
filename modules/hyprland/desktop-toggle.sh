@@ -4,8 +4,6 @@ set -euo pipefail
 : "${DESKTOP_SHELL:?DESKTOP_SHELL must be set}"
 : "${NIGHTLIGHT_TEMPERATURE:?NIGHTLIGHT_TEMPERATURE must be set}"
 
-# hyprsunset's identity temperature; anything warmer means the filter is on.
-IDENTITY_TEMPERATURE=6000
 NIGHTLIGHT_SIGNAL=10
 IDLE_SIGNAL=11
 
@@ -21,8 +19,6 @@ action="${2:-toggle}"
 refresh_bar() {
   if [[ $DESKTOP_SHELL == quickshell ]]; then
     qs ipc -c desktop call bar refresh "$feature" >/dev/null 2>&1 || true
-  elif [[ $DESKTOP_SHELL == noctalia ]]; then
-    noctalia msg plugin "maxpw/desktop:$feature" all refresh >/dev/null 2>&1 || true
   else
     systemctl --user kill --kill-whom=main --signal="RTMIN+$1" waybar.service 2>/dev/null || true
   fi
@@ -32,22 +28,24 @@ announce() {
   notify-send --app-name=Desktop --hint=string:x-canonical-private-synchronous:desktop-toggle "$1"
 }
 
-nightlight_temperature() {
-  local output
-  output="$(hyprctl hyprsunset temperature 2>/dev/null)" || return 0
-  [[ $output =~ [0-9]+ ]] && printf '%s' "${BASH_REMATCH[0]}"
-}
-
 nightlight() {
-  local temperature
-  temperature="$(nightlight_temperature)"
-  local on=false
-  [[ -n $temperature ]] && ((temperature < IDENTITY_TEMPERATURE)) && on=true
+  # Identity bypasses the filter but leaves the previous Kelvin value intact.
+  local identity temperature state=unavailable
+  identity="$(hyprctl hyprsunset identity get 2>/dev/null)" || identity=""
+  if [[ $identity == true ]]; then
+    state=off
+  elif [[ $identity == false ]]; then
+    temperature="$(hyprctl hyprsunset temperature 2>/dev/null)" || temperature=""
+    if [[ $temperature =~ ^[0-9]+$ ]]; then
+      state=off
+      if ((temperature < 6000)); then state=on; fi
+    fi
+  fi
 
   if [[ $action == status ]]; then
-    if [[ -z $temperature ]]; then
+    if [[ $state == unavailable ]]; then
       printf '{"text":"󰖙","class":"unavailable","tooltip":"hyprsunset is not running"}\n'
-    elif $on; then
+    elif [[ $state == on ]]; then
       printf '{"text":"󰖔","class":"on","tooltip":"Night light on (%sK)"}\n' "$temperature"
     else
       printf '{"text":"󰖙","class":"off","tooltip":"Night light off"}\n'
@@ -55,7 +53,10 @@ nightlight() {
     return
   fi
 
-  if $on; then
+  if [[ $state == unavailable ]]; then
+    announce "Night light unavailable"
+    return 1
+  elif [[ $state == on ]]; then
     hyprctl hyprsunset identity >/dev/null
     announce "Night light off"
   else

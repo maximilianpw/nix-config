@@ -18,8 +18,16 @@ tmp=$(mktemp "$workspace.XXXXXXXX")
 trap 'rm -f "$tmp"' EXIT
 if [[ -e $workspace ]]; then
   jq -es --slurpfile ui "$appearance" '
-    if length == 1 and (.[0] | type) == "object" then .[0] * $ui[0]
-    else error("invalid Rex Rune workspace; leaving it untouched") end
+    def shortcut: [.mode, .keys, .action];
+    if length != 1 or (.[0] | type) != "object" then
+      error("invalid Rex Rune workspace; leaving it untouched")
+    end
+    | .[0] * ($ui[0] | del(.recorded_shortcuts))
+    | reduce $ui[0].recorded_shortcuts[]? as $binding (.;
+        .recorded_shortcuts |= (
+          (. // []) | map(select(shortcut != ($binding | shortcut))) + [$binding]
+        )
+      )
   ' "$workspace" >"$tmp"
 else
   cp "$appearance" "$tmp"

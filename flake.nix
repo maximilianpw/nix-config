@@ -76,29 +76,6 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    # Herdr, the agent-aware terminal multiplexer, built from a release tag.
-    # Upstream tracks nixos-unstable and pins its Rust toolchain through
-    # rust-overlay.
-    herdr = {
-      url = "github:ogulcancelik/herdr/v0.9.5";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    # Own Herdr plugin for jj-first workspaces; config.toml binds its actions.
-    # Bun >= 1.3.14 and JJ >= 0.46 need unstable.
-    herdr-jj = {
-      url = "git+https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg?ref=refs/tags/v0.1.1";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
-
-    # Own Herdr client for Rex servers; keeps Kim's and joyce's Herdr in step
-    # with their Rex servers in both directions.
-    herdr-rex = {
-      url = "git+https://tangled.org/did:plc:vgmixouwlqnnmqfhxqobxul6?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-      inputs.herdr.follows = "herdr";
-    };
-
     # Own Trade Republic tracker; consume its package and NixOS module.
     portfolio-tracker = {
       url = "github:maximilianpw/portfolio-tracker/v0.2.1";
@@ -140,7 +117,8 @@
     };
 
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.2.0";
+      # Keep the booted generation installed (protectedSystem, upstream #667).
+      url = "github:nix-community/lanzaboote/69c7f74b872aae4f360bdd0050106e0fddfed7aa";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.pre-commit.follows = "git-hooks";
     };

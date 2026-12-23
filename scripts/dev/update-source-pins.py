@@ -21,8 +21,6 @@ FLAKE_INPUTS = {
     "linrex": ("https://tangled.org/did:plc:sak5r5lb73ifchj3ivye42ob", "release"),
     "lanzaboote": ("nix-community/lanzaboote", "release"),
     "rex-rune": ("shuv1337/rex-rune", "release"),
-    "herdr": ("ogulcancelik/herdr", "release"),
-    "herdr-jj": ("https://tangled.org/did:plc:k6v63pn6bxnhpejkzr2ufgdg", "release"),
     "homelab-mcp": ("maximilianpw/homelab-mcp", "release"),
     "portfolio-tracker": ("maximilianpw/portfolio-tracker", "release"),
 }

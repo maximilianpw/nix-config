@@ -1,7 +1,6 @@
 import QtQuick
-import QtQuick.Controls
 
-Rectangle {
+Squircle {
     id: button
 
     property string icon: ""
@@ -9,16 +8,18 @@ Rectangle {
     required property string hint
     property color foreground: Desktop.text
     property bool selected: false
+    property bool filled: false
+    readonly property bool hovered: pointer.containsMouse
     property int labelLimit: 160
     signal clicked
     signal middleClicked
     signal alternate
-    signal scrolled(int steps)
 
     implicitWidth: Math.max(26, content.width + 12)
     implicitHeight: 26
-    radius: 13
-    color: selected ? Desktop.accent : pointer.containsMouse ? Qt.alpha(Desktop.text, 0.12) : "transparent"
+    radius: 12
+    color: filled ? Desktop.accent : selected || hovered ? Desktop.hover : "transparent"
+    Behavior on color { ColorAnimation { duration: 110 } }
     scale: pointer.pressed ? 0.94 : 1
     Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
 
@@ -31,7 +32,7 @@ Rectangle {
             text: button.icon
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 15
-            color: button.selected ? Desktop.ink : button.foreground
+            color: button.foreground
             anchors.verticalCenter: parent.verticalCenter
         }
         Text {
@@ -43,7 +44,7 @@ Rectangle {
             font.family: "IBM Plex Sans"
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: button.selected ? Desktop.ink : button.foreground
+            color: button.filled ? Desktop.base : button.foreground
             anchors.verticalCenter: parent.verticalCenter
         }
     }
@@ -59,12 +60,5 @@ Rectangle {
             else if (event.button === Qt.MiddleButton) button.middleClicked();
             else button.clicked();
         }
-        onWheel: event => {
-            if (event.angleDelta.y) button.scrolled(Math.sign(event.angleDelta.y));
-        }
     }
-
-    ToolTip.visible: pointer.containsMouse && hint !== ""
-    ToolTip.delay: 450
-    ToolTip.text: hint
 }
