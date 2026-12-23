@@ -4,10 +4,16 @@
   fetchurl,
   dpkg,
   autoPatchelfHook,
+  dbus,
   fontconfig,
+  freetype,
   glib,
+  harfbuzz,
   libGL,
+  libxcb,
   libxkbcommon,
+  openssl,
+  sqlite,
   vulkan-loader,
   wayland,
 }:
@@ -22,7 +28,18 @@ stdenv.mkDerivation {
   };
 
   nativeBuildInputs = [dpkg autoPatchelfHook];
-  buildInputs = [stdenv.cc.cc.lib];
+  buildInputs = [
+    stdenv.cc.cc.lib
+    dbus
+    fontconfig
+    freetype
+    harfbuzz
+    libxcb
+    libxkbcommon
+    openssl
+    sqlite
+    wayland
+  ];
   # Rune loads its rendering and Wayland libraries at runtime.
   runtimeDependencies = map lib.getLib [fontconfig glib libGL libxkbcommon vulkan-loader wayland];
 
