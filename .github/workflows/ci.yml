@@ -143,7 +143,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.full_builds == true
     needs: [flake-health, lint, shell-safety, regression-checks, eval-profiles]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # As build-darwin: a run that has to fill the cache takes longest.
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/nix-setup
@@ -162,7 +163,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.full_builds == true
     needs: [flake-health, lint, shell-safety, regression-checks, eval-profiles]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/nix-setup

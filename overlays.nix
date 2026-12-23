@@ -55,37 +55,6 @@ inputs: [
           done
         '';
     });
-    # The desktop app's Squirrel updater asks for admin rights and rewrites the
-    # running bundle in place, even inside /nix/store, leaving a desktop newer
-    # than opencode2 and its background server. Without app-update.yml the app
-    # disables its updater; updates come from the llm-agents input instead.
-    # Removing a sealed file voids the vendor signature, and an ad-hoc bundle
-    # under the hardened runtime cannot load its own frameworks, so every
-    # Mach-O is stripped and the bundle re-signed ad-hoc without the runtime.
-    opencode2-desktop =
-      if prev.stdenv.hostPlatform.isDarwin
-      then
-        llm.opencode2-desktop.overrideAttrs (old: {
-          nativeBuildInputs =
-            (old.nativeBuildInputs or [])
-            ++ [prev.cctools prev.file prev.rcodesign];
-          postInstall =
-            (old.postInstall or "")
-            + ''
-              app="$out/Applications/OpenCode 2.app"
-              rm "$app/Contents/Resources/app-update.yml"
-              find "$app" -type f -print0 | while IFS= read -r -d "" f; do
-                if file -b "$f" | grep -q '^Mach-O'; then
-                  codesign_allocate -i "$f" -r -o "$f.unsigned"
-                  mv "$f.unsigned" "$f"
-                fi
-              done
-              rcodesign sign "$app"
-            '';
-          # Checks the vendor Team ID this build replaces.
-          doInstallCheck = false;
-        })
-      else llm.opencode2-desktop;
   in {
     inherit (llm) antigravity-cli;
     inherit (llm) claude-code;
@@ -100,8 +69,7 @@ inputs: [
       else llm.codex;
     # llm-agents keeps v1 as opencode; v2 installs the command `opencode2`.
     # modules/cliproxyapi/home.nix provides the `opencode` command.
-    inherit (llm) opencode2;
-    inherit opencode2-desktop;
+    inherit (llm) opencode2 opencode2-desktop;
     cliproxyapi = llm.cli-proxy-api;
     inherit (llm) grok grok-bot;
     inherit (llm) executor;
