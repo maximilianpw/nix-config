@@ -1437,11 +1437,11 @@
     "pi-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1797857402,
-        "narHash": "sha256-xXbuVs+WwHSm5h4k20rssWJBSgQ0IagwbtYDAXB9huM=",
+        "lastModified": 1798043649,
+        "narHash": "sha256-wg0XaFdYbiRMMdEqiCLd/f6ULRp7DBMhenKs8ihL6kM=",
         "ref": "main",
-        "rev": "275eb4114900211f740d6380c0e233a972c64cb8",
-        "revCount": 118,
+        "rev": "a9a446cc7e75451c1bfab2295b58a3307d0be18b",
+        "revCount": 119,
         "type": "git",
         "url": "https://tangled.org/did:plc:ctnoxyxfxpwyvqjbd6a6decz"
       },
