@@ -53,7 +53,9 @@ in {
       HandleLidSwitchDocked = "ignore";
     };
 
+    # Wi-Fi, Bluetooth and NVMe default to runtime PM "on" (never suspend).
     udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
       SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ACTION=="change", RUN+="${refreshProfile}"
       SUBSYSTEM=="power_supply", KERNEL=="BAT*", ACTION=="change", ATTR{status}=="Discharging", ATTR{capacity}=="[0-9]|1[0-9]|20", RUN+="${refreshProfile}"
     '';
