@@ -26,16 +26,6 @@ hl.config({
 		-- The default shadow (#1a1a1a) is lighter than the desktop frame, so it
 		-- reads as a grey halo around windows.
 		shadow = { enabled = false },
-
-		glow = {
-			enabled = true,
-			range = 10,
-			-- Hyprland dims the glow around rounded corners; a steeper falloff than 1
-			-- makes it look cut off there.
-			render_power = 1,
-			color = "rgba(d3d6e039)",
-			color_inactive = "rgba(ffffff00)",
-		},
 	},
 })
 
