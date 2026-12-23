@@ -56,7 +56,7 @@ run_step() {
       ;;
     pi-config) bash packages/update-pi-config.sh ;;
     agent-plugins) python3 scripts/dev/update-source-pins.py agent-plugins ;;
-    packages) PACKAGES='' scripts/ci/update-packages.sh --local ;;
+    packages) PACKAGES='' scripts/ci/update-packages.sh ;;
     t3code) python3 packages/update-t3code.py ;;
     nvim-plugins) scripts/dev/nvim-plugin-pins.sh --all ;;
     containers)

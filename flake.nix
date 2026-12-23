@@ -205,7 +205,6 @@
       git-hooks.lib.${system}.run {
         src = ./.;
         hooks = {
-          actionlint.enable = true;
           # npins generates modules/agent-tools/npins/default.nix.
           alejandra = {
             enable = true;
@@ -286,7 +285,6 @@
       default = pkgs.mkShell {
         buildInputs = with pkgs;
           [
-            actionlint
             age
             alejandra
             bashInteractive

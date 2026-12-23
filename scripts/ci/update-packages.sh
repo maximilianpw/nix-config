@@ -4,22 +4,20 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 list_file="$script_dir/update-packages-list.txt"
-mode=ci
 
 if (($# > 1)); then
-  echo "usage: $0 [--local|--print-defaults]" >&2
+  echo "usage: $0 [--print-defaults]" >&2
   exit 2
 fi
 
 case "${1:-}" in
   "") ;;
-  --local) mode=local ;;
   --print-defaults)
     cat "$list_file"
     exit 0
     ;;
   *)
-    echo "usage: $0 [--local|--print-defaults]" >&2
+    echo "usage: $0 [--print-defaults]" >&2
     exit 2
     ;;
 esac
@@ -67,11 +65,7 @@ update_package() {
 failed=()
 
 for package in "${packages[@]}"; do
-  if [[ $mode == ci ]]; then
-    echo "::group::update $package"
-  else
-    echo ">> update $package"
-  fi
+  echo ">> update $package"
 
   if update_package "$package"; then
     echo "ok: $package"
@@ -79,18 +73,9 @@ for package in "${packages[@]}"; do
     echo "failed: $package"
     failed+=("$package")
   fi
-
-  if [[ $mode == ci ]]; then
-    echo "::endgroup::"
-  fi
 done
 
 if ((${#failed[@]} > 0)); then
   echo "Package updates incomplete: ${failed[*]}. Review partial changes and retry the failed packages." >&2
-  if [[ $mode == ci ]]; then
-    # CI deliberately opens a partial-update PR with this warning in its body.
-    echo "failed_packages=${failed[*]}" >>"$GITHUB_OUTPUT"
-  else
-    exit 1
-  fi
+  exit 1
 fi

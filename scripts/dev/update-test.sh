@@ -19,7 +19,7 @@ stub() {
 stub "$repo/scripts/dev/update-source-pins.py" 'step="$*"'
 stub "$repo/packages/update-t3code.py" 'step=t3code; [ $# = 0 ] || exit 99'
 stub "$repo/packages/update-pi-config.sh" 'step=pi-config'
-stub "$repo/scripts/ci/update-packages.sh" 'step=packages; [ "$*" = --local ] && [ -z "${PACKAGES:-}" ] || exit 99'
+stub "$repo/scripts/ci/update-packages.sh" 'step=packages; [ $# = 0 ] && [ -z "${PACKAGES:-}" ] || exit 99'
 stub "$repo/scripts/dev/nvim-plugin-pins.sh" 'step=nvim-plugins; [ "$*" = --all ] || exit 99'
 stub "$repo/scripts/dev/with-github-auth.sh" 'exec "$@"'
 # Run the stubbed Python files as scripts, like the real interpreter would.

@@ -59,7 +59,7 @@ diff -u "$tmp/expected-defaults" "$tmp/defaults"
 for platform in Darwin Linux; do
   : >"$TEST_ATTEMPTS"
   : >"$TEST_COMMANDS"
-  TEST_UNAME=$platform "$update_script" --local >"$tmp/$platform.out"
+  TEST_UNAME=$platform "$update_script" >"$tmp/$platform.out"
   diff -u "$tmp/expected-defaults" "$TEST_ATTEMPTS"
   if grep -Eq 'crypt-mail|elyx' "$TEST_COMMANDS"; then
     echo "Crypt Mail and Elyx must use their desktop release feeds" >&2
@@ -70,7 +70,7 @@ for platform in Darwin Linux; do
   grep -Fxq "run .#nix-update -- --flake --override-filename overlays.nix --version-regex v(1\\.[0-9]*[02468]\\.[0-9]+)\$ tailscale" "$TEST_COMMANDS"
 
   : >"$TEST_ATTEMPTS"
-  if TEST_UNAME=$platform TEST_FAIL_PACKAGE=obsidian "$update_script" --local >"$tmp/failure.out" 2>"$tmp/failure.err"; then
+  if TEST_UNAME=$platform TEST_FAIL_PACKAGE=obsidian "$update_script" >"$tmp/failure.out" 2>"$tmp/failure.err"; then
     echo 'a failed package update unexpectedly passed' >&2
     exit 1
   fi
@@ -79,20 +79,13 @@ for platform in Darwin Linux; do
 done
 
 : >"$TEST_ATTEMPTS"
-export GITHUB_OUTPUT="$tmp/github-output"
-PACKAGES='alpha beta gamma' TEST_FAIL_PACKAGE=beta "$update_script" >"$tmp/ci.out" 2>"$tmp/ci.err"
-printf '%s\n' alpha beta gamma >"$tmp/expected-override"
-diff -u "$tmp/expected-override" "$TEST_ATTEMPTS"
-grep -Fxq 'failed_packages=beta' "$GITHUB_OUTPUT"
-
-: >"$TEST_ATTEMPTS"
-if PACKAGES='one two three' TEST_FAIL_PACKAGE=two "$update_script" --local >"$tmp/local-override.out" 2>"$tmp/local-override.err"; then
+if PACKAGES='one two three' TEST_FAIL_PACKAGE=two "$update_script" >"$tmp/override.out" 2>"$tmp/override.err"; then
   echo 'a failed explicitly selected package unexpectedly passed' >&2
   exit 1
 fi
-printf '%s\n' one two three >"$tmp/expected-local-override"
-diff -u "$tmp/expected-local-override" "$TEST_ATTEMPTS"
-grep -Fq 'Package updates incomplete: two' "$tmp/local-override.err"
+printf '%s\n' one two three >"$tmp/expected-override"
+diff -u "$tmp/expected-override" "$TEST_ATTEMPTS"
+grep -Fq 'Package updates incomplete: two' "$tmp/override.err"
 
 if "$update_script" --unknown >"$tmp/unknown.out" 2>"$tmp/unknown.err"; then
   echo "unknown update-packages argument unexpectedly passed" >&2
