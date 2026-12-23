@@ -34,9 +34,27 @@
           meta.homepage = "https://github.com/${pin.owner}/${pin.repo}";
         }
     )
-    pins;
+    (removeAttrs pins ["tree-sitter-blood"]);
 
-  treesitterParsers = [
+  # Neither nvim-treesitter nor nixpkgs packages Blood yet. Drop this and
+  # config/after/queries/blood once nvim-treesitter ships the language.
+  bloodGrammar = let
+    pin = pins."tree-sitter-blood";
+  in
+    pkgs.neovimUtils.grammarToPlugin (pkgs.tree-sitter.buildGrammar {
+      language = "blood";
+      version = "0.1.0+${builtins.substring 0 12 pin.rev}";
+      src = pkgs.fetchFromGitHub {
+        inherit (pin) owner repo rev hash;
+      };
+      # The other upstream queries use Zed's captures. Its indents.scm would
+      # make nvim-treesitter's indentexpr put every line in column 0.
+      postInstall = ''
+        find "$out/queries" -type f ! -name highlights.scm -delete
+      '';
+    });
+
+  nixpkgsParsers = [
     "bash"
     "c"
     "cpp"
@@ -69,7 +87,7 @@
   ];
 
   treesitterWithGrammars = vimPlugins.nvim-treesitter.withPlugins (
-    grammars: map (name: grammars.${name}) treesitterParsers
+    grammars: map (name: grammars.${name}) nixpkgsParsers
   );
 
   # Grammars plus their query plugins, including inherited query languages such
@@ -78,9 +96,10 @@
     closure = plugins:
       lib.unique (lib.concatMap (p: [p] ++ closure (p.dependencies or [])) plugins);
   in
-    map withoutDeps (closure treesitterWithGrammars.dependencies);
+    map withoutDeps (closure treesitterWithGrammars.dependencies) ++ [bloodGrammar];
 in {
-  inherit treesitterParsers treesitterRuntime;
+  inherit treesitterRuntime;
+  treesitterParsers = nixpkgsParsers ++ ["blood"];
 
   plugins =
     pinned

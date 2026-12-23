@@ -161,6 +161,12 @@
     "rev": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668",
     "hash": "sha256-VGeIRfwQsHgSO89Pmn6yIP9na1F6mmYZx0HDLe9IKCQ="
   },
+  "tree-sitter-blood": {
+    "owner": "anomalyco",
+    "repo": "tree-sitter-blood",
+    "rev": "53868306130cb4039580b2d12bf9d57684f93ab8",
+    "hash": "sha256-5QUow1++wPsIuoDDuCIO/WQfLENPzgGqlgAFRE8BxIc="
+  },
   "ts-comments.nvim": {
     "owner": "folke",
     "repo": "ts-comments.nvim",

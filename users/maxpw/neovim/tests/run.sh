@@ -120,6 +120,7 @@ check "plugin contracts" in_editor "$NVIM_TERMINAL" "$NVIM_TESTS/plugins.lua"
 check "key ownership" in_editor "$NVIM_TERMINAL" "$NVIM_TESTS/keymaps.lua"
 check "LSP configs resolve with overrides last" in_editor "$NVIM_TERMINAL" "$NVIM_TESTS/lsp.lua"
 check "dashboard without lazy.nvim" in_editor "$NVIM_TERMINAL" "$NVIM_TESTS/dashboard.lua"
+check "Blood editing" in_editor "$NVIM_TERMINAL" "$NVIM_TESTS/blood.lua"
 
 echo "--- Startup time (informational) ---"
 "$NVIM_TERMINAL" --headless --startuptime "$work/startup.log" -c 'qa' >/dev/null 2>&1 || true
