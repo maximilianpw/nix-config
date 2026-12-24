@@ -16,9 +16,17 @@
     text = builtins.readFile ./rune-appearance.sh;
   };
 in {
-  imports = [inputs.rex.homeManagerModules.default];
+  imports = [
+    inputs.rex.homeManagerModules.default
+    inputs.rex-blood.homeModules.default
+  ];
 
   programs.rex.enable = true;
+  # The build fails on a mistake in blood.lua.
+  programs.rex-blood = lib.mkIf isLinuxDesktop {
+    enable = true;
+    lua = ./blood.lua;
+  };
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;

@@ -69,6 +69,18 @@
         "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix"
       }
     },
+    "blood-recipe_2": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-X4H9d6bjlgG7uyU7uXAUX7bucrtAue31kT+h140MOGg=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/NixOS/nixpkgs/0d10570cb71a5014b4d9904f4c6c20c0546b6bad/pkgs/by-name/bl/blood/package.nix"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -1398,6 +1410,22 @@
     },
     "nixpkgs_7": {
       "locked": {
+        "lastModified": 1797493581,
+        "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+        "type": "github"
+      }
+    },
+    "nixpkgs_8": {
+      "locked": {
         "lastModified": 1793735720,
         "narHash": "sha256-smoxPKrzAhdGuFd2LLnG4m8P6IrZuW95DVyzjnlab7w=",
         "owner": "NixOS",
@@ -1514,9 +1542,32 @@
         "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
       }
     },
+    "rex-blood": {
+      "inputs": {
+        "blood-recipe": "blood-recipe_2",
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": "nixpkgs_7"
+      },
+      "locked": {
+        "lastModified": 1798162472,
+        "narHash": "sha256-V3ohvA8ARYPsA92VyDdMDCcmiZ2T9upnM/s70TmgTco=",
+        "ref": "main",
+        "rev": "251b1097a2905722993ed235c9fd88eb82741d65",
+        "revCount": 740,
+        "type": "git",
+        "url": "https://tangled.org/did:plc:v2elnsug7v2ikoxedmwgar5b"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://tangled.org/did:plc:v2elnsug7v2ikoxedmwgar5b"
+      }
+    },
     "rex-rune": {
       "inputs": {
-        "nixpkgs": "nixpkgs_7",
+        "nixpkgs": "nixpkgs_8",
         "zig": "zig"
       },
       "locked": {
@@ -1565,6 +1616,7 @@
         "pi-config": "pi-config",
         "portfolio-tracker": "portfolio-tracker",
         "rex": "rex",
+        "rex-blood": "rex-blood",
         "rex-rune": "rex-rune",
         "sops-nix": "sops-nix",
         "tangled": "tangled",

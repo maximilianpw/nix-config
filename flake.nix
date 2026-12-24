@@ -72,6 +72,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Own Rex client for the Linux desktop. Keep its nixpkgs: it links one exact
+    # libghostty-vt and wgpu. Home Manager is only used by its checks.
+    rex-blood = {
+      url = "git+https://tangled.org/did:plc:v2elnsug7v2ikoxedmwgar5b?ref=main";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     # Keep Rex Rune's nixpkgs and Zig pins to match its tested toolchain.
     rex-rune.url = "github:shuv1337/rex-rune/v0.23.1";
 
