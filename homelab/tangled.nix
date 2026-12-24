@@ -16,7 +16,6 @@
   atticUrl = homelab.loopbackUrl atticPort;
   packages = inputs.tangled.packages.${pkgs.stdenv.hostPlatform.system};
 
-  runners = 2;
   guest = {
     vcpus = 4;
     memoryMiB = 8 * 1024;
@@ -37,6 +36,9 @@
       ];
     };
   });
+  # nightly.yml holds its VM while it waits for its pipeline's checks, so the vCPU
+  # total fits one check beside it and never two checks.
+  nightlyVcpus = 2;
 in {
   custom.backup.applicationVersions = {
     atticd = config.services.atticd.package.version;
@@ -134,7 +136,8 @@ in {
         hostname = spindle.host;
         listenAddr = "127.0.0.1:${toString spindle.port}";
         admission = "closed";
-        maxJobCount = runners;
+        # Counts pipelines. Two nightlies at once would leave no room for a check.
+        maxJobCount = 1;
       };
       contact = {inherit email;};
       keyPath = config.sops.secrets.spindle-signing-key.path;
@@ -159,12 +162,19 @@ in {
             runUploadMiB = 8 * 1024;
           };
         };
-        # Nightly can hold one slot while five checks share the other, then deploy.
+        # Nightly waits for five checks that run one at a time, then deploys.
         workflowTimeout = "90m";
         microvm = {
-          imageDir = "${pkgs.linkFarm "spindle-images" {nixos = image;}}";
+          imageDir = "${pkgs.linkFarm "spindle-images" {
+            nixos = image;
+            nixos-nightly = image.override {vcpus = nightlyVcpus;};
+          }}";
           limits.workflow = slot;
-          limits.total = lib.mapAttrs (_: amount: runners * amount) slot;
+          limits.total = {
+            vcpus = guest.vcpus + nightlyVcpus;
+            memoryMiB = 2 * slot.memoryMiB;
+            diskMiB = 2 * slot.diskMiB;
+          };
         };
       };
     };
