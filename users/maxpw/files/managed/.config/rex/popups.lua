@@ -2,11 +2,23 @@ local panes = require("panes")
 
 local M = {}
 
+-- When a floating program exits by itself, Rex focuses the window's last pane.
+-- Closing the block instead returns to the pane the popup was used from. A
+-- program that could not start (126, 127) is left for Rex to show its error.
+local CLOSE_ON_EXIT = [["$@"
+code=$?
+case "$code" in
+  126 | 127) ;;
+  *) rex block close "$REX_BLOCK" ;;
+esac
+exit "$code"]]
+
 function M.open(label, options, bounds)
+  local command = { "sh", "-c", CLOSE_ON_EXIT, label, unpack(options.command) }
   local _, err = rex.session.new_layer({
     bounds = bounds or { 0.05, 0.05, 0.9, 0.9 },
     focus = true,
-    layout = panes.shell_block(label, options),
+    layout = panes.shell_block(label, { cwd = options.cwd, command = command }),
   })
   if err ~= nil then
     error(err, 0)
