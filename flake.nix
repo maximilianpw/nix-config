@@ -50,7 +50,7 @@
 
     # Its node_modules hash depends on the Bun version in its own lockfile.
     homelab-mcp = {
-      url = "git+ssh://git@github.com/maximilianpw/homelab-mcp?ref=refs/tags/v0.2.0";
+      url = "git+ssh://git@github.com/maximilianpw/homelab-mcp?ref=refs/tags/v0.3.0";
     };
 
     tangled = {
