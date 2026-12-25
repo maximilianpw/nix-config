@@ -41,25 +41,30 @@ assert(
   "<leader>yc on one line copied:\n" .. vim.fn.getreg("+")
 )
 
--- <leader>cs: the implementation, where gd would stop at the declaration.
+-- TypeScript: gd reaches the implementation, gD the .d.ts.
 registry.trigger("nvim-lspconfig")
 write("greet.js", { "// implementation", "export function greet(name) {", "  return name;", "}" })
 write("greet.d.ts", { "export declare function greet(name: string): string;" })
 write("tsconfig.json", { '{"compilerOptions":{"module":"nodenext"},"files":["main.ts"]}' })
 vim.cmd.edit(write("main.ts", { 'import { greet } from "./greet.js";', "", 'greet("x");' }))
-assert(
+for _, case in ipairs({ { "gd", "greet.js", 2 }, { "gD", "greet.d.ts", 1 } }) do
+  local key, file, line = unpack(case)
+  vim.cmd.edit("main.ts")
+  -- Editing the current file again detaches its servers for a moment.
+  assert(
+    vim.wait(20000, function()
+      return #vim.lsp.get_clients({ bufnr = 0, name = "tsc" }) > 0
+    end, 50),
+    "tsc did not attach"
+  )
+  vim.api.nvim_win_set_cursor(0, { 3, 1 })
+  press(key)
   vim.wait(20000, function()
-    return vim.fn.maparg("<leader>cs", "n", false, true).buffer == 1
-  end, 50),
-  "tsc did not offer source definitions"
-)
-vim.api.nvim_win_set_cursor(0, { 3, 1 })
-press("<leader>cs")
-vim.wait(20000, function()
-  return current_file() ~= "main.ts"
-end, 50)
-assert(current_file() == "greet.js", "<leader>cs opened " .. current_file())
-assert(vim.api.nvim_win_get_cursor(0)[1] == 2, "<leader>cs missed the function")
+    return current_file() == file
+  end, 50)
+  assert(current_file() == file, key .. " opened " .. current_file())
+  assert(vim.api.nvim_win_get_cursor(0)[1] == line, key .. " missed the function")
+end
 
 -- Lazygit's edit hook: close the float, then open the file in the window
 -- Lazygit was opened from, whichever that was.

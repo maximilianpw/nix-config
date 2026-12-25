@@ -116,25 +116,16 @@ return {
           end
 
           local picker = require("snacks").picker
-          map("gd", picker.lsp_definitions, "Goto Definition")
+          map("gd", require("util.lsp").goto_definition, "Goto Definition")
           map("gr", picker.lsp_references, "Goto References")
           map("gI", picker.lsp_implementations, "Goto Implementation")
           map("gt", picker.lsp_type_definitions, "Goto Type Definition")
           map("<leader>cr", vim.lsp.buf.rename, "Rename")
           map("<leader>ca", vim.lsp.buf.code_action, "Code Action", { "n", "x" })
-          map("gD", vim.lsp.buf.declaration, "Goto Declaration")
+          map("gD", require("util.lsp").goto_declaration, "Goto Declaration")
           map("K", vim.lsp.buf.hover, "Hover Documentation")
           map("<leader>Q", vim.diagnostic.open_float, "Show line diagnostics")
           -- Formatting keys and policy are owned by plugins/style/autoformat.lua.
-
-          -- TypeScript 7's own request: the implementation behind a .d.ts,
-          -- or the ordinary definition when there is none.
-          local experimental = client.server_capabilities.experimental
-          if type(experimental) == "table" and experimental.customSourceDefinitionProvider then
-            map("<leader>cs", function()
-              require("util.lsp").goto_source_definition(client, bufnr)
-            end, "Goto Source Definition")
-          end
 
           local function source_action(kind)
             return function()
