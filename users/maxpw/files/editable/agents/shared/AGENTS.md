@@ -12,6 +12,18 @@
 
 For work under `~/Local/vev/`, follow the workspace `AGENTS.md` guidance on the `vev-standards` MCP. Use `get_standards` with the Git origin repository name and task before implementation or review. If unavailable, follow the local project guidance.
 
+## Version control
+
+Where the repository root has a `.jj` directory, change history with `jj`. Git is fine for reading. After `jj new`, Git's HEAD is detached, so `git commit` leaves `main` behind and `git push origin main` silently omits the commit.
+
+- Commit with `jj commit -m "…"`. Before an authorized push to `main`, run `jj tug` to move the bookmark, then `jj git push --bookmark main`. For a pull request, run `jj bookmark set NAME -r @-` and push that bookmark.
+- Export `JJ_AGENT=1` if it is unset. It turns off the pager, colors and editor, so pass messages with `-m`.
+- Any `jj` command records every file that is not ignored. Ignore secrets and build output before running one. Use `jj --ignore-working-copy` to look without recording.
+- Git hooks do not run. Run the repository's checks yourself before committing.
+- Give each parallel writer its own workspace, through the harness's worktree isolation or `workspaces create NAME --no-open`. If `jj root` prints a different checkout from the one you are in, stop: `jj` would edit that one.
+- Once you have taken a finished subagent's work, run `jj workspace remove NAME`, or `git worktree remove` in a Git-only repository. Claude Code does not remove these itself.
+- Undo your own last step with `jj undo`. Do not run `jj op restore` or pass `--allow-cross-workspace` without asking, because both can discard another agent's work.
+
 ## Implementation and verification
 
 - Model valid states and transitions first. Remove redundant state and obsolete layers within scope. Keep mutation local and group related decisions behind interfaces that hide complexity.
