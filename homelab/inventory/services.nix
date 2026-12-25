@@ -255,13 +255,13 @@
 
   homelab-mcp = {
     endpoint.port = 19200;
-    state.paths = ["/var/lib/private/homelab-mcp"];
+    state.paths = ["/var/lib/homelab-mcp"];
     operations.units = ["homelab-mcp.service"];
     recovery = {
       versionPolicy = "restore-archived-version-first";
       runbook = "docs/homelab-recovery.md#homelab-mcp";
       acceptance = ["authenticated-stack-health-through-executor-succeeds"];
-      secretOwners = ["sops:homelab-mcp-access-token" "mutable-state:/var/lib/private/homelab-mcp"];
+      secretOwners = ["sops:homelab-mcp-access-token" "mutable-state:/var/lib/homelab-mcp"];
     };
   };
 

@@ -250,10 +250,32 @@ Recyclarr profiles. Archives from before Autobrr 1.82 also require
 
 ### Homelab MCP
 
-Stop `homelab-mcp.service` and restore the whole `/var/lib/private/homelab-mcp`
-directory: `homelab-mcp.sqlite` is unreadable without its `secret-key`. Restore
-the archived package version before any schema upgrade, restore Executor (below),
-then verify an authenticated `media_stack_health` call through Executor.
+Stop `homelab-mcp.service`, move its present state away and restore the whole
+`/var/lib/homelab-mcp` directory: `homelab-mcp.sqlite` is unreadable without its
+`secret-key`. Give it to the service with
+`chown -R homelab-mcp:homelab-mcp /var/lib/homelab-mcp`.
+
+Archives from before 0.2 hold that directory at `/var/lib/private/homelab-mcp`.
+Restore it there, without the `chown`, for 0.1, and at `/var/lib/homelab-mcp` for
+0.2: 0.2 does not look in `/var/lib/private` and starts empty without an error.
+
+Restore the archived package version before any schema upgrade, restore Executor
+(below), then verify an authenticated `media_stack_health` call through Executor.
+
+A release refuses a database that a newer one has changed, so `make rollback`
+alone leaves the service down after a schema upgrade. Every such upgrade first
+writes `backups/before-<migration>-<time>`. If you rebuilt since the upgrade, run
+`make rollback` until the upgrade is the current generation. Put the backup from
+that upgrade back while the newer release is still installed, then roll back:
+
+```sh
+sudo systemctl stop homelab-mcp.service
+sudo ls /var/lib/homelab-mcp/backups
+sudo homelab-mcp-admin restore --replace --from /var/lib/homelab-mcp/backups/<backup>
+make rollback
+```
+
+The replaced data stays in `backups/replaced-<time>` for the newer release.
 
 ### Portfolio tracker
 

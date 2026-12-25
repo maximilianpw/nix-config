@@ -46,6 +46,7 @@ in
       # Imported here because modules receive inputs through _module.args,
       # which cannot feed `imports`.
       ++ lib.optional (host.role == "nixos-laptop") inputs.lanzaboote.nixosModules.lanzaboote
+      ++ lib.optional isHomelab inputs.homelab-mcp.nixosModules.default
       ++ lib.optional isHomelab inputs.portfolio-tracker.nixosModules.default
       ++ lib.optional (!darwin) inputs.rex.nixosModules.default
       ++ lib.optionals isHomelab [
