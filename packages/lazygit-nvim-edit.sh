@@ -23,11 +23,10 @@ for part do
 done
 
 if [ -n "${NVIM:-}" ]; then
-  nvim --server "$NVIM" --remote-send "q"
-  nvim --server "$NVIM" --remote-tab "$path"
-  if [ -n "$line" ]; then
-    nvim --server "$NVIM" --remote-send ":$line<CR>"
-  fi
+  # A Vim string literal: only the single quote needs escaping, by doubling.
+  quoted=$(printf '%s' "$path" | sed "s/'/''/g")
+  exec nvim --server "$NVIM" --remote-expr \
+    "v:lua.require'util.lazygit'.edit('$quoted', ${line:-0})"
 elif [ -n "$line" ]; then
   exec nvim +"$line" -- "$path"
 else

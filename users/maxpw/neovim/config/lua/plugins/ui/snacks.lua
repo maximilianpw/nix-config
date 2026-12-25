@@ -23,6 +23,9 @@ local spec = {
       config = {
         os = {
           editPreset = "",
+          -- The hook hands the file to this Neovim and returns at once.
+          -- Lazygit would otherwise wait for Enter after it.
+          editInTerminal = false,
           edit = lazygit_nvim_edit,
           editAtLine = lazygit_nvim_edit_at_line,
           editAtLineAndWait = lazygit_nvim_edit_at_line,

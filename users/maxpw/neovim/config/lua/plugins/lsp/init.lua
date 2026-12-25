@@ -127,6 +127,15 @@ return {
           map("<leader>Q", vim.diagnostic.open_float, "Show line diagnostics")
           -- Formatting keys and policy are owned by plugins/style/autoformat.lua.
 
+          -- TypeScript 7's own request: the implementation behind a .d.ts,
+          -- or the ordinary definition when there is none.
+          local experimental = client.server_capabilities.experimental
+          if type(experimental) == "table" and experimental.customSourceDefinitionProvider then
+            map("<leader>cs", function()
+              require("util.lsp").goto_source_definition(client, bufnr)
+            end, "Goto Source Definition")
+          end
+
           local function source_action(kind)
             return function()
               vim.lsp.buf.code_action({ context = { only = { kind }, diagnostics = {} }, apply = true })

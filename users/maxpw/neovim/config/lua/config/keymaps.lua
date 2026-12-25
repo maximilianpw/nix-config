@@ -36,27 +36,48 @@ end, { desc = "Undo Tree" })
 -- Exit terminal mode
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+-- The current line, or the lines a visual selection touches, as "path:3" or
+-- "path:3-10".
+local function selected_lines()
+  local first, last = vim.fn.line("."), vim.fn.line(".")
+  local location = string.format("%s:%d", vim.fn.expand("%:."), first)
+  if vim.fn.mode():match("[vV\22]") then
+    first, last = vim.fn.line("v"), vim.fn.line(".")
+    if first > last then
+      first, last = last, first
+    end
+    location = string.format("%s:%d-%d", vim.fn.expand("%:."), first, last)
+  end
+  return location, first, last
+end
+
 -- Copy file path with line number/range
 vim.keymap.set({ "n", "v" }, "<leader>yd", function()
-  local filepath = vim.fn.expand("%")
-  local start_line = vim.fn.line(".")
-  local end_line = vim.fn.line("v")
-
-  local text
-  if vim.fn.mode() == "v" or vim.fn.mode() == "V" or vim.fn.mode() == "\22" then
-    start_line = vim.fn.line("v")
-    end_line = vim.fn.line(".")
-    if start_line > end_line then
-      start_line, end_line = end_line, start_line
-    end
-    text = string.format("%s:%d-%d", filepath, start_line, end_line)
-  else
-    text = string.format("%s:%d", filepath, start_line)
-  end
-
-  vim.fn.setreg("+", text)
-  vim.notify("Copied: " .. text, vim.log.levels.INFO)
+  local location = selected_lines()
+  vim.fn.setreg("+", location)
+  vim.notify("Copied: " .. location, vim.log.levels.INFO)
 end, { desc = "Copy file path with line number/range" })
+
+-- The same location above the lines themselves, for pasting into an agent or
+-- an issue.
+vim.keymap.set({ "n", "v" }, "<leader>yc", function()
+  local location, first, last = selected_lines()
+  local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
+  local code = table.concat(lines, "\n")
+
+  -- Longer than any run of backticks inside, so quoted Markdown stays intact.
+  local fence = "```"
+  for run in code:gmatch("`+") do
+    if #run >= #fence then
+      fence = run .. "`"
+    end
+  end
+  local extension = vim.fn.expand("%:e")
+  local language = extension ~= "" and extension or vim.bo.filetype
+
+  vim.fn.setreg("+", table.concat({ location, fence .. language, code, fence }, "\n") .. "\n")
+  vim.notify("Copied as code block: " .. location, vim.log.levels.INFO)
+end, { desc = "Copy lines as Markdown code block" })
 
 -- Better buffer navigation
 vim.keymap.set("n", "<leader>bf", "<cmd>bfirst<cr>", { desc = "First buffer" })
