@@ -1551,11 +1551,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798162472,
-        "narHash": "sha256-V3ohvA8ARYPsA92VyDdMDCcmiZ2T9upnM/s70TmgTco=",
+        "lastModified": 1798202274,
+        "narHash": "sha256-IvQDWc18AdqsSjVFIe9BBSssRBdaV1AGSr4+uvTkAIE=",
         "ref": "main",
-        "rev": "251b1097a2905722993ed235c9fd88eb82741d65",
-        "revCount": 740,
+        "rev": "e049f28003136a8ea2eb2155cbe759ca74858456",
+        "revCount": 742,
         "type": "git",
         "url": "https://tangled.org/did:plc:v2elnsug7v2ikoxedmwgar5b"
       },
