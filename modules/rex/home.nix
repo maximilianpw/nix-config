@@ -22,11 +22,10 @@ in {
   ];
 
   programs.rex.enable = true;
-  # The build fails on a mistake in blood.lua.
-  programs.rex-blood = lib.mkIf isLinuxDesktop {
-    enable = true;
-    lua = ./blood.lua;
-  };
+  # Stands in until Rex has a client for Linux. It needs no config of its own:
+  # keys, actions and hosts come from Rex's init.lua.
+  programs.rex-blood.enable = isLinuxDesktop;
+  xdg.configFile."rex/linux_desktop.lua" = lib.mkIf isLinuxDesktop {source = ./linux_desktop.lua;};
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;

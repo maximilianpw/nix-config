@@ -118,3 +118,11 @@ rex.bind("cmd+u", "agents_fanout")
 rex.bind("cmd+b", "pane.move_to_new_tab")
 rex.bind("cmd+i", "kim_session")
 rex.bind("ctrl+space", "focus_recent_pane")
+
+-- Only the Linux desktop has this file (modules/rex/home.nix). It comes last,
+-- because it reads the keys bound above.
+local linux_desktop = io.open(os.getenv("HOME") .. "/.config/rex/linux_desktop.lua")
+if linux_desktop then
+  linux_desktop:close()
+  require("linux_desktop")
+end
