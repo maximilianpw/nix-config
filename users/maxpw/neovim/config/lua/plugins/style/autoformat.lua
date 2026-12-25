@@ -76,12 +76,26 @@ local function format_buffer()
   require("conform").format(options)
 end
 
+local function format_on_save(bufnr)
+  if vim.b[bufnr].format_on_save == false then
+    return nil
+  end
+  return format_options(bufnr)
+end
+
+local function toggle_format_on_save()
+  local enabled = vim.b.format_on_save == false
+  vim.b.format_on_save = enabled
+  vim.notify("Format on save " .. (enabled and "on" or "off") .. " for this buffer", vim.log.levels.INFO)
+end
+
 local spec = {
   "conform.nvim",
   event = { "BufWritePre" },
   cmd = { "ConformInfo" },
   keys = {
     { "<leader>cf", format_buffer, mode = { "n", "v" }, desc = "Format buffer (Conform)" },
+    { "<leader>uf", toggle_format_on_save, desc = "Toggle Format on Save (buffer)" },
   },
   opts = function()
     local formatters_by_ft = {
@@ -107,7 +121,7 @@ local spec = {
     return {
       notify_on_error = true,
 
-      format_on_save = format_options,
+      format_on_save = format_on_save,
 
       formatters_by_ft = formatters_by_ft,
 

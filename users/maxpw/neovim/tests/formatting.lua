@@ -156,10 +156,21 @@ package.loaded.conform = {
   end,
 }
 vim.api.nvim_set_current_buf(unsupported)
+local keys = {}
 for _, key in ipairs(spec.keys) do
-  key[2]()
-  expect(manual.async and manual.lsp_format == "never", key[1] .. " bypassed formatter ownership")
+  keys[key[1]] = key[2]
 end
+keys["<leader>cf"]()
+expect(manual.async and manual.lsp_format == "never", "<leader>cf bypassed formatter ownership")
+
+keys["<leader>uf"]()
+expect(opts.format_on_save(unsupported) == nil, "<leader>uf left format on save enabled")
+expect(opts.format_on_save(mixed) ~= nil, "<leader>uf reached another buffer")
+manual = nil
+keys["<leader>cf"]()
+expect(manual ~= nil, "<leader>uf disabled manual formatting")
+keys["<leader>uf"]()
+expect(opts.format_on_save(unsupported) ~= nil, "<leader>uf did not enable format on save again")
 
 cleanup()
 print("formatting checks passed")
