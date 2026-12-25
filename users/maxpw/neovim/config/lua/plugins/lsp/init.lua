@@ -123,7 +123,7 @@ return {
           map("<leader>cr", vim.lsp.buf.rename, "Rename")
           map("<leader>ca", vim.lsp.buf.code_action, "Code Action", { "n", "x" })
           map("gD", require("util.lsp").goto_declaration, "Goto Declaration")
-          map("K", vim.lsp.buf.hover, "Hover Documentation")
+          map("K", require("util.lsp").hover, "Hover Documentation")
           map("<leader>Q", vim.diagnostic.open_float, "Show line diagnostics")
           -- Formatting keys and policy are owned by plugins/style/autoformat.lua.
 

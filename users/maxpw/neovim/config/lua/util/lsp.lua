@@ -36,8 +36,18 @@ function M.goto_definition()
   local client = source_definition_client()
   if client then
     goto_source_definition(client)
+  elseif vim.bo.filetype == "blood" then
+    require("util.blood").goto_definition(require("snacks").picker.lsp_definitions)
   else
     require("snacks").picker.lsp_definitions()
+  end
+end
+
+function M.hover()
+  if vim.bo.filetype == "blood" then
+    require("util.blood").hover()
+  else
+    vim.lsp.buf.hover()
   end
 end
 

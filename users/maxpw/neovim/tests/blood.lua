@@ -82,4 +82,79 @@ vim.cmd("edit! " .. workspace .. "/cli/src/main.blood")
 local cwd = require("lint").linters.blood().cwd
 assert(vim.uv.fs_realpath(cwd) == vim.uv.fs_realpath(workspace), "blood lint runs in " .. cwd)
 
+-- K and gd on a type: the server finds it by its full name, `blood show` prints it.
+local bin = vim.fn.tempname()
+vim.fn.mkdir(bin, "p")
+vim.fn.writefile({
+  "#!" .. vim.fn.exepath("bash"),
+  [[printf '{"ok":true,"text":"declaration of %s"}' "$3"]],
+}, bin .. "/blood")
+vim.fn.setfperm(bin .. "/blood", "rwxr-xr-x")
+vim.env.PATH = bin .. ":" .. vim.env.PATH
+
+local types = workspace .. "/cli/src/types.blood"
+vim.fn.writefile({ "namespace demo", "", "pub struct Point {}", "pub struct Vec {}" }, types)
+local declared = { ["demo.Point"] = 2, ["std.Vec"] = 3 }
+vim.lsp.start({
+  name = "blood",
+  root_dir = workspace,
+  cmd = function()
+    return {
+      request = function(method, params, callback)
+        local result = {}
+        if method == "initialize" then
+          result = { capabilities = { workspaceSymbolProvider = true } }
+        elseif method == "workspace/symbol" and declared[params.query] then
+          local at = { line = declared[params.query], character = 11 }
+          local location = { uri = vim.uri_from_fname(types), range = { start = at, ["end"] = at } }
+          -- The search is fuzzy, so another name can come first.
+          result = { { name = params.query .. "s" }, { name = params.query, kind = 23, location = location } }
+        end
+        callback(nil, result)
+        return true, 1
+      end,
+      notify = function() end,
+      is_closing = function() end,
+      terminate = function() end,
+    }
+  end,
+})
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "namespace demo", "fn f(a: Vec<demo.Point>, b: Point) { .Point }" })
+vim.bo.modified = false
+local using = vim.api.nvim_get_current_buf()
+local fallbacks = 0
+local function fall_back()
+  fallbacks = fallbacks + 1
+end
+vim.lsp.buf.hover = fall_back
+for _, case in ipairs({ { 8, "std.Vec" }, { 17, "demo.Point" }, { 28, "demo.Point" } }) do
+  local col, name = unpack(case)
+  vim.api.nvim_win_set_cursor(0, { 2, col })
+  require("util.lsp").hover()
+  local float
+  vim.wait(5000, function()
+    float = vim.b[using].lsp_floating_preview
+    return float ~= nil
+  end, 20)
+  local shown = float and vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(float), 0, -1, false) or {}
+  assert(vim.tbl_contains(shown, "declaration of " .. name), "K at " .. col .. " showed " .. vim.inspect(shown))
+  vim.api.nvim_win_close(float, true)
+  vim.b[using].lsp_floating_preview = nil
+
+  require("util.lsp").goto_definition()
+  vim.wait(5000, function()
+    return vim.api.nvim_get_current_buf() ~= using
+  end, 20)
+  local line = vim.api.nvim_win_get_cursor(0)[1]
+  assert(vim.api.nvim_get_current_buf() ~= using and line == declared[name] + 1, "gd at " .. col .. " missed " .. name)
+  vim.api.nvim_set_current_buf(using)
+end
+-- Functions and cases without their enum are left to the server.
+for _, col in ipairs({ 3, 38 }) do
+  vim.api.nvim_win_set_cursor(0, { 2, col })
+  require("util.lsp").hover()
+  require("util.blood").goto_definition(fall_back)
+end
+assert(fallbacks == 4, "the server was asked " .. fallbacks .. " times instead of 4")
+
 print("Blood editing passed")
