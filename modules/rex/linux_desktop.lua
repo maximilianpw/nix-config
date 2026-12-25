@@ -1,6 +1,3 @@
--- kim_session finds the host by this label.
-rex.host({ label = "kim", endpoint = "http://kim.liger-shilling.ts.net:7297" })
-
 -- Super is Hyprland's, so Cmd becomes Alt and Option+Cmd becomes Ctrl+Alt.
 for _, binding in ipairs(rex.bindings()) do
   if binding.key:find("cmd+", 1, true) then

@@ -22,9 +22,19 @@ in {
   ];
 
   programs.rex.enable = true;
-  # Stands in until Rex has a client for Linux. It needs no config of its own:
-  # keys, actions and hosts come from Rex's init.lua.
-  programs.rex-blood.enable = isLinuxDesktop;
+  # Stands in until Rex has a client for Linux. Keys and actions come from Rex's
+  # init.lua. The host is here because Rex ignores one with remote_control, which
+  # lets everyone who can use Kim's Rex server run actions in this window.
+  programs.rex-blood = {
+    enable = isLinuxDesktop;
+    settings.hosts = [
+      {
+        name = "kim";
+        address = "http://kim.liger-shilling.ts.net:7297";
+        remote_control = true;
+      }
+    ];
+  };
   xdg.configFile."rex/linux_desktop.lua" = lib.mkIf isLinuxDesktop {source = ./linux_desktop.lua;};
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
