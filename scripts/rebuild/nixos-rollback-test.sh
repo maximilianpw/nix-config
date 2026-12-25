@@ -33,10 +33,10 @@ run_rollback() {
 }
 
 run_rollback Linux kim
-diff -u <(printf '%s\n' 'sudo nixos-rebuild switch --rollback' homelab-check) "$TEST_COMMANDS"
+diff -u <(printf '%s\n' 'sudo nixos-rebuild switch --rollback --no-reexec' homelab-check) "$TEST_COMMANDS"
 
 run_rollback Linux cuno
-diff -u <(printf '%s\n' 'sudo nixos-rebuild switch --rollback') "$TEST_COMMANDS"
+diff -u <(printf '%s\n' 'sudo nixos-rebuild switch --rollback --no-reexec') "$TEST_COMMANDS"
 
 run_rollback Darwin joyce
 diff -u <(printf '%s\n' 'sudo darwin-rebuild --rollback') "$TEST_COMMANDS"

@@ -16,8 +16,9 @@ if [[ "$PLATFORM" == "darwin" ]]; then
     # darwin-rebuild treats --rollback as its own action.
     sudo darwin-rebuild --rollback
 else
-    # Without an action nixos-rebuild prints its manual and exits 0.
-    sudo nixos-rebuild switch --rollback
+    # Without an action nixos-rebuild prints its manual and exits 0. Without
+    # --no-reexec it first builds itself from <nixos-config>, which a flake host lacks.
+    sudo nixos-rebuild switch --rollback --no-reexec
 fi
 echo "Now on $(readlink -f "$CURRENT_SYSTEM_LINK" 2>/dev/null || printf unknown)"
 
