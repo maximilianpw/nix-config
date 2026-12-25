@@ -157,4 +157,50 @@ for _, col in ipairs({ 3, 38 }) do
 end
 assert(fallbacks == 4, "the server was asked " .. fallbacks .. " times instead of 4")
 
+-- Variables: `^` is under the one asked about, then the line it is declared on
+-- and what K says. `false` when it is no variable.
+local cases = {
+  { "    use(ids)", "        ^", 3, { "let ids: Vec<str> = []" } },
+  { "    use(all)", "        ^", 2, { "all: Vec<Tab>" } },
+  { "    use(found)", "        ^", 4, { "let found = look_up(all)?" }, "look_up" },
+  {
+    "    for tab in all { use(tab) }",
+    "                         ^",
+    5,
+    { "for tab in all { use(tab) }", "all: Vec<Tab>" },
+  },
+  { "    if found is .Some(id) && id == 1 { use(id) }", "                                           ^", 5 },
+  { "    if found is .Some(id) && id == 1 { use(id) }", "                             ^", 5 },
+  { "    if ids is .Some(ids) { }", "       ^", 3 },
+  { "    match found { .A { ids } => use(ids), _ => 0 }", "                                    ^", 5 },
+  { "    match found { .A { ids } => 0, _ => use(ids) }", "                                            ^", 3 },
+  { "    let ids = 1; use(ids)", "                     ^", 5, { "let ids = 1;" } },
+  { "    let got = [ids for ids in all]", "               ^", 5 },
+  { "    all.any { ids => ids.x }", "                     ^", 5 },
+  { "    use(Tab { ids })", "              ^", 3 },
+  { "    use(Tab { ids: 1 })", "              ^", false },
+  { "    use(all.ids)", "            ^", false },
+  { "    use(later)", "        ^", false },
+}
+local locals = require("util.blood_locals")
+for _, case in ipairs(cases) do
+  local line, mark, lnum, lines, called = unpack(case)
+  edit({
+    "namespace demo",
+    "fn f(all: Vec<Tab>) {",
+    "    let ids: Vec<str> = []",
+    "    let found = look_up(all)?",
+    line,
+    "    let later = 1",
+    "}",
+  })
+  vim.api.nvim_win_set_cursor(0, { 5, #mark - 1 })
+  local position = locals.position()
+  assert((position and position[1] + 1 or false) == lnum, line .. " is declared at " .. vim.inspect(position))
+  local shown, at = locals.describe()
+  assert(not lines or vim.deep_equal(shown, lines), line .. " shows " .. vim.inspect(shown))
+  local name = at and vim.fn.getline(at[1] + 1):match("^[%w_]+", at[2] + 1)
+  assert(not lines or name == called, line .. " takes its type from " .. tostring(name))
+end
+
 print("Blood editing passed")
