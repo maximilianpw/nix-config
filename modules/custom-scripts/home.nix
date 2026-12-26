@@ -1,11 +1,4 @@
-{
-  homelab,
-  lib,
-  pkgs,
-  ...
-}: let
-  vaultwardenUrl = homelab.privateUrl "vaultwarden";
-in {
+{pkgs, ...}: {
   home.packages = [
     (pkgs.writeShellApplication {
       name = "npmrc-token";
@@ -21,19 +14,6 @@ in {
           "''${vev_root,,}/"*) exec npmrc-token docker compose "$@" ;;
         esac
         exec docker compose "$@"
-      '';
-    })
-    (pkgs.writeShellApplication {
-      name = "vault-backup";
-      runtimeInputs = [
-        pkgs.bitwarden-cli
-        pkgs.coreutils
-        pkgs.expect
-        pkgs.jq
-      ];
-      text = ''
-        export VAULTWARDEN_URL=${lib.escapeShellArg vaultwardenUrl}
-        ${builtins.readFile ./vault-backup.sh}
       '';
     })
   ];

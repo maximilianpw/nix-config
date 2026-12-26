@@ -10,7 +10,6 @@ _: {
     ];
 
     brews = [
-      "maximilianpw/tap/rmus"
       "ffmpeg"
       "gnupg"
       "jsonlint"

@@ -28,7 +28,6 @@
   proxyApiKey = "{env:CLIPROXYAPI_API_KEY}";
   exportProxyApiKey = "export CLIPROXYAPI_API_KEY=\"$(${pkgs.coreutils}/bin/cat ${lib.escapeShellArg proxyApiKeyPath})\"";
   jsonFormat = pkgs.formats.json {};
-  kimiModel = "kimi-k3";
   grokModel = "grok-4.6";
 
   # Keep older IDs available to resume sessions pinned to them.
@@ -204,25 +203,6 @@
     claude-direct = {
       program = claudeCode;
       env = claudeCertStore;
-    };
-    climi = {
-      program = claudeCode;
-      needsProxyKey = true;
-      env =
-        anthropicProxyEnv
-        // claudeCertStore
-        // {
-          ANTHROPIC_DEFAULT_OPUS_MODEL = kimiModel;
-          ANTHROPIC_DEFAULT_SONNET_MODEL = kimiModel;
-          ANTHROPIC_DEFAULT_HAIKU_MODEL = kimiModel;
-          CLAUDE_CODE_SUBAGENT_MODEL = kimiModel;
-          CLAUDE_CODE_ALWAYS_ENABLE_EFFORT = "1";
-          CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY = "3";
-          ENABLE_TOOL_SEARCH = "false";
-        };
-      # Without tool search every MCP tool schema is sent up front; the
-      # computer server's 61 tools alone are about 50k tokens.
-      args = ["--model" kimiModel "--effort" "max" "--disallowedTools" "mcp__computer"];
     };
     codex = {
       program = lib.getExe pkgs.codex;

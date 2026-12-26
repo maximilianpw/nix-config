@@ -34,7 +34,6 @@
       "rustc"
       "rustfmt" # conform formats Rust via the rustfmt binary
     ])
-    pkgs.deno
     pkgs.lua
 
     # Shared editor tooling. Keep these on the normal PATH so Neovim, Zed,
@@ -64,7 +63,6 @@
     # Cloud & infrastructure
     pkgs.terraform
     pkgs.awscli2
-    pkgs.graphite-cli
 
     # Dev tools
     pkgs.ast-grep

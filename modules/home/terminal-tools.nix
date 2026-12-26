@@ -50,11 +50,8 @@ in {
       pkgs.uv
 
       # Network & remote access
-      pkgs.autossh
       pkgs.mosh
       pkgs.rsync
-      pkgs.sshfs
-      pkgs.wakeonlan
 
       # GnuPG is supplied by Homebrew on Darwin alongside pinentry-mac.
     ]
@@ -74,10 +71,6 @@ in {
 
       # Linting & validation
       pkgs.glow
-      pkgs.python313Packages.mkdocs
-      pkgs.python313Packages.mkdocs-material
-      pkgs.python313Packages.mkdocs-mermaid2-plugin
-      pkgs.python313Packages.pymdown-extensions
 
       # Security & secrets
       pkgs.bitwarden-cli

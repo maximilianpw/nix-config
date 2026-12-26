@@ -53,19 +53,6 @@ function jprgh
     and gh pr create --head $BRANCH $argv[2..-1]
 end
 
-# JJ PR creation with Graphite CLI
-# Usage: jprgt "commit message" [gt submit args...]
-function jprgt
-    jj commit -m $argv[1]
-    and jj git push -c '@-'
-    and set BRANCH "maximilianpw/push-"(jj log -r '@-' --no-graph -T 'change_id.short()')
-    and git checkout $BRANCH
-    and gt track
-    and gt submit $argv[2..-1]
-    and git checkout -
-    and jj git import
-end
-
 # Expand three or more dots into the corresponding parent path.
 # For example, `......` becomes `../../../../../`.
 function __expand_parent_directories
