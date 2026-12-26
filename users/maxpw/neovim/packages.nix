@@ -1,6 +1,6 @@
 # The Nixvim editor package and its behavioral check.
 #
-# `nvim` is what Home Manager installs (modules/home/neovim.nix): this
+# `nvim` is what Home Manager installs (modules/terminal/neovim.nix): this
 # configuration on the Neovim development build.
 {
   inputs,

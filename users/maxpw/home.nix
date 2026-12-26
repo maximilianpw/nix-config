@@ -9,24 +9,24 @@
   imports = [
     ../../modules/agents/agent-tools/home.nix
     ../../modules/agents/cliproxyapi/home.nix
-    ../../modules/custom-scripts/home.nix
-    ../../modules/deadbolt/home.nix
-    ../../modules/home/dev-tools.nix
+    ../../modules/terminal/custom-scripts/home.nix
+    ../../modules/security/deadbolt/home.nix
+    ../../modules/terminal/dev-tools.nix
     ../../modules/fleet/home.nix
-    ../../modules/home/git.nix
-    ../../modules/home/gpg.nix
-    ../../modules/home/jujutsu.nix
+    ../../modules/terminal/git.nix
+    ../../modules/security/gpg.nix
+    ../../modules/terminal/jujutsu.nix
     ../../modules/morning-report/home.nix
-    ../../modules/home/neovim.nix
+    ../../modules/terminal/neovim.nix
     ../../modules/agents/opencode-server.nix
     ../../modules/agents/plannotator.nix
-    ../../modules/rex/home.nix
-    ../../modules/shells/home.nix
-    ../../modules/sops/home.nix
-    ../../modules/ssh/home.nix
+    ../../modules/terminal/rex/home.nix
+    ../../modules/terminal/shells/home.nix
+    ../../modules/security/sops/home.nix
+    ../../modules/security/ssh/home.nix
     ../../modules/agents/t3code/home.nix
-    ../../modules/home/terminal-tools.nix
-    ../../modules/home/tmux.nix
+    ../../modules/terminal/terminal-tools.nix
+    ../../modules/terminal/tmux.nix
   ];
 
   _module.args.homeFiles = import ../../lib/home-files.nix {
@@ -46,6 +46,6 @@
   xdg.enable = true;
 
   # Home Manager turns fontconfig on by default; only desktop profiles
-  # (modules/home/fonts.nix) want it.
+  # (modules/desktop/fonts.nix) want it.
   fonts.fontconfig.enable = lib.mkDefault false;
 }

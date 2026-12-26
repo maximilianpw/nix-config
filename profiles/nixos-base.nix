@@ -7,8 +7,8 @@ _: {
     ../modules/hjem/system.nix
     ../modules/nixos/linux-base.nix
     ../modules/nixos/nix-settings.nix
-    ../modules/shells/system.nix
-    ../modules/sops/nixos.nix
-    ../modules/user-account/nixos.nix
+    ../modules/terminal/shells/system.nix
+    ../modules/security/sops/nixos.nix
+    ../modules/security/user-account/nixos.nix
   ];
 }

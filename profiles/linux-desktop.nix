@@ -2,17 +2,17 @@
 # `linuxDesktop` capability (harry).
 _: {
   imports = [
-    ../modules/hyprland/nixos.nix
-    ../modules/linux-desktop/nixos.nix
+    ../modules/desktop/hyprland/nixos.nix
+    ../modules/desktop/linux-desktop/nixos.nix
   ];
 
   custom.hyprland.enable = true;
 
   home-manager.sharedModules = [
     ./desktop.nix
-    ../modules/home/hex.nix
-    ../modules/hyprland/home.nix
-    ../modules/linux-desktop/home.nix
-    ../modules/onepassword/home.nix
+    ../modules/desktop/hex.nix
+    ../modules/desktop/hyprland/home.nix
+    ../modules/desktop/linux-desktop/home.nix
+    ../modules/security/onepassword/home.nix
   ];
 }

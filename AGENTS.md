@@ -13,12 +13,15 @@ Home Manager configuration, and Kim's homelab services.
 - `machines/<host>.nix` holds host facts. `profiles/<role>.nix` (one per
   inventory role, plus `linux-desktop.nix`) lists the modules a role gets and
   sets their `custom.*` options; modules never branch on a role or host name.
-- A module's path names its module system: `modules/home/`, `modules/nixos/`
-  and `modules/darwin/` hold single-file concerns; a concern that spans systems
-  or owns scripts or data is `modules/<concern>/` with `home.nix`, `nixos.nix`,
-  `darwin.nix` or `system.nix` (valid on both NixOS and nix-darwin).
-  Coding-agent concerns (harnesses, their proxy, servers and skills) follow the
-  same layout under `modules/agents/`.
+- `modules/` is grouped by purpose: `agents/` (harnesses, their proxy, servers
+  and skills), `desktop/`, `security/` (keys, secrets, accounts, boot trust) and
+  `terminal/` (shells, editor, version control, CLI tools). `nixos/` and
+  `darwin/` hold settings for one platform; `fleet/`, `hjem/` and
+  `morning-report/` stand alone.
+- In a purpose group, a single-file concern is `<name>.nix`, a Home Manager
+  module. One that spans systems or owns scripts or data is `<name>/` with
+  `home.nix`, `nixos.nix`, `darwin.nix` or `system.nix` (valid on both NixOS and
+  nix-darwin).
   `users/maxpw/home.nix` is the Home Manager base every host imports.
 - Modules receive `homelab`, `template`, `hostRecord` and (Home Manager)
   `homeFiles` as arguments; do not `import` those helpers by relative path.
@@ -82,7 +85,7 @@ permission.
   settings live in `/etc/nix/nix.custom.conf` via `machines/joyce.nix`.
 - macOS GUI apps belong in Homebrew declarations; activation cleanup is `zap`.
   Self-contained notarized apps may move to
-  `modules/home/darwin-apps.nix`; follow its non-zapping handover.
+  `modules/desktop/darwin-apps.nix`; follow its non-zapping handover.
 - Hyprland comes from the flake input, not nixpkgs.
 - For storage/recovery work, use `docs/homelab-recovery.md`. Never point
   restore or provisioning tools at live paths or unconfirmed disks.

@@ -10,7 +10,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "users/maxpw/files/managed/.config/starship.toml"
-JJ_PROMPT = ROOT / "modules/shells/jj-prompt.toml"
+JJ_PROMPT = ROOT / "modules/terminal/shells/jj-prompt.toml"
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 

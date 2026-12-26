@@ -12,8 +12,8 @@
 in {
   imports = [
     ../modules/agents/cua-driver/home.nix
-    ../modules/home/fonts.nix
-    ../modules/home/vicinae.nix
+    ../modules/desktop/fonts.nix
+    ../modules/desktop/vicinae.nix
   ];
 
   home.packages = [roamClient];

@@ -10,7 +10,7 @@
   };
 
   config.sops = {
-    defaultSopsFile = ../../secrets/secrets.yaml;
+    defaultSopsFile = ../../../secrets/secrets.yaml;
     age =
       if config.custom.sops.keySource == "host"
       then {

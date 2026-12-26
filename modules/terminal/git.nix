@@ -88,7 +88,7 @@ in {
         };
         rerere.enabled = true;
         # Bootstrap clones over HTTPS; push over SSH, which these hosts
-        # authenticate through the 1Password agent (modules/ssh/home.nix).
+        # authenticate through the 1Password agent (modules/security/ssh/home.nix).
         url = lib.mkIf useOnePassword {
           "git@github.com:".pushInsteadOf = "https://github.com/";
         };

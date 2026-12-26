@@ -37,7 +37,7 @@ read_only = " 󰌾"
 read_only_style = "red"
 
 # Use jj's working-copy change rather than the colocated Git repo's detached HEAD.
-# The prompt_* templates and revset come from modules/shells/jj-prompt.toml.
+# The prompt_* templates and revset come from modules/terminal/shells/jj-prompt.toml.
 # Each module is one jj call that fails silently outside a workspace, so no
 # separate `when` probe; jj also finds nested directories and secondary
 # workspaces. --ignore-working-copy avoids snapshotting on each prompt, so the

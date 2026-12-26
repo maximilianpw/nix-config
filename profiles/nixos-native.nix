@@ -6,9 +6,9 @@ _: {
     ../modules/agents/agent-tools/nixos.nix
     ../modules/nixos/keyboard.nix
     ../modules/nixos/networking.nix
-    ../modules/onepassword/nixos.nix
-    ../modules/ssh/nixos.nix
-    ../modules/user-account/sops-password.nix
+    ../modules/security/onepassword/nixos.nix
+    ../modules/security/ssh/nixos.nix
+    ../modules/security/user-account/sops-password.nix
   ];
 
   custom.sops.keySource = "host";

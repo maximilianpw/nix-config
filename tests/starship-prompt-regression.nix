@@ -8,7 +8,7 @@
     fileset = lib.fileset.unions [
       ./starship-prompt-test.py
       ../users/maxpw/files/managed/.config/starship.toml
-      ../modules/shells/jj-prompt.toml
+      ../modules/terminal/shells/jj-prompt.toml
     ];
   };
 in

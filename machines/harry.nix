@@ -7,7 +7,7 @@
     ./hardware/harry.nix
     ./hardware/harry-disko.nix
     ../modules/nixos/framework-13-pro-audio.nix
-    ../modules/framework-pcrlock/nixos.nix
+    ../modules/security/framework-pcrlock/nixos.nix
   ];
 
   networking.hostName = "harry";

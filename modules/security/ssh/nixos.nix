@@ -12,7 +12,7 @@
     };
   in {
     github-ssh-private-key = key;
-    tangled-ssh-private-key = key // {sopsFile = ../../secrets/tangled-ssh.yaml;};
+    tangled-ssh-private-key = key // {sopsFile = ../../../secrets/tangled-ssh.yaml;};
   });
 
   programs.ssh.knownHosts = {

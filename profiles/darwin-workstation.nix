@@ -8,17 +8,17 @@ _: {
     ../modules/fleet/system.nix
     ../modules/hjem/system.nix
     ../modules/hjem/darwin.nix
-    ../modules/rex/darwin.nix
-    ../modules/shells/system.nix
-    ../modules/sops/darwin.nix
+    ../modules/terminal/rex/darwin.nix
+    ../modules/terminal/shells/system.nix
+    ../modules/security/sops/darwin.nix
     ../modules/agents/t3code/darwin.nix
-    ../modules/user-account/darwin.nix
+    ../modules/security/user-account/darwin.nix
   ];
 
   home-manager.sharedModules = [
     ./desktop.nix
-    ../modules/home/aikido.nix
-    ../modules/home/darwin-apps.nix
-    ../modules/home/spaceman.nix
+    ../modules/security/aikido.nix
+    ../modules/desktop/darwin-apps.nix
+    ../modules/desktop/spaceman.nix
   ];
 }

@@ -57,8 +57,8 @@ If key facts are missing, ask for them. Do not guess `longRunningAgents = true`.
 Run the smallest relevant checks after editing:
 
 ```bash
-alejandra --check lib/hosts.nix lib/inventory.nix lib/fleet.nix flake.nix modules/fleet modules/home/tmux.nix
-git diff --check -- lib/fleet.nix modules/fleet/home.nix modules/home/tmux.nix
+alejandra --check lib/hosts.nix lib/inventory.nix lib/fleet.nix flake.nix modules/fleet modules/terminal/tmux.nix
+git diff --check -- lib/fleet.nix modules/fleet/home.nix modules/terminal/tmux.nix
 nix build --no-link '.#darwinConfigurations.joyce.system'
 ```
 

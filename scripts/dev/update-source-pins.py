@@ -233,7 +233,7 @@ def prefetch(url):
 
 def update_fish_plugin(name):
     repository = FISH_PLUGINS[name]
-    path = ROOT / "modules/shells/home.nix"
+    path = ROOT / "modules/terminal/shells/home.nix"
     original = path.read_text()
     result = json.loads(command("nix", "flake", "prefetch", "--json", f"github:{repository}"))
     revision = require_match(r"[0-9a-f]{40}", result["locked"]["rev"], "Fish plugin revision")

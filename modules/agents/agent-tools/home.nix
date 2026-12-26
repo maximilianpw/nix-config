@@ -195,7 +195,7 @@ in {
         pkgs.psmisc # fuser, killall
         pkgs.sqlite
         pkgs.unixtools.xxd
-        # Takes precedence over the plain python3 in modules/home/dev-tools.nix.
+        # Takes precedence over the plain python3 in modules/terminal/dev-tools.nix.
         (lib.hiPrio (pkgs.python3.withPackages (ps: [ps.pillow ps.pyyaml])))
       ];
 

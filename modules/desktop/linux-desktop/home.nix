@@ -1,6 +1,6 @@
 # Home Manager side of the Wayland desktop: GUI packages, session services,
 # the terminal emulator and the cursor. Hyprland itself is
-# modules/hyprland/home.nix.
+# modules/desktop/hyprland/home.nix.
 {
   inputs,
   lib,

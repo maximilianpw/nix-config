@@ -10,7 +10,7 @@ local label = "vev"
 
 -- Each command is typed into a shell rather than run as the pane's program,
 -- so Ctrl-C leaves a prompt where it can be started again. dcompose
--- (modules/custom-scripts) adds the NODE_AUTH_TOKEN the image builds need.
+-- (modules/terminal/custom-scripts) adds the NODE_AUTH_TOKEN the image builds need.
 local function shell(name, dir, input)
   return panes.shell_block(name, { cwd = dir, initial_input = input .. "\n" })
 end

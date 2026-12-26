@@ -32,7 +32,7 @@ class SourcePinsTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        for name in [SCRIPT, "flake.nix", "overlays.nix", "packages/obsidian.nix", "modules/shells/home.nix", "homelab/executor.nix", "homelab/media/companions.nix", "users/maxpw/files/editable/agents/claude/settings.json", "users/maxpw/files/editable/agents/opencode/cliproxyapi.json"]:
+        for name in [SCRIPT, "flake.nix", "overlays.nix", "packages/obsidian.nix", "modules/terminal/shells/home.nix", "homelab/executor.nix", "homelab/media/companions.nix", "users/maxpw/files/editable/agents/claude/settings.json", "users/maxpw/files/editable/agents/opencode/cliproxyapi.json"]:
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(REPO / name, target)
@@ -258,7 +258,7 @@ sys.stdout.write(response)
         for repository in pins.FISH_PLUGINS.values():
             self.respond(["nix", "flake", "prefetch", "--json", "github:" + repository], {"locked": {"rev": REVISION}, "hash": HASH})
         self.run_group("fish-plugins")
-        updated = self.read("modules/shells/home.nix")
+        updated = self.read("modules/terminal/shells/home.nix")
         self.assertEqual(updated.count(REVISION), 1)
         self.assertEqual(updated.count(HASH), 1)
 

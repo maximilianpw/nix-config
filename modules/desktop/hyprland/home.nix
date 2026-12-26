@@ -7,7 +7,7 @@
   pkgs,
   ...
 }: let
-  hyprConfigPath = "${config.home.homeDirectory}/nix-config/modules/hyprland/hypr";
+  hyprConfigPath = "${config.home.homeDirectory}/nix-config/modules/desktop/hyprland/hypr";
   uwsmEnv = ''
     export GDK_BACKEND='wayland,x11,*'
     export QT_QPA_PLATFORM='wayland;xcb'
