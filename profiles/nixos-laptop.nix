@@ -4,7 +4,7 @@
 _: {
   imports = [
     ./nixos-native.nix
-    ../modules/nixos/laptop.nix
+    ../modules/desktop/linux/laptop.nix
     ../modules/security/tpm-keyring/nixos.nix
   ];
 

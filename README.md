@@ -13,9 +13,10 @@ This flake manages four hosts:
 - `overlays.nix`: package overlays (agent CLIs, unstable picks, pins, `packages/`).
 - `machines/`: per-host facts. `profiles/`: one file per host role, listing its
   modules and setting their options.
-- `modules/`: every module, with the module system in the path: `home/`,
-  `nixos/`, `darwin/` for single files, `<concern>/{home,nixos,darwin,system}.nix`
-  for concerns that span systems or own scripts.
+- `modules/`: shared modules by purpose: `agents/`, `desktop/` (harry and joyce,
+  with `linux/` and `macos/` for what differs), `security/`, `terminal/`,
+  `fleet/`, `hjem/`, and `nixos/` for settings every NixOS host can share. A
+  concern that spans systems or owns scripts is `<concern>/{home,nixos,darwin,system}.nix`.
 - `homelab/`: Kim's services; `homelab/inventory/services.nix` holds their
   exposure, state, backup, monitoring and recovery metadata.
 - `users/maxpw/`: the Home Manager base (`home.nix`), Nixvim (`neovim/`) and

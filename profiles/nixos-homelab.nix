@@ -11,6 +11,7 @@
   custom.cliproxyapi.server.enable = true;
 
   home-manager.sharedModules = [
+    ../homelab/morning-report/home.nix
     {
       custom = {
         cliproxyapi.endpoint = "local";

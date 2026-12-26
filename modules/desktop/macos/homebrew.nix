@@ -1,6 +1,6 @@
 # macOS GUI apps and the few CLIs whose signed Homebrew builds matter (1Password
 # CLI, GnuPG with pinentry-mac). Self-contained notarized apps may instead move
-# to modules/desktop/darwin-apps.nix; follow its non-zapping handover.
+# to modules/desktop/macos/darwin-apps.nix; follow its non-zapping handover.
 _: {
   homebrew = {
     enable = true;

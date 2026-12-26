@@ -6,7 +6,7 @@
   ...
 }: {
   # Nix owns GnuPG on Linux. On Darwin the binaries and pinentry-mac are
-  # intentionally owned together by Homebrew (modules/darwin/homebrew.nix), and
+  # intentionally owned together by Homebrew (modules/desktop/macos/homebrew.nix), and
   # its agent policy is users/maxpw/files/managed-darwin/.gnupg/gpg-agent.conf.
   programs.gpg.enable = !isDarwin;
 

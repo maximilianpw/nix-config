@@ -14,8 +14,9 @@ Based on the package type, add it to the right file:
 
 - **CLI/terminal tools** (bat, ripgrep, fd, etc.) -> `modules/terminal/terminal-tools.nix`
 - **Dev tools, languages, formatters, cloud tools** -> `modules/terminal/dev-tools.nix`
-- **Linux desktop/GUI apps** (Wayland tools, GUI editors, etc.) -> `modules/desktop/linux-desktop/home.nix`
-- **macOS GUI apps** -> `modules/darwin/homebrew.nix` (as a Homebrew cask in the `casks` list)
+- **Linux desktop/GUI apps** (Wayland tools, GUI editors, etc.) -> `modules/desktop/linux/home.nix`
+- **GUI apps for both harry and joyce** -> `modules/desktop/apps.nix`
+- **macOS GUI apps** -> `modules/desktop/macos/homebrew.nix` (as a Homebrew cask in the `casks` list)
 - **System-level packages** (drivers, kernel modules, services) -> `machines/<hostname>.nix`
 - **Fonts** -> `modules/desktop/fonts.nix`
 

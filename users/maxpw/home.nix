@@ -16,7 +16,6 @@
     ../../modules/terminal/git.nix
     ../../modules/security/gpg.nix
     ../../modules/terminal/jujutsu.nix
-    ../../modules/morning-report/home.nix
     ../../modules/terminal/neovim.nix
     ../../modules/agents/opencode-server.nix
     ../../modules/agents/plannotator.nix

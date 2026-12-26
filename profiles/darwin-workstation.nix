@@ -3,8 +3,8 @@
 _: {
   imports = [
     ../modules/agents/cliproxyapi/darwin.nix
-    ../modules/darwin/homebrew.nix
-    ../modules/darwin/macos-defaults.nix
+    ../modules/desktop/macos/homebrew.nix
+    ../modules/desktop/macos/macos-defaults.nix
     ../modules/fleet/system.nix
     ../modules/hjem/system.nix
     ../modules/hjem/darwin.nix
@@ -18,7 +18,7 @@ _: {
   home-manager.sharedModules = [
     ./desktop.nix
     ../modules/security/aikido.nix
-    ../modules/desktop/darwin-apps.nix
-    ../modules/desktop/spaceman.nix
+    ../modules/desktop/macos/darwin-apps.nix
+    ../modules/desktop/macos/spaceman.nix
   ];
 }

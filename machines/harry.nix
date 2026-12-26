@@ -1,12 +1,12 @@
 # Framework Laptop 13 Pro (Intel Core Ultra Series 3 / Panther Lake).
 # lib/hosts.nix adds nixos-hardware's framework-intel-core-ultra-series3
 # (fwupd, fprintd, iio sensors, EC tooling); laptop policy is in
-# modules/nixos/laptop.nix.
+# modules/desktop/linux/laptop.nix.
 {pkgs, ...}: {
   imports = [
     ./hardware/harry.nix
     ./hardware/harry-disko.nix
-    ../modules/nixos/framework-13-pro-audio.nix
+    ../modules/desktop/linux/framework-13-pro-audio.nix
     ../modules/security/framework-pcrlock/nixos.nix
   ];
 

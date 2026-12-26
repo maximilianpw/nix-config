@@ -12,6 +12,7 @@
 in {
   imports = [
     ../modules/agents/cua-driver/home.nix
+    ../modules/desktop/apps.nix
     ../modules/desktop/fonts.nix
     ../modules/desktop/vicinae.nix
   ];

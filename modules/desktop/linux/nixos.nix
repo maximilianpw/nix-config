@@ -1,5 +1,5 @@
 # NixOS side of the Wayland desktop: audio, graphics, portals and the groups
-# a seat user needs. Hyprland itself is modules/desktop/hyprland/nixos.nix.
+# a seat user needs. Hyprland itself is modules/desktop/linux/hyprland/nixos.nix.
 {
   currentSystemUser,
   pkgs,

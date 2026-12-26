@@ -15,9 +15,12 @@ Home Manager configuration, and Kim's homelab services.
   sets their `custom.*` options; modules never branch on a role or host name.
 - `modules/` is grouped by purpose: `agents/` (harnesses, their proxy, servers
   and skills), `desktop/`, `security/` (keys, secrets, accounts, boot trust) and
-  `terminal/` (shells, editor, version control, CLI tools). `nixos/` and
-  `darwin/` hold settings for one platform; `fleet/`, `hjem/` and
-  `morning-report/` stand alone.
+  `terminal/` (shells, editor, version control, CLI tools). `fleet/` and `hjem/`
+  stand alone.
+- Follow what a host is for, not its OS. `modules/desktop/` serves the
+  workstations harry and joyce: what both use sits at its top, the rest in
+  `linux/` or `macos/`. `modules/nixos/` is only for settings NixOS hosts share,
+  and anything only Kim runs belongs in `homelab/`.
 - In a purpose group, a single-file concern is `<name>.nix`, a Home Manager
   module. One that spans systems or owns scripts or data is `<name>/` with
   `home.nix`, `nixos.nix`, `darwin.nix` or `system.nix` (valid on both NixOS and
@@ -85,7 +88,7 @@ permission.
   settings live in `/etc/nix/nix.custom.conf` via `machines/joyce.nix`.
 - macOS GUI apps belong in Homebrew declarations; activation cleanup is `zap`.
   Self-contained notarized apps may move to
-  `modules/desktop/darwin-apps.nix`; follow its non-zapping handover.
+  `modules/desktop/macos/darwin-apps.nix`; follow its non-zapping handover.
 - Hyprland comes from the flake input, not nixpkgs.
 - For storage/recovery work, use `docs/homelab-recovery.md`. Never point
   restore or provisioning tools at live paths or unconfirmed disks.

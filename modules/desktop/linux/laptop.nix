@@ -36,7 +36,7 @@ in {
   assertions = [
     {
       assertion = config.boot.resumeDevice != "";
-      message = "modules/nixos/laptop.nix hibernates on lid close and needs boot.resumeDevice.";
+      message = "modules/desktop/linux/laptop.nix hibernates on lid close and needs boot.resumeDevice.";
     }
   ];
 

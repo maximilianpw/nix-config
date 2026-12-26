@@ -1,6 +1,6 @@
 # Home Manager side of the Wayland desktop: GUI packages, session services,
 # the terminal emulator and the cursor. Hyprland itself is
-# modules/desktop/hyprland/home.nix.
+# modules/desktop/linux/hyprland/home.nix.
 {
   inputs,
   lib,
@@ -26,13 +26,10 @@
     pkgs.discord
     pkgs.grok-bot
     pkgs.mongodb-compass
-    pkgs.obsidian
-    pkgs.opencode2-desktop
     pkgs.code-cursor
     pkgs.nextcloud-client
     pkgs.plex-desktop
     pkgs.yaak
-    pkgs.t3code
 
     # System utilities
     pkgs.pavucontrol
