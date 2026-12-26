@@ -24,10 +24,6 @@ respect_gitignore = true
 [sandbox]
 profile = "workspace"
 
-[shell_environment_policy]
-inherit = "all"
-ignore_default_excludes = false
-
 [permission]
 deny = [
   "Bash(git push*)",

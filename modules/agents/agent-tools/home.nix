@@ -96,13 +96,8 @@ in {
       instructions = ../../../users/maxpw/files/editable/agents/shared/AGENTS.md;
       extraInstructions = builtins.readFile ../../../users/maxpw/files/editable/agents/codex/AGENTS.md;
     };
-    grok = {
-      enable = true;
-      files."config.toml" = {
-        source = source "grok/config.toml";
-        force = true;
-      };
-    };
+    # modules/agents/cliproxyapi/home.nix installs its config.toml.
+    grok.enable = true;
     opencode = {
       enable = true;
       # modules/agents/cliproxyapi/home.nix provides the `opencode` command.
@@ -181,13 +176,23 @@ in {
       ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap
       # For coding agents, not for interactive use: tools they assume every
       # Linux machine has, chosen from "command not found" errors in their
-      # session logs. Linux only, because binutils would shadow Apple's ld.
+      # session logs. macOS ships most of them.
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         pkgs.bc
-        pkgs.binutils # strings, readelf
+        # Not all of binutils, which would put a bare ld and ar on PATH.
+        (pkgs.runCommand "strings-readelf" {} ''
+          mkdir -p "$out/bin"
+          ln -s ${pkgs.binutils-unwrapped}/bin/{strings,readelf} "$out/bin"
+        '')
         pkgs.ffmpeg-headless
         pkgs.file
-        pkgs.imagemagick
+        # A Python `import` line pasted into a shell would otherwise start
+        # ImageMagick's screenshot tool, which grabs the pointer and waits.
+        (pkgs.symlinkJoin {
+          name = "imagemagick-without-import";
+          paths = [pkgs.imagemagick];
+          postBuild = ''rm "$out/bin/import"'';
+        })
         pkgs.poppler-utils # pdftotext
         pkgs.psmisc # fuser, killall
         pkgs.sqlite

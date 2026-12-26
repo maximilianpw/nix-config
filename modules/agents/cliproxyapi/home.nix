@@ -131,11 +131,12 @@
     };
 
   grokProxyModel = "cliproxyapi-${grokModel}";
+  grokConfig = builtins.readFile (agentConfigDirectory + "/grok/config.toml");
   grokProxyConfig =
     lib.replaceStrings
     ["default = \"${grokModel}\"" "web_search = \"${grokModel}\""]
     ["default = \"${grokProxyModel}\"" "web_search = \"${grokProxyModel}\""]
-    (builtins.readFile (agentConfigDirectory + "/grok/config.toml"))
+    grokConfig
     + ''
 
       [model."${grokProxyModel}"]
@@ -147,9 +148,23 @@
       context_window = 500000
     '';
 
+  unsetSecrets = ''
+    while IFS= read -r name; do
+      if [[ ''${name^^} == *@(KEY|SECRET|TOKEN)* ]]; then unset "$name"; fi
+    done < <(compgen -e)'';
+
+  # Grok 2.0.15 refuses to start with [shell_environment_policy], which kept
+  # secrets from its commands. It also runs them in zsh when $SHELL is Fish.
+  grokWrapper = {
+    program = lib.getExe pkgs.grok;
+    hideSecrets = true;
+    env.SHELL = lib.getExe pkgs.bashInteractive;
+  };
+
   mkWrapper = {
     program,
     needsProxyKey ? false,
+    hideSecrets ? false,
     env ? {},
     args ? [],
   }: let
@@ -163,6 +178,7 @@
     executable = true;
     text = lib.concatLines (
       ["#!${pkgs.bash}/bin/bash"]
+      ++ lib.optional hideSecrets unsetSecrets
       ++ lib.optional needsProxyKey exportProxyApiKey
       ++ lib.mapAttrsToList (name: value: "export ${name}=${envValue name value}") env
       ++ ["exec ${lib.escapeShellArgs ([program] ++ args)} \"$@\""]
@@ -221,15 +237,13 @@
       program = lib.getExe pkgs.codex;
       args = codexDefaults;
     };
-    grok = {
-      program = lib.getExe pkgs.grok;
-      needsProxyKey = true;
-      env.GROK_HOME = "${config.home.homeDirectory}/.grok-cliproxyapi";
-    };
-    grok-direct = {
-      program = lib.getExe pkgs.grok;
-      args = ["--model" grokModel];
-    };
+    grok =
+      grokWrapper
+      // {
+        needsProxyKey = true;
+        env = grokWrapper.env // {GROK_HOME = "${config.home.homeDirectory}/.grok-cliproxyapi";};
+      };
+    grok-direct = grokWrapper // {args = ["--model" grokModel];};
     cliproxyapi-util.program = lib.getExe' quotaPackage "cliproxyapi-util";
     pi-direct = {
       program = lib.getExe pkgs.pi;
@@ -294,6 +308,13 @@ in {
   };
 
   config.home = {
+    # Grok's sandbox rejects a config.toml that is a symlink, so install copies.
+    # After linkGeneration, which removes the links of older generations.
+    activation.grokConfig = lib.hm.dag.entryAfter ["linkGeneration"] ''
+      run install -D -m 600 ${pkgs.writeText "grok-config.toml" grokConfig} "$HOME/.grok/config.toml"
+      run install -D -m 600 ${pkgs.writeText "grok-proxy-config.toml" grokProxyConfig} "$HOME/.grok-cliproxyapi/config.toml"
+    '';
+
     sessionVariables = {
       CLIPROXYAPI_ROOT_URL = proxyBaseUrl;
       CLIPROXYAPI_API_KEY_FILE = proxyApiKeyPath;
@@ -312,7 +333,6 @@ in {
             apiKeyFile = proxyApiKeyPath;
           };
         };
-        ".grok-cliproxyapi/config.toml".text = grokProxyConfig;
       }
       // lib.mapAttrs' (name: wrapper: lib.nameValuePair ".local/bin/${name}" (mkWrapper wrapper)) wrappers
       // lib.optionalAttrs opencodeDesktopInstalled opencodeDesktopCli;
