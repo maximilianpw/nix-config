@@ -66,7 +66,7 @@ run_step() {
     fish-plugins) python3 scripts/dev/update-source-pins.py fish-plugins ;;
     skills)
       nix shell --inputs-from . nixpkgs#npins --command \
-        npins --lock-file modules/agent-tools/npins/sources.json update
+        npins --lock-file modules/agents/agent-tools/npins/sources.json update
       ;;
   esac
 }

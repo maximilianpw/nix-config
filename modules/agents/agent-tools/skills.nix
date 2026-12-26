@@ -9,7 +9,7 @@ let
   };
 in {
   # Only the published skills/: .agents/ maintains that repository, and
-  # opencode-skills/ goes to OpenCode alone (modules/cliproxyapi/home.nix).
+  # opencode-skills/ goes to OpenCode alone (modules/agents/cliproxyapi/home.nix).
   mine = "${pins.agent-skills}/skills";
 
   bro = from pins.bro "skills" ["bro"];
@@ -30,7 +30,7 @@ in {
   # The stub `rex skill setup` writes, kept byte for byte so `rex skill status`
   # still reads it as current. It only defers to the installed rex command, so
   # it needs replacing only when Rex changes the stub format.
-  rex = ../rex/agent-skill;
+  rex = ../../rex/agent-skill;
   show-me = "${pins.humanlayer-skills}/plugins/show-me/skills/show-me";
   typesafe-ai = "${pins.typesafe-ai-skills}/skills/typesafe-ai";
   unslop = "${pins.cursor-plugins}/harness/pstack/claude-code/skills/unslop";

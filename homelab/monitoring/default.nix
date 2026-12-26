@@ -9,7 +9,7 @@
   inherit (homelab) endpoints;
   prometheus = config.services.prometheus;
   inherit (prometheus) alertmanager exporters;
-  cliProxy = import ../../modules/cliproxyapi/config.nix;
+  cliProxy = import ../../modules/agents/cliproxyapi/config.nix;
   cliProxyCredentialName = "cliproxyapi-local-api-key";
   cliProxyReadinessFile = "${nodeExporterTextfileDirectory}/cliproxyapi-readiness.prom";
   alertReceiverName =

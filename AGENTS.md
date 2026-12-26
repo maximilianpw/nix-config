@@ -17,6 +17,8 @@ Home Manager configuration, and Kim's homelab services.
   and `modules/darwin/` hold single-file concerns; a concern that spans systems
   or owns scripts or data is `modules/<concern>/` with `home.nix`, `nixos.nix`,
   `darwin.nix` or `system.nix` (valid on both NixOS and nix-darwin).
+  Coding-agent concerns (harnesses, their proxy, servers and skills) follow the
+  same layout under `modules/agents/`.
   `users/maxpw/home.nix` is the Home Manager base every host imports.
 - Modules receive `homelab`, `template`, `hostRecord` and (Home Manager)
   `homeFiles` as arguments; do not `import` those helpers by relative path.

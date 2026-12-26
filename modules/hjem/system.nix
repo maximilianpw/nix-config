@@ -34,7 +34,7 @@
   hjemTargets = builtins.attrNames config.hjem.users.${currentSystemUser}.files;
 in {
   # One owner per destination: Home Manager (including the editable links in
-  # modules/agent-tools/home.nix and modules/plannotator/home.nix) must not
+  # modules/agents/agent-tools/home.nix and modules/agents/plannotator.nix) must not
   # also manage a path Hjem links.
   assertions = [
     {

@@ -9,7 +9,7 @@
   ...
 }: let
   cliProxy = import ./config.nix;
-  agentConfigDirectory = ../../users/maxpw/files/editable/agents;
+  agentConfigDirectory = ../../../users/maxpw/files/editable/agents;
   useLocalProxy = config.custom.cliproxyapi.endpoint == "local";
   proxyBaseUrl =
     if useLocalProxy
@@ -101,7 +101,7 @@
     {
       model = "cliproxyapi/${cliProxy.defaultModel}#high";
       # Skills that need OpenCode's Code Mode agents (cliproxyapi.json enables
-      # them); modules/agent-tools/skills.nix keeps them from other harnesses.
+      # them); modules/agents/agent-tools/skills.nix keeps them from other harnesses.
       skills = ["${(import ../agent-tools/npins).agent-skills}/opencode-skills"];
       providers.cliproxyapi = {
         settings = {
@@ -290,7 +290,7 @@ in {
   config.agents.opencode.files = {
     "opencode.json" = jsonFormat.generate "opencode.json" opencodeConfig;
     "cli.json" = homeFiles.mkRepoSource config.home.homeDirectory "users/maxpw/files/editable/agents/opencode/cli.json";
-    "cliproxy-quota" = homeFiles.mkRepoSource config.home.homeDirectory "modules/cliproxyapi/opencode-quota";
+    "cliproxy-quota" = homeFiles.mkRepoSource config.home.homeDirectory "modules/agents/cliproxyapi/opencode-quota";
   };
 
   config.home = {

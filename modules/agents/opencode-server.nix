@@ -17,7 +17,7 @@ in {
     # `opencode serve --service` is the same background server the CLI starts on
     # demand; it registers itself in ~/.local/state/opencode/service.json, so
     # TUI launches attach to this one instead of spawning their own. The
-    # `opencode` wrapper (modules/cliproxyapi/home.nix) supplies the proxy key.
+    # `opencode` wrapper (modules/agents/cliproxyapi/home.nix) supplies the proxy key.
     # If the CLI stops the server (`opencode service set`, upgrades), it starts
     # a detached replacement; restart this unit to bring it back under systemd.
     systemd.user.services.opencode = {

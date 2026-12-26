@@ -28,7 +28,7 @@ stub "$tmp/bin/nix" '
 case "$*" in
   "flake update"*) shift 2; step="flake-lock $*" ;;
   "shell --inputs-from . nixpkgs#skopeo --command python3 "*) shift 5; exec "$@" ;;
-  "shell --inputs-from . nixpkgs#npins --command npins --lock-file modules/agent-tools/npins/sources.json update") step=skills ;;
+  "shell --inputs-from . nixpkgs#npins --command npins --lock-file modules/agents/agent-tools/npins/sources.json update") step=skills ;;
   "eval --impure --raw --expr builtins.currentSystem") printf test-system; exit 0 ;;
   *) echo "unexpected nix command: $*" >&2; exit 99 ;;
 esac'

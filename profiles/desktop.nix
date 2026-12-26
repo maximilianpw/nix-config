@@ -11,7 +11,7 @@
   };
 in {
   imports = [
-    ../modules/cua-driver/home.nix
+    ../modules/agents/cua-driver/home.nix
     ../modules/home/fonts.nix
     ../modules/home/vicinae.nix
   ];

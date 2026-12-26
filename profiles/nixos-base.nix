@@ -1,7 +1,7 @@
 # Shared by every NixOS role profile; not a role itself.
 _: {
   imports = [
-    ../modules/cliproxyapi/nixos.nix
+    ../modules/agents/cliproxyapi/nixos.nix
     ../modules/fleet/nixos.nix
     ../modules/fleet/system.nix
     ../modules/hjem/system.nix

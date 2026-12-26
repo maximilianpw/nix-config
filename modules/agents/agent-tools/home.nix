@@ -93,8 +93,8 @@ in {
     codex = {
       enable = true;
       # Rendered at build time so the Codex-only part can be appended.
-      instructions = ../../users/maxpw/files/editable/agents/shared/AGENTS.md;
-      extraInstructions = builtins.readFile ../../users/maxpw/files/editable/agents/codex/AGENTS.md;
+      instructions = ../../../users/maxpw/files/editable/agents/shared/AGENTS.md;
+      extraInstructions = builtins.readFile ../../../users/maxpw/files/editable/agents/codex/AGENTS.md;
     };
     grok = {
       enable = true;
@@ -105,7 +105,7 @@ in {
     };
     opencode = {
       enable = true;
-      # modules/cliproxyapi/home.nix provides the `opencode` command.
+      # modules/agents/cliproxyapi/home.nix provides the `opencode` command.
       package = pkgs.opencode2;
     };
     pi = {
@@ -164,7 +164,7 @@ in {
   };
 
   # Hosts without system-level sops decrypt the key through Home Manager sops;
-  # modules/agent-tools/nixos.nix covers the others.
+  # modules/agents/agent-tools/nixos.nix covers the others.
   sops.secrets.linear-api-key = lib.mkIf (isDarwin || isWSL) {mode = "0400";};
 
   home = {

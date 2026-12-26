@@ -7,8 +7,8 @@
   ...
 }: {
   imports = [
-    ../../modules/agent-tools/home.nix
-    ../../modules/cliproxyapi/home.nix
+    ../../modules/agents/agent-tools/home.nix
+    ../../modules/agents/cliproxyapi/home.nix
     ../../modules/custom-scripts/home.nix
     ../../modules/deadbolt/home.nix
     ../../modules/home/dev-tools.nix
@@ -18,13 +18,13 @@
     ../../modules/home/jujutsu.nix
     ../../modules/morning-report/home.nix
     ../../modules/home/neovim.nix
-    ../../modules/home/opencode-server.nix
-    ../../modules/home/plannotator.nix
+    ../../modules/agents/opencode-server.nix
+    ../../modules/agents/plannotator.nix
     ../../modules/rex/home.nix
     ../../modules/shells/home.nix
     ../../modules/sops/home.nix
     ../../modules/ssh/home.nix
-    ../../modules/t3code/home.nix
+    ../../modules/agents/t3code/home.nix
     ../../modules/home/terminal-tools.nix
     ../../modules/home/tmux.nix
   ];

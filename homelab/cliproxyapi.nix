@@ -11,7 +11,7 @@
   # name revokes its key once Kim is rebuilt.
   guests = ["guest"];
   guestKeySecret = name: "cliproxyapi-guest-api-key-${name}";
-  cliProxy = import ../modules/cliproxyapi/config.nix;
+  cliProxy = import ../modules/agents/cliproxyapi/config.nix;
   managementLocation = {
     proxyPass = cliProxy.baseUrl;
     proxyWebsockets = true;

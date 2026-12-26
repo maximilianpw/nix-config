@@ -6,8 +6,8 @@
 }: let
   configFile = home.home.file.".config/opencode/opencode.json".source;
   cliDefaults = ../users/maxpw/files/editable/agents/opencode/cli.json;
-  configureCli = ../modules/cliproxyapi/opencode-configure-cli.sh;
-  cliProxy = import ../modules/cliproxyapi/config.nix;
+  configureCli = ../modules/agents/cliproxyapi/opencode-configure-cli.sh;
+  cliProxy = import ../modules/agents/cliproxyapi/config.nix;
   serverConfig = pkgs.writeText "cliproxyapi-fixture.yaml" (cliProxy.mkServerConfig {
     homeDirectory = "/fixture";
     localApiKey = "fixture-local-key";

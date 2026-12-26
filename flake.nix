@@ -212,13 +212,13 @@
       git-hooks.lib.${system}.run {
         src = ./.;
         hooks = {
-          # npins generates modules/agent-tools/npins/default.nix.
+          # npins generates modules/agents/agent-tools/npins/default.nix.
           alejandra = {
             enable = true;
-            excludes = ["modules/agent-tools/npins/.*"];
+            excludes = ["modules/agents/agent-tools/npins/.*"];
           };
           statix.enable = true;
-          statix.settings.ignore = ["machines/hardware" "modules/agent-tools/npins"];
+          statix.settings.ignore = ["machines/hardware" "modules/agents/agent-tools/npins"];
           # bun2nix generates packages/workspaces/bun.nix.
           deadnix = {
             enable = true;

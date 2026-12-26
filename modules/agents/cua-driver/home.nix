@@ -1,6 +1,6 @@
 # Cua Driver drives a desktop session, so only desktop profiles import it.
 # Agents on every host reach it through the `computer` MCP server in
-# modules/agent-tools/home.nix.
+# modules/agents/agent-tools/home.nix.
 {
   isDarwin,
   lib,

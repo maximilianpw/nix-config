@@ -2,7 +2,7 @@
 # Nix, CLIProxyAPI as a client of Kim's public endpoint.
 _: {
   imports = [
-    ../modules/cliproxyapi/darwin.nix
+    ../modules/agents/cliproxyapi/darwin.nix
     ../modules/darwin/homebrew.nix
     ../modules/darwin/macos-defaults.nix
     ../modules/fleet/system.nix
@@ -11,7 +11,7 @@ _: {
     ../modules/rex/darwin.nix
     ../modules/shells/system.nix
     ../modules/sops/darwin.nix
-    ../modules/t3code/darwin.nix
+    ../modules/agents/t3code/darwin.nix
     ../modules/user-account/darwin.nix
   ];
 
