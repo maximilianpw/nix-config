@@ -24,6 +24,10 @@ Where the repository root has a `.jj` directory, change history with `jj`. Git i
 - Once you have taken a finished subagent's work, run `jj workspace remove NAME`, or `git worktree remove` in a Git-only repository. Claude Code does not remove these itself.
 - Undo your own last step with `jj undo`. Do not run `jj op restore` or pass `--allow-cross-workspace` without asking, because both can discard another agent's work.
 
+## Missing tools
+
+If a command is missing, get it with `nix shell nixpkgs#PACKAGE -c COMMAND …`. It needs no `sudo` and installs nothing permanently. Do not skip the step or switch to a worse tool. If the project has a dev shell, use that first.
+
 ## Implementation and verification
 
 - Model valid states and transitions first. Remove redundant state and obsolete layers within scope. Keep mutation local and group related decisions behind interfaces that hide complexity.

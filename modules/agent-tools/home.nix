@@ -178,7 +178,21 @@ in {
         pkgs.terminal-browser
       ]
       # Codex probes PATH for bwrap when the workspace sandbox is enabled.
-      ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap;
+      ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.bubblewrap
+      # For coding agents, not for interactive use: tools they assume every
+      # Linux machine has, chosen from "command not found" errors in their
+      # session logs. Linux only, because binutils would shadow Apple's ld.
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        pkgs.bc
+        pkgs.binutils # strings, readelf
+        pkgs.ffmpeg-headless
+        pkgs.file
+        pkgs.imagemagick
+        pkgs.psmisc # fuser, killall
+        pkgs.sqlite
+        # Takes precedence over the plain python3 in modules/home/dev-tools.nix.
+        (lib.hiPrio (pkgs.python3.withPackages (ps: [ps.pillow])))
+      ];
 
     sessionVariables = {
       CFPASTE_PRIVATE_ORIGIN = "https://paste.maximilian.pw";

@@ -94,7 +94,6 @@ in {
       '';
     };
 
-    # Agent harnesses such as Claude Code run their commands through zsh.
     zsh = {
       enable = true;
       # nixpkgs 26.05 moves the default dotDir to XDG; zsh reads ~/.zshrc.
