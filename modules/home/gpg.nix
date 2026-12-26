@@ -6,7 +6,8 @@
   ...
 }: {
   # Nix owns GnuPG on Linux. On Darwin the binaries and pinentry-mac are
-  # intentionally owned together by Homebrew in darwin.nix.
+  # intentionally owned together by Homebrew (modules/darwin/homebrew.nix), and
+  # its agent policy is users/maxpw/files/managed-darwin/.gnupg/gpg-agent.conf.
   programs.gpg.enable = !isDarwin;
 
   services.gpg-agent = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
@@ -19,14 +20,5 @@
     # cache the keys forever so we don't get asked for a password
     defaultCacheTtl = 31536000;
     maxCacheTtl = 31536000;
-  };
-
-  # Keep only the user-level agent policy in Home Manager on macOS.
-  home.file.".gnupg/gpg-agent.conf" = lib.mkIf isDarwin {
-    text = ''
-      pinentry-program /opt/homebrew/bin/pinentry-mac
-      default-cache-ttl 31536000
-      max-cache-ttl 31536000
-    '';
   };
 }

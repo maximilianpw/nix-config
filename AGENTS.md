@@ -26,8 +26,9 @@ Home Manager configuration, and Kim's homelab services.
   application options and implementation stay in their owning `homelab/`
   module.
 - Nix/Home Manager owns systems, packages, shells, and executables; Nixvim
-  (`users/maxpw/neovim/`) owns Neovim; Hjem links `users/maxpw/files/managed/`
-  from the store (rebuild to apply); Home Manager links
+  (`users/maxpw/neovim/`) owns Neovim; Hjem links `users/maxpw/files/managed/`,
+  and `managed-darwin/` or `managed-linux-desktop/` on those hosts, from the
+  store (rebuild to apply); Home Manager links
   `users/maxpw/files/editable/` into the checkout (edits apply live);
   `pi-config` owns Pi resources (linked from `~/pi-config`, or from its pinned
   input with Nix-built dependencies where that checkout is missing).

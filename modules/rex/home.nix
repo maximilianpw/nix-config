@@ -35,7 +35,6 @@ in {
       }
     ];
   };
-  xdg.configFile."rex/linux_desktop.lua" = lib.mkIf isLinuxDesktop {source = ./linux_desktop.lua;};
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
   services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;

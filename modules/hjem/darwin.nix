@@ -6,21 +6,11 @@
 # against it. Another module overriding either fails evaluation as a
 # conflicting definition.
 #
-# users/maxpw/files/managed-darwin holds macOS-only managed files, laid out like
-# files/managed. Rectangle reads its JSON only through the app's manual import.
-{
-  currentSystemUser,
-  lib,
-  ...
-}: let
-  managedDarwin = ../../users/maxpw/files/managed-darwin;
-in {
+# Rectangle reads the JSON in users/maxpw/files/managed-darwin only through the
+# app's manual import.
+{currentSystemUser, ...}: {
   home-manager.users.${currentSystemUser}.targets.darwin = {
     linkApps.enable = false;
     copyApps.enable = true;
   };
-
-  hjem.users.${currentSystemUser}.files = lib.genAttrs (
-    map (file: lib.removePrefix "${toString managedDarwin}/" (toString file)) (lib.filesystem.listFilesRecursive managedDarwin)
-  ) (path: {source = managedDarwin + "/${path}";});
 }
