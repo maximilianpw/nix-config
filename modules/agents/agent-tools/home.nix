@@ -188,10 +188,12 @@ in {
         pkgs.ffmpeg-headless
         pkgs.file
         pkgs.imagemagick
+        pkgs.poppler-utils # pdftotext
         pkgs.psmisc # fuser, killall
         pkgs.sqlite
+        pkgs.unixtools.xxd
         # Takes precedence over the plain python3 in modules/home/dev-tools.nix.
-        (lib.hiPrio (pkgs.python3.withPackages (ps: [ps.pillow])))
+        (lib.hiPrio (pkgs.python3.withPackages (ps: [ps.pillow ps.pyyaml])))
       ];
 
     sessionVariables = {
@@ -204,6 +206,7 @@ in {
       // {
         # Claude's CLAUDE.md imports the shared policy from here.
         ".config/agent-policy/AGENTS.md".source = source "shared/AGENTS.md";
+        ".gemini/AGENTS.md".source = source "shared/AGENTS.md";
       };
   };
 
