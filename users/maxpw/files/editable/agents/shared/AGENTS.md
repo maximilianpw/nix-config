@@ -35,7 +35,9 @@ Where the repository root has a `.jj` directory, change history with `jj`. Git i
 
 ## Delegation and models
 
-Keep decisions, synthesis, implementation and user interaction in this thread. Delegate only bounded research or review with concise reports. Separate workers or conversations require a user request. A model choice or detected host grants no permission.
+Keep decisions, synthesis and user interaction in this thread. Delegate bounded research or review with concise reports. Implement here too, except on big tasks. A model choice or detected host grants no permission.
+
+For big tasks, as `model-routing` defines them, you may hand implementation to scoped workers without asking, one per worktree. You may also run that skill's Astra and Neon reviews through Codex and Antigravity. You remain responsible for integrating the work and running the required gates. Any other implementation workers, and separate conversations, require a user request.
 
 Honor explicit model requests. When choosing a model, effort or fallback, consult `model-routing`. Keep workflow defaults otherwise. In Amp prefer Astra High when using Astra unless requested otherwise. Check the actual model and effort in the selector.
 
