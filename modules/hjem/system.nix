@@ -58,14 +58,6 @@ in {
       // {
         # From the CLI's own source, so plugin and CLI always match.
         ".config/amp/plugins/plannotator.ts" = {source = "${pkgs.plannotator.src}/apps/amp-plugin/plannotator.ts";} // copied;
-        ".config/glow/glow.yml".text = ''
-          # Catppuccin Mocha Glamour style managed alongside this file.
-          style: "${home}/.config/glow/catppuccin-mocha.json"
-          mouse: false
-          pager: false
-          width: 80
-          all: false
-        '';
       };
   };
 }

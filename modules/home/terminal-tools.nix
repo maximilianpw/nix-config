@@ -50,7 +50,6 @@ in {
       pkgs.uv
 
       # Network & remote access
-      pkgs.mosh
       pkgs.rsync
 
       # GnuPG is supplied by Homebrew on Darwin alongside pinentry-mac.
@@ -68,9 +67,6 @@ in {
       # Compression & file tools
       pkgs.zip
       pkgs.unzip
-
-      # Linting & validation
-      pkgs.glow
 
       # Security & secrets
       pkgs.bitwarden-cli
