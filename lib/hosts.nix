@@ -64,9 +64,17 @@
     os = "nixos-wsl";
     role = "nixos-wsl";
     longRunningAgents = false;
-    # Enrol after `tailscale up` inside WSL and key generation; Fleet surfaces
-    # this null explicitly instead of pretending outbound access is available.
-    client = null;
+    client = {
+      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOinLhZnvu31GSgtWlvfBajG8EXZw70ZtkUEURyiSRLm wsl-to-main-pc";
+      tailscaleIps = [
+        "100.91.91.50"
+        "fd7a:115c:a1e0::2d29:5b33"
+      ];
+      identityFile = ".ssh/id_ed25519";
+    };
+    # Cross-checked against the host's public key and ssh-keyscan over
+    # Tailscale on 2026-12-26.
+    hostKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKfdBcSQ5HhLcngpgZ4GNL5JR5Op02i7RQzW8LG64Uac";
     aliases = ["wsl"];
   };
 
