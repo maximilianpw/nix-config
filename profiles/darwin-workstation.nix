@@ -17,7 +17,7 @@ _: {
 
   home-manager.sharedModules = [
     ./desktop.nix
-    ../modules/security/aikido.nix
+    ../modules/desktop/macos/aikido.nix
     ../modules/desktop/macos/darwin-apps.nix
     ../modules/desktop/macos/spaceman.nix
   ];
