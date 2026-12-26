@@ -4,7 +4,6 @@ _: {
   imports = [
     ./nixos-base.nix
     ../modules/agent-tools/nixos.nix
-    ../modules/himalaya/nixos.nix
     ../modules/nixos/keyboard.nix
     ../modules/nixos/networking.nix
     ../modules/onepassword/nixos.nix

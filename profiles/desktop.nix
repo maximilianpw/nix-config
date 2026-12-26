@@ -12,7 +12,6 @@
 in {
   imports = [
     ../modules/cua-driver/home.nix
-    ../modules/himalaya/home.nix
     ../modules/home/fonts.nix
     ../modules/home/vicinae.nix
   ];

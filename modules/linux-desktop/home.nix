@@ -102,7 +102,7 @@
     Install = {WantedBy = ["graphical-session.target"];};
   };
 
-  # Proton Mail Bridge: local IMAP/SMTP gateway that himalaya talks to.
+  # Proton Mail Bridge: local IMAP/SMTP gateway Crypt uses for Proton accounts.
   # Runs headless once you've logged in interactively at least once
   # (`protonmail-bridge --cli` -> `login`). D-Bus activates the Secret Service.
   systemd.user.services.protonmail-bridge = {
