@@ -96,8 +96,6 @@ in {
       instructions = ../../../users/maxpw/files/editable/agents/shared/AGENTS.md;
       extraInstructions = builtins.readFile ../../../users/maxpw/files/editable/agents/codex/AGENTS.md;
     };
-    # modules/agents/cliproxyapi/home.nix installs its config.toml.
-    grok.enable = true;
     opencode = {
       enable = true;
       # modules/agents/cliproxyapi/home.nix provides the `opencode` command.

@@ -12,7 +12,6 @@
     pkgs.claude-code
     pkgs.codex
     pkgs.opencode2
-    pkgs.grok
     pkgs.git
     pkgs.openssh
 

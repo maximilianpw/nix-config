@@ -76,8 +76,6 @@
             ".config/BraveSoftware"
             ".config/net.imput.helium"
             ".gemini"
-            ".grok"
-            ".grok-cliproxyapi"
             ".local/share"
             ".local/state"
             ".mozilla"

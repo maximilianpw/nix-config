@@ -62,7 +62,7 @@ inputs: [
     # modules/agents/cliproxyapi/home.nix provides the `opencode` command.
     inherit (llm) opencode2 opencode2-desktop;
     cliproxyapi = llm.cli-proxy-api;
-    inherit (llm) grok grok-bot;
+    inherit (llm) grok-bot;
     inherit (llm) executor;
     amp-cli = llm.amp;
     inherit (llm) pi;
