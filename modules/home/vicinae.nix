@@ -75,7 +75,6 @@
             ".config/1Password"
             ".config/BraveSoftware"
             ".config/net.imput.helium"
-            ".config/protonmail"
             ".gemini"
             ".grok"
             ".grok-cliproxyapi"

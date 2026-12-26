@@ -102,23 +102,6 @@
     Install = {WantedBy = ["graphical-session.target"];};
   };
 
-  # Proton Mail Bridge: local IMAP/SMTP gateway Crypt uses for Proton accounts.
-  # Runs headless once you've logged in interactively at least once
-  # (`protonmail-bridge --cli` -> `login`). D-Bus activates the Secret Service.
-  systemd.user.services.protonmail-bridge = {
-    Unit = {
-      Description = "Proton Mail Bridge";
-      After = ["graphical-session.target"];
-      PartOf = ["graphical-session.target"];
-    };
-    Service = {
-      ExecStart = "${pkgs.protonmail-bridge}/bin/protonmail-bridge --noninteractive";
-      Restart = "on-failure";
-      RestartSec = 10;
-    };
-    Install = {WantedBy = ["graphical-session.target"];};
-  };
-
   # Wayland scales logical cursor size by the monitor scale factor.
   home.pointerCursor = {
     enable = true;

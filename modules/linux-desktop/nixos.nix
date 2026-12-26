@@ -22,8 +22,8 @@
 
   services = {
     blueman.enable = true;
-    # Crypt and Bridge need both greetd's PAM unlock and the D-Bus password
-    # prompt for fingerprint-only logins, which supply no password to PAM.
+    # Crypt needs both greetd's PAM unlock and the D-Bus password prompt for
+    # fingerprint-only logins, which supply no password to PAM.
     gnome.gnome-keyring.enable = true;
     gvfs.enable = true;
     mullvad-vpn = {
