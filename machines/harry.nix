@@ -41,16 +41,6 @@
     };
   };
 
-  home-manager.sharedModules = [
-    {
-      # Rex keys its saved Tailscale identity by this name, independently of tailscaled.
-      services.rex.tailscale = {
-        enable = true;
-        hostname = "harry-rex";
-      };
-    }
-  ];
-
   # Keep the Tailscale/MagicDNS identity aligned with the system hostname.
   services.tailscale.extraSetFlags = ["--hostname=harry"];
 

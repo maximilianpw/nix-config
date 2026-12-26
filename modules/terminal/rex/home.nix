@@ -3,6 +3,7 @@
   inputs,
   isLinuxDesktop,
   lib,
+  osConfig,
   pkgs,
   ...
 }: let
@@ -37,7 +38,16 @@ in {
   };
   # Rex.app owns the server on macOS. On Linux the login server, when
   # configured, reuses this personal server through its local socket.
-  services.rex.enable = pkgs.stdenv.hostPlatform.isLinux;
+  services.rex = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    enable = true;
+    # Hosts without a login server join the tailnet as their own node; the first
+    # start needs a sign-in (`rex server status` shows the link). Rex keys the
+    # saved identity by this name, so renaming a host enrolls it again.
+    tailscale = {
+      enable = !osConfig.services.rex.loginServer.enable;
+      hostname = "${osConfig.networking.hostName}-rex";
+    };
+  };
 
   xdg.configFile."rex-rune/shortcuts.json" = lib.mkIf isLinuxDesktop {
     text = builtins.toJSON {inherit (runeShortcuts) shortcuts;};
